@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "by-right": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "./data/raw/smoke/store", "--read-only"]
+    }
+  }
+}
