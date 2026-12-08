@@ -31,7 +31,7 @@ Now believe: count the real data before fixing scope. A scope list is a hypothes
 
 **Similarity scores do not start at zero in practice.**
 Expected: unrelated sentences would score near 0.5 on Relate's 0-to-1 scale.
-Happened: sentences about tuning a piano and sailing a lake scored 0.78 against each other.
+Happened: a sentence about weather satellites scored 0.79 against one about sailing a lake and 0.78 against one about a bicycle tire. All ten test sentences share the same opening words, which pushes the scores up.
 Now believe: a relevance cut-off has to be chosen by looking at real policy text, not by reasoning about the scale.
 
 **The city portal blocked one door and left another open.**
