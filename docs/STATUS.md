@@ -1,6 +1,8 @@
 # By Right: Status
 
-Last updated: Tue Dec 8, 2026. Current milestone: 0 (environment and smoke tests), plan at `docs/plans/00-smoke-tests.md`.
+Last updated: Tue Dec 8, 2026. **Milestone 0 (environment and smoke tests) is complete: 8 of 8 smoke tests pass.** Plan at `docs/plans/00-smoke-tests.md`. Stopped at the checkpoint; Milestone 1 has not started.
+
+Three things need Tarik before Milestone 1: decision 001 (link format), decision 002 (how the app sees draft edits), and whether district RS6 (30,968 parcels, not in the PRD's list) is in scope.
 
 ## Environment
 
@@ -101,6 +103,50 @@ RT4 32,414 · RS6 30,968 · RT3 19,285 · RT2 17,710 · RS5 15,128 · RS4 7,830 
 | 4 | MPROP columns | Answered: see "MPROP findings". Two new questions came out of it: is RS6 in scope, and what defines "city-owned". |
 | 5 | Commission role | Open. Tarik's check before the video is public. |
 | 6 | Lot width | MPROP has **no** frontage or lot-width column. Tarik decides at this checkpoint. |
-| 7 | Name | Checked in Task 10. |
+| 7 | Name | Two web searches on Dec 8 ("By Right" with zoning, software, app, platform; "ByRight" / "By-Right" with startup, AI, permitting, trademark) found no product or company with that name. The phrase appears only as the ordinary planning term, for example on Gridics' pages (https://gridics.com/zoneiq/). This was not a trademark-register search. Tarik decides. |
+| new | Is RS6 in scope? | MPROP has 30,968 parcels zoned RS6; the PRD's district list stops at RS5. Tarik decides. |
+| new | What makes a parcel "city-owned"? | The MPROP documentation does not define it. Candidates: exemption code `C_A_EXM_TYPE` or the owner name. Tarik decides. |
+| new | `RB1`, `RB2`, `RED` | 73, 27 and 502 parcels. Not in the PRD's list. Tarik decides whether any is residential for this project. |
 
 **Deadline weekday.** The planning docs say "Thursday Dec 11". The Devpost page read on Dec 8 says "Deadline: Dec 11, 2026 @ 6:00pm PST", and Dec 11, 2026 is a Friday. Tarik decides which day the 5:00pm Central target is.
+
+## Fresh re-run before closing the milestone (Dec 8)
+
+Each passing row's one-line check, run again at the end:
+
+| # | Output |
+| --- | --- |
+| 1 | `"ok":1` |
+| 2 | list-form vault `"rels":4`; template-form vault `"rels":0` |
+| 3 | `"n":150000,"d":16`, 34 ms, store 7.8M |
+| 4 | `npm run build` lists `ƒ /api/smoke` (run per request); the live reader-beside-writer run was done once, not repeated |
+| 5 | first row `TESTS3` / `TESTR3` score 1.0; 383-number vector refused |
+| 6 | tools `read_cypher`, `get_schema`; `n` = 150000 |
+| 7 | rows 159950; PRD-code total 107045; RS6 30968 |
+| 8 | `"m":111319.54315315057`; indexed radius count `"n":152` in 2.1 ms |
+
+The temporary route `app/app/api/smoke/route.ts` was removed after this run. `scripts/smoke/` stays so the tests can be repeated.
+
+## Checked against the handoff's done-when for Milestone 0
+
+- [x] Vault open works. Read-only and writable, CLI and Python. The template link form does not produce relationships (decision 001).
+- [x] 150,000 fake parcels load, with time, disk size and memory recorded: 803 ms, 7.8 MB, 46 MB to import, 230 MB to open and query.
+- [x] Node reads the store read-only while Python writes. 12 of 12 calls succeeded; freshness needs a reopen (decision 002).
+- [x] Vector `SEARCH` then `MATCH` runs in one statement.
+- [x] MCP answers one question, at the protocol level and through Claude Code.
+- [x] Point and distance functions checked, with and without a point index.
+- [x] MPROP columns confirmed against the documentation, with page numbers. Two columns the design assumed are missing or undefined: frontage, and a city-owned flag.
+
+## Not checked
+
+- **Real-size numbers.** All timings use fake parcels with 7 properties and one relationship each. The real store will have more properties, rules, sections and policy text. Expect larger open times and memory.
+- **Parcel polygons.** Nothing was downloaded or loaded for map shapes; the spatial test used made-up points.
+- **How the app detects that the store changed** (needed by decision 002, option 1). Reasoned about, not run.
+- **`--read-only=live` and `relate serve` over HTTP** (decision 002, option 3). Not run.
+- **Writing through a vault.** The writable vault open was tested; creating or editing a note through Relate and reading the file back was not.
+- **A trademark search** for the name.
+- **Legistar** (the city's legislation tracker) for the status of the proposed changes; it returned 403.
+- **Other city inputs** (rows 3 to 13 of `data/raw/city/SOURCES.md`). Only MPROP and its documentation were downloaded.
+- **Edge or serverless hosting.** The app was only run on this machine with Node 26.
+- **relatedb.ai itself.** Still unreachable from this machine; docs were read from GitHub at `relatedb/relate-web` commit `5e35f83`.
+- **Automated test suite / CI.** The smoke scripts are run by hand. There is no test runner or GitHub workflow yet.
