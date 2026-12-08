@@ -2,7 +2,7 @@
 
 Last updated: Tue Dec 8, 2026. **Milestone 0 (environment and smoke tests) is complete: 8 of 8 smoke tests pass.** Plan at `docs/plans/00-smoke-tests.md`. Stopped at the checkpoint; Milestone 1 has not started.
 
-Three things need Tarik before Milestone 1: decision 001 (link format), decision 002 (how the app sees draft edits), and whether district RS6 (30,968 parcels, not in the PRD's list) is in scope.
+**Decided by Tarik on Dec 8:** links are written as lists (decision 001); the app keeps one handle and reopens when the store changes (002); RS6 is in scope (003); lot width is shown but not tested against parcels (004). **Still open:** what defines "city-owned", whether RB1, RB2 or RED are in scope, and the deadline weekday.
 
 ## Environment
 
@@ -102,9 +102,9 @@ RT4 32,414 · RS6 30,968 · RT3 19,285 · RT2 17,710 · RS5 15,128 · RS4 7,830 
 | 3 | Transit feed | Open. Tarik locates. Needed Wednesday midday. |
 | 4 | MPROP columns | Answered: see "MPROP findings". Two new questions came out of it: is RS6 in scope, and what defines "city-owned". |
 | 5 | Commission role | Open. Tarik's check before the video is public. |
-| 6 | Lot width | MPROP has **no** frontage or lot-width column. Tarik decides at this checkpoint. |
+| 6 | Lot width | Decided Dec 8: shown as a rule, not tested against parcels (decision 004). MPROP has no frontage or lot-width column. |
 | 7 | Name | Two web searches on Dec 8 ("By Right" with zoning, software, app, platform; "ByRight" / "By-Right" with startup, AI, permitting, trademark) found no product or company with that name. The phrase appears only as the ordinary planning term, for example on Gridics' pages (https://gridics.com/zoneiq/). This was not a trademark-register search. Tarik decides. |
-| new | Is RS6 in scope? | MPROP has 30,968 parcels zoned RS6; the PRD's district list stops at RS5. Tarik decides. |
+| new | Is RS6 in scope? | Decided Dec 8: yes (decision 003). The PRD's district list has not been edited; this row and decision 003 are the record. |
 | new | What makes a parcel "city-owned"? | The MPROP documentation does not define it. Candidates: exemption code `C_A_EXM_TYPE` or the owner name. Tarik decides. |
 | new | `RB1`, `RB2`, `RED` | 73, 27 and 502 parcels. Not in the PRD's list. Tarik decides whether any is residential for this project. |
 

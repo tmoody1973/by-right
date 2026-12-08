@@ -1,6 +1,6 @@
 # 002: How the app sees a draft edit
 
-**Status:** drafted Dec 8, 2026. Awaiting Tarik's call at the Milestone 0 checkpoint.
+**Status:** decided Dec 8, 2026.
 
 ## Decision
 
@@ -29,7 +29,7 @@ A fourth path, letting the app itself write, is ruled out by a settled guardrail
 
 ## What we chose and why
 
-Tarik to decide at the checkpoint. Claude recommends option 1: it keeps clicks at about a millisecond, spends the half second only when something actually changed, and adds no extra program to run.
+Option 1. Tarik made the call on Dec 8, 2026, on Claude's recommendation. The reasons: it keeps clicks at about a millisecond, spends the half second only when something actually changed, and adds no extra program to run.
 
 ## What we gave up
 

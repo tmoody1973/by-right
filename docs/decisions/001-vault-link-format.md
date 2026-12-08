@@ -1,6 +1,6 @@
 # 001: How notes link to each other in the vault
 
-**Status:** drafted Dec 8, 2026. Awaiting Tarik's call at the Milestone 0 checkpoint.
+**Status:** decided Dec 8, 2026.
 
 ## Decision
 
@@ -35,7 +35,7 @@ If we get this wrong, every question the product answers ("what rules apply to t
 
 ## What we chose and why
 
-Tarik to decide at the checkpoint. Claude recommends option 1: it is the form Relate's own vault guide describes, it was measured working (four links, four connections), and it keeps the vault as the single source of truth.
+Option 1. Tarik made the call on Dec 8, 2026, on Claude's recommendation. The reasons: it is the form Relate's own vault guide describes, it was measured working (four links, four connections), and it keeps the vault as the single source of truth.
 
 ## What we gave up
 
