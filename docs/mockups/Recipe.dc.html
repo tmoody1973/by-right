@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cookbook recipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1B1F23;background:#F6F6F3}
+a{color:#1B58B8}a:hover{color:#123E85}
+</style>
+</helmet>
+<div style="min-height: 820px; background: #F6F6F3">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 14px 24px; background: #FFFFFF; border-bottom: 1px solid #DDE1E4">
+<div style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">By Right</div>
+<nav aria-label="Views" style="display: flex; flex-wrap: wrap; gap: 6px"><a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23">Lot</a><a href="Search.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23">Find lots</a><a href="Diff.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23">What-if</a><a href="Agent.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23">Ask</a><a href="Cookbook.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; background: #1B1F23; color: #FFFFFF">Cookbook</a></nav>
+</header>
+<main style="max-width: 1120px; margin: 0 auto; padding: 40px 24px 56px; display: flex; flex-direction: column; gap: 28px; box-sizing: border-box">
+<a href="Cookbook.dc.html" style="font-size: 14px">All recipes</a>
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px"><div style="font-size: 12px; color: #56606B; letter-spacing: 0.04em; text-transform: uppercase">Zoning paths / Beginner</div><h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 36px; line-height: 1.15">What can be built on this lot?</h1><p style="margin: 0; font-size: 17px; line-height: 1.55; color: #56606B">Walk from one parcel to its district, the rules that apply and the sections of the code they come from.</p><div style="font-size: 13px; color: #1B58B8">Checked in CI against cookbook/sample-store · [N] parcels</div></div>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">The pattern</h2><pre style="margin: 0; padding: 10px 12px; background: #1B1F23; color: #F6F6F3; border-radius: 6px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-x: auto">(Parcel)-[:IN_DISTRICT]-&gt;(District)&lt;-[:FOR_DISTRICT]-(Rule)-[:CITES]-&gt;(Section)
+                                             (Rule)-[:FOR_USE]-&gt;(Use)</pre></section>
+<section style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">The query</h2><button type="button" style="height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid #1B1F23; background: #FFFFFF; font-size: 15px; font-family: inherit; font-weight: 500; cursor: pointer">Copy</button></div><pre style="margin: 0; padding: 10px 12px; background: #1B1F23; color: #F6F6F3; border-radius: 6px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-x: auto">MATCH (p:Parcel {taxkey: $taxkey})-[:IN_DISTRICT]-&gt;(d:District)
+MATCH (r:Rule)-[:FOR_DISTRICT]-&gt;(d), (r)-[:IN_SCENARIO]-&gt;(:Scenario {name: 'current'})
+MATCH (r)-[:FOR_USE]-&gt;(u:Use), (r)-[:CITES]-&gt;(s:Section)
+RETURN d.name, u.name, r.status, r.value, s.name
+ORDER BY u.name</pre><div style="font-size: 14px; color: #56606B">Run it: relate --database cookbook/sample-store --read-only "…"</div></section>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Recorded result</h2><div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #DDE1E4; border-radius: 8px"><table style="border-collapse: collapse; width: 100%; min-width: 520px"><thead><tr><th style="text-align: left; padding: 8px 12px; border-bottom: 1px solid #DDE1E4; font-size: 13px; color: #56606B; font-weight: 500">d.name</th><th style="text-align: left; padding: 8px 12px; border-bottom: 1px solid #DDE1E4; font-size: 13px; color: #56606B; font-weight: 500">u.name</th><th style="text-align: left; padding: 8px 12px; border-bottom: 1px solid #DDE1E4; font-size: 13px; color: #56606B; font-weight: 500">r.status</th><th style="text-align: left; padding: 8px 12px; border-bottom: 1px solid #DDE1E4; font-size: 13px; color: #56606B; font-weight: 500">r.value</th><th style="text-align: left; padding: 8px 12px; border-bottom: 1px solid #DDE1E4; font-size: 13px; color: #56606B; font-weight: 500">s.name</th></tr></thead><tbody><tr><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">RT4</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">Single-family</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">[status]</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">[value]</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">295-505-2</td></tr><tr><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">RT4</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">Two-family</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">[status]</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">[value]</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">295-505-2</td></tr><tr><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">RT4</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">Townhouse</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">[status]</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">[value]</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">295-505-2</td></tr><tr><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">RT4</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">Multi-family</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">[status]</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">[value]</td><td style="padding: 8px 12px; border-bottom: 1px solid #EEF1F4; font-size: 14px">295-505-2</td></tr></tbody></table></div></section>
+<section style="display: flex; flex-direction: column; gap: 8px; max-width: 760px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Why a graph</h2><p style="margin: 0; font-size: 16px; line-height: 1.6">The answer for one lot is spread across a property record, a use table, a standards table and the sections they cite. Here each of those is a hop, so the result arrives already joined and already cited.</p></section>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="Cookbook.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23; border: 1px solid #1B1F23">Next: find every lot for a housing type</a><a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; background: #1B1F23; color: #FFFFFF">See it in the app</a></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1320}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

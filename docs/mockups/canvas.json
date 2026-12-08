@@ -1,0 +1,87 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-08T18:25:00Z"
+ },
+ "title": "By Right: Main Screen Mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1360,
+   "h": 900,
+   "expand": "fill",
+   "title": "1. Lot selected"
+  },
+  "Search.dc.html": {
+   "x": 1440,
+   "y": 0,
+   "w": 1360,
+   "h": 900,
+   "expand": "fill",
+   "title": "2. Find lots"
+  },
+  "Diff.dc.html": {
+   "x": 2880,
+   "y": 0,
+   "w": 1360,
+   "h": 900,
+   "expand": "fill",
+   "title": "3. What-if diff"
+  },
+  "Agent.dc.html": {
+   "x": 4320,
+   "y": 0,
+   "w": 1360,
+   "h": 980,
+   "expand": "fill",
+   "title": "4. Ask (agent panel)"
+  },
+  "Cookbook.dc.html": {
+   "x": 0,
+   "y": 1400,
+   "w": 1360,
+   "h": 1100,
+   "expand": "fill",
+   "title": "5. Cookbook index"
+  },
+  "Recipe.dc.html": {
+   "x": 1440,
+   "y": 1400,
+   "w": 1360,
+   "h": 1320,
+   "expand": "fill",
+   "title": "6. Cookbook recipe"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Search.dc.html",
+  "Diff.dc.html",
+  "Agent.dc.html",
+  "Cookbook.dc.html",
+  "Recipe.dc.html"
+ ],
+ "notes": {
+  "t": {
+   "x": 0,
+   "y": -300,
+   "text": "By Right: app screens",
+   "kind": "title1",
+   "maxW": 5680
+  },
+  "t2": {
+   "x": 0,
+   "y": 1100,
+   "text": "Cookbook",
+   "kind": "title1",
+   "maxW": 2800
+  }
+ },
+ "designSystems": []
+}

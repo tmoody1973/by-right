@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lot selected: rule path</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1B1F23;background:#F6F6F3}
+a{color:#1B58B8}a:hover{color:#123E85}
+</style>
+</helmet>
+<div style="min-height: 820px; display: flex; flex-direction: column; background: #F6F6F3">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 14px 24px; background: #FFFFFF; border-bottom: 1px solid #DDE1E4">
+<div style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">By Right</div>
+<nav aria-label="Views" style="display: flex; gap: 6px">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; background: #1B1F23; color: #FFFFFF">Lot</a>
+<a href="Search.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23">Find lots</a>
+<a href="Diff.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23">What-if</a>
+<a href="Agent.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23">Ask</a>
+<a href="Cookbook.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; color: #1B1F23">Cookbook</a>
+</nav>
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px">
+<label for="q" style="font-size: 12px; color: #56606B">Address or tax key</label>
+<input id="q" type="text" placeholder="Search an address" style="height: 44px; padding: 0 12px; border: 1px solid #B9C0C7; border-radius: 6px; font-size: 15px; font-family: inherit; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="sc" style="font-size: 12px; color: #56606B">Scenario</label>
+<select id="sc" style="height: 44px; padding: 0 10px; border: 1px solid #B9C0C7; border-radius: 6px; font-size: 15px; font-family: inherit; background: #FFFFFF">
+<option>Current law</option><option>Current law</option><option>Proposed</option><option>Draft</option>
+</select>
+</div>
+</header>
+<main style="flex: 1; display: flex; flex-wrap: wrap">
+<section aria-label="Map" style="flex: 999 1 560px; min-width: 0; min-height: 640px; position: relative; background: #E9ECEA; overflow: hidden">
+<div style="position: absolute; left: 0; right: 0; top: 46%; height: 10px; background: #F6F6F3"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 38%; width: 10px; background: #F6F6F3"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 71%; width: 6px; background: #F6F6F3"></div>
+<div style="position: absolute; left: 0; right: 0; top: 78%; height: 6px; background: #F6F6F3"></div>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="0">
+<div style="position: absolute; left: {{d.l}}; top: {{d.t}}; width: {{d.s}}; height: {{d.s}}; border-radius: 50%; background: {{d.c}}"></div>
+</sc-for>
+<div style="position: absolute; left: 44%; top: 38%; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #1B1F23; background: #1B58B8; box-sizing: border-box"></div><div style="position: absolute; left: calc(44% + 30px); top: calc(38% - 6px); background: #1B1F23; color: #FFFFFF; font-size: 13px; padding: 6px 10px; border-radius: 6px">[Street address] · RT4</div>
+<div style="position: absolute; left: 16px; bottom: 16px; background: #FFFFFF; border: 1px solid #DDE1E4; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<div style="font-weight: 600">Units allowed per lot</div>
+<div style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 11px; height: 11px; border-radius: 50%; background: #A9B1B9"></span><span>1</span></div><div style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 11px; height: 11px; border-radius: 50%; background: #6C9FE6"></span><span>2</span></div><div style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 11px; height: 11px; border-radius: 50%; background: #1B58B8"></span><span>3 or more</span></div>
+</div>
+</section>
+<aside aria-label="Details" style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border-left: 1px solid #DDE1E4; padding: 24px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 12px; color: #56606B; text-transform: uppercase; letter-spacing: 0.04em">Selected lot</div><h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.2">[Street address]</h1><div style="font-size: 14px; color: #56606B">Tax key [000-0000-000] · Vacant · City-owned</div></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px">
+<li style="display: flex; gap: 12px">
+<span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1B1F23; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">1</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><div style="font-weight: 600; font-size: 15px">Parcel</div><div style="font-size: 14px">Lot area [0,000 sf] · Width [00 ft]</div></div>
+</li>
+<li style="display: flex; gap: 12px">
+<span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1B1F23; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">2</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><div style="font-weight: 600; font-size: 15px">District RT4</div><div style="font-size: 14px; color: #56606B">Two-family residential</div></div>
+</li>
+<li style="display: flex; gap: 12px">
+<span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1B1F23; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">3</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><div style="font-weight: 600; font-size: 15px">Rules that apply</div><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #EEF1F4"><span>Single-family</span><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #EEF1F4; font-size: 13px">[status]</span><span style="flex-basis: 100%; color: #56606B">Lot area per unit [0,000 sf] · up to [N] units on this lot</span></div><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #EEF1F4"><span>Two-family</span><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #EEF1F4; font-size: 13px">[status]</span><span style="flex-basis: 100%; color: #56606B">Lot area per unit [0,000 sf] · up to [N] units on this lot</span></div><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #EEF1F4"><span>Townhouse</span><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #EEF1F4; font-size: 13px">[status]</span><span style="flex-basis: 100%; color: #56606B">Lot area per unit [0,000 sf] · up to [N] units on this lot</span></div><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #EEF1F4"><span>Multi-family</span><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #EEF1F4; font-size: 13px">[status]</span><span style="flex-basis: 100%; color: #56606B">Lot area per unit [0,000 sf] · up to [N] units on this lot</span></div></div>
+</li>
+<li style="display: flex; gap: 12px">
+<span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1B1F23; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">4</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><div style="font-weight: 600; font-size: 15px">Where it says so</div><div style="font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px"><a href="#s">295-503-1 Use table</a><a href="#s">295-505-2 Design standards</a></div></div>
+</li>
+</ol>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><a href="Diff.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; background: #1B1F23; color: #FFFFFF">Try a what-if</a><button type="button" style="height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid #1B1F23; background: #FFFFFF; font-size: 15px; font-family: inherit; font-weight: 500; cursor: pointer">Show the graph</button></div>
+</aside>
+</main>
+<footer style="padding: 10px 24px; font-size: 13px; color: #56606B; background: #FFFFFF; border-top: 1px solid #DDE1E4; display: flex; flex-wrap: wrap; gap: 6px 20px">
+<span>Scenario: current law</span><span>Parcel data: MPROP, [download date]</span><span>An explainer, not an official zoning determination.</span><a href="https://city.milwaukee.gov/zoningcode">City zoning code</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+var mode = 'lot', dots = [], seed = 7;
+function r() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+for (var i = 0; i < 170; i++) {
+var x = 3 + r() * 94, y = 3 + r() * 90, k = r(), c = '#A9B1B9', s = '9px';
+if (mode === 'lot') { c = k > 0.72 ? '#1B58B8' : (k > 0.4 ? '#6C9FE6' : '#A9B1B9'); }
+if (mode === 'search') { if (k > 0.8) { c = '#1B58B8'; s = '12px'; } else { c = '#C9CED3'; } }
+if (mode === 'ask') { if (k > 0.9) { c = '#1B58B8'; s = '12px'; } else { c = '#C9CED3'; } }
+if (mode === 'diff') { if (k > 0.74) { c = '#D9730D'; s = '12px'; } else { c = '#C9CED3'; } }
+dots.push({ l: x.toFixed(1) + '%', t: y.toFixed(1) + '%', c: c, s: s });
+}
+return { dots: dots };
+}
+}
+</script>
+</body>
+</html>

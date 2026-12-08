@@ -1,0 +1,14 @@
+data/raw/
+.venv/
+node_modules/
+.next/
+.env
+.env.local
+__pycache__/
+*.pyc
+.DS_Store
+.relate.lock
+.relate.writer
+.claude/settings.local.json
+.remember/
+.superpowers/
