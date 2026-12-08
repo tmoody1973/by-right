@@ -1,0 +1,60 @@
+# By Right: Status
+
+Last updated: Tue Dec 8, 2026. Current milestone: 0 (environment and smoke tests), plan at `docs/plans/00-smoke-tests.md`.
+
+## Environment
+
+| Tool | Version | Where it came from |
+| --- | --- | --- |
+| Relate CLI | 1.6.0 | GitHub release `v1.6.0`, signature and checksum verified by the steps in `install.sh` |
+| `@relate/relate` (Node) | 1.6.0 | npm; loads on Node 26 without running `koffi`'s install script |
+| `relate-db` (Python) | 1.6.0 | PyPI |
+| Node / npm | v26.12.1 / 11.20.0 | already installed |
+| Python | 3.11.13 | `uv venv --python 3.11 .venv` (plain `python3.11 -m venv` fails on this machine) |
+| Next.js / React | 16.5.1 / 19.3.1 | `create-next-app@latest`, App Router, TypeScript, Tailwind, no `src/` folder |
+| pandas / geopandas / pyproj | 3.1.2 / 1.2.1 / 3.7.2 | PyPI |
+| fastembed / pdfplumber | 0.9.1 / 0.11.11 | PyPI |
+| Relate task skills | `relate-schema-design`, `relate-graphrag`, `relate-query-tuning` | `relatedb/relate-web` commit `5e35f83`, folder `public/skills/` |
+
+The planning docs name Relate 1.5.0. Everything here was measured on 1.6.0.
+
+`relatedb.ai` cannot be reached from this machine's shell or from ego-browser. Relate docs are read from the installed skill, Context7 `/relatedb/relate`, and the GitHub sources `relatedb/relate` and `relatedb/relate-web`.
+
+## Relate differences that matter here
+
+Read in full on Dec 8 from `relatedb/relate-web` (`reference/cypher/differences-from-neo4j.mdx`, `reference/limitations.mdx`).
+
+1. **No APOC, no GDS.** Schema comes from `CALL db.schema.nodeTypeProperties()` and friends; string joins from `string.join()`.
+2. **Vector search is the `SEARCH` clause.** `LIMIT` is required and the score exists only through `SCORE AS`. The older `db.index.vector.queryNodes` runs but is deprecated.
+3. **Cosine similarity runs 0 to 1**, with 0.5 meaning unrelated. A threshold borrowed from a raw cosine (−1 to 1) is on the wrong scale.
+4. **One statement gets 100,000 nested passes.** A `CALL { … } IN TRANSACTIONS` over more than 100,000 rows fails, so a per-parcel batch update over all parcels must be split into several statements.
+5. **One writing process per store; a read-only open is a frozen copy.** A directory store can be read beside its writer. Only the CLI's `--read-only=live` follows new commits; the Node and Python clients show the store as it was at open.
+
+Also noted: `:param` is not Cypher (use `--param` or a parameters map); `id()` is deprecated in favour of `elementId()`; `relate serve` has no TLS and binds to `127.0.0.1` by default; the website says one commit's log record is capped at 64 MiB while the installed skill says 256 MiB (the installed skill matches the binary and wins).
+
+## Smoke tests
+
+| # | Test | Result | Measured | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | CLI answers a query | **Pass** | `relate --mode table "RETURN 1 AS ok"` returned one row, `ok` = 1, exit 0 | `relate skill check` reports the claude-code skill in sync |
+| 2 | Markdown vault becomes a graph | | | Expected before running: six nodes under five labels; `TEST-rule-list` has four relationships; `TEST-rule-single` has zero relationships and four text properties (per the vault guide) |
+| 3 | Load 150,000 fake parcels | | | |
+| 4 | Next.js reads while Python writes | | | |
+| 5 | Vector search then a graph hop | | | |
+| 6 | MCP answers one question | | | |
+| 7 | MPROP columns and residential count | | | |
+| 8 | Points and distance | | | |
+
+## Open questions (from the PRD)
+
+| # | Question | State on Dec 8 |
+| --- | --- | --- |
+| 1 | Proposed scenario values | Researched. DCD's "Housing Zoning Code Tune-Up Proposals Packet" (66 pages, https://engage.milwaukee.gov/download_file/4555/920) gives current-versus-proposed numbers for lot width and maximum units as a summary, not ordinance text. It contradicts itself on RT1, gives lot coverage as a range, has no proposed use-table cells, and names districts RS6 and RT5 that the PRD does not list. Nothing entered; Tarik checks each value against the page. |
+| 2 | Lots for sale, tax-foreclosed | Open. Tarik locates. Needed Wednesday midday. |
+| 3 | Transit feed | Open. Tarik locates. Needed Wednesday midday. |
+| 4 | MPROP columns | Answered by smoke test 7. |
+| 5 | Commission role | Open. Tarik's check before the video is public. |
+| 6 | Lot width | Tarik decides at the Milestone 0 checkpoint, after smoke test 7 shows whether MPROP has a frontage field. |
+| 7 | Name | Checked in Task 10. |
+
+**Deadline weekday.** The planning docs say "Thursday Dec 11". The Devpost page read on Dec 8 says "Deadline: Dec 11, 2026 @ 6:00pm PST", and Dec 11, 2026 is a Friday. Tarik decides which day the 5:00pm Central target is.
