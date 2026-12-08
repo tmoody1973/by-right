@@ -86,7 +86,7 @@ def test_use_row_without_a_use_is_refused(tmp_path):
 def test_value_is_a_number(tmp_path):
     build(review(tmp_path, [DIM_ROW]), tmp_path / "vault")
     fm = front(next((tmp_path / "vault/Rule").glob("*.md")))
-    assert fm["value"] == 9999 and isinstance(fm["value"], int)
+    assert fm["value"] == 1234 and isinstance(fm["value"], int)
     assert fm["page"] == 902 and fm["unit"] == "sf" and fm["metric"] == "min_test_area_sf"
 
 
