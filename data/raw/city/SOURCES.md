@@ -7,8 +7,8 @@ Record the download date and exact URL for each file. "Locate" means the page is
 | 1 | Master Property File (MPROP) | `mprop.csv` | https://data.milwaukee.gov/dataset/mprop | Tue | 2026-12-08 (portal says file last modified 2026-12-08T10:00) | https://data.milwaukee.gov/dataset/562ab824-48a5-42cd-b714-87e205e489ba/resource/0a2c7f31-cd15-4151-8222-09dd57d5f16d/download/mprop.csv |
 | 2 | MPROP documentation, land-use codes | `mprop-docs.pdf`, `land-use-codes.csv` | Linked from the MPROP page | Tue | 2026-12-08 (PDF only; `land-use-codes.csv` not made yet, the codes are Appendix G, pages 27 to 41) | https://data.milwaukee.gov/dataset/562ab824-48a5-42cd-b714-87e205e489ba/resource/3d94613b-a1df-4ed1-86d9-d9205925e2ab/download/mprop_fall_2024.pdf |
 | 3 | Parcel Polygons | `parcels/` | https://data.milwaukee.gov/dataset/parcel-outlines | Tue | | |
-| 4 | Zoning code Subchapter 5, Residential Districts | `zoning-ch295-sub5.pdf` | https://city.milwaukee.gov/zoningcode | Tue | | |
-| 5 | Zoning code Subchapter 2, Definitions | `zoning-ch295-sub2.pdf` | https://city.milwaukee.gov/zoningcode | Tue | | |
+| 4 | Zoning code Subchapter 5, Residential Districts | `zoning-ch295-sub5.pdf` | https://city.milwaukee.gov/zoningcode | Tue 2026-12-08 (saved by hand by Tarik; the site refuses scripted requests) | Exact link not recorded yet: Tarik to supply |
+| 5 | Zoning code Subchapter 2, Definitions | `zoning-ch295-sub2.pdf` | https://city.milwaukee.gov/zoningcode | Tue 2026-12-08 (saved by hand by Tarik; the site refuses scripted requests) | Exact link not recorded yet: Tarik to supply |
 | 6 | Proposed zoning code changes | `proposed-zoning-changes.pdf` | Locate: DCD engagement site | Wed | | |
 | 7 | Housing Element (final plan, 2025) | `housing-element.pdf` | https://city.milwaukee.gov/ImageLibrary/Groups/cityDCD/planning/plans/Growing-MKE/Housing-Element---FINAL-PLAN---web.pdf | Wed | | |
 | 8 | City-owned lots for sale | `city-lots-for-sale.*` | Locate | Wed | | |
@@ -24,5 +24,7 @@ Record the download date and exact URL for each file. "Locate" means the page is
 | --- | --- | --- | --- |
 | `mprop.csv` | 90,096,784 | `5f9fe31278ef3f07f4d04c7cee67dee2f90f8fbbd2991d665ef66df766b32a33` | 159,950 rows, 92 columns, old-Mac line endings (CR). License on the portal: Creative Commons Attribution. |
 | `mprop-docs.pdf` | 764,130 | `11099177344e3c40f9eef4fa81c32a4a8b87b13bcf2c9c70aeac168a7c0c93dc` | 44 pages, "Master Property File Documentation", file name `mprop_fall_2024.pdf`. |
+| `zoning-ch295-sub5.pdf` | 862,440 | `fa92de2c8d86f6e448aae129436b455d23dc11d8815a6123e58df11ceb77ae49` | 35 pages. Printed page = PDF page + 770. Page footers are dated 4/22/2025 and 7/15/2025. Use table 295-503-1 starts on PDF page 3 (printed 773); design standards table 295-505-2 is on PDF pages 14 and 16 (printed 784, 786). Saved with a leading space in its name; renamed. |
+| `zoning-ch295-sub2.pdf` | 817,483 | `26d0f1fe2b2b5fb0424aa77110e677155f1c006a0f759178de29fab1fb9f8ac2` | 42 pages. Printed page = PDF page + 660. Page footers carry different dates (7/15/2025 on p. 661, 10/13/2026 on p. 686). |
 
 Links were found through the portal's catalog API, `https://data.milwaukee.gov/api/3/action/package_show?id=mprop`.
