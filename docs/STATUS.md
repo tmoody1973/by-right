@@ -42,8 +42,54 @@ Also noted: `:param` is not Cypher (use `--param` or a parameters map); `id()` i
 | 4 | Next.js reads while Python writes | **Pass** | Python held the store open for writing and bumped a counter every 2 s. Next.js route, 12 calls over 30 s: all HTTP 200, `n` = 150,000, no `storage locked`. **Fresh read-only open per request:** saw the writer's latest value each time (5, 8, 11, 14, 17, 20); open took 519 to 811 ms, median about 740 ms in dev, 462 to 605 ms in the production build; the two queries took 1 to 3 ms. **Reused handle:** open 0 ms, queries 0 to 1 ms, but the counter stayed frozen at 5 for the whole run. Second writer: refused, `storage locked`, exit code 5. `npm run build` passes with `@relate/relate` and `koffi` listed in `serverExternalPackages`. | The Node client has no "live" option; a handle shows the store as it was at open. So the app must reopen to see a draft edit, at roughly half a second per reopen on 150,000 parcels; see decision 002. **Next.js 16 trap found and fixed:** with Cache Components on (the default from `create-next-app`), a GET route that does not touch the request is run once at build time and its answer served forever; the built app returned a frozen 404. Every database route needs `await connection()` first. Next 16 also says to leave out `export const runtime = "nodejs"`; Node is the only runtime. |
 | 5 | Vector search then a graph hop | **Pass** | Model `BAAI/bge-small-en-v1.5` through fastembed: 64 MB download, 8.2 s for first load plus ten sentences, 384 numbers each. Import with header `"embedding:vector{coordinateType:float,dimensions:384}"`: 20 nodes, 10 relationships. `CREATE VECTOR INDEX … OPTIONS {indexConfig: {…}}` accepted. `SEARCH … SCORE AS score` followed by `MATCH (r:Rule)-[:CITES]->(s)` in one statement returned 3 rows, the query's own section first with score 1.0, then 0.791 and 0.779. | The older `db.index.vector.queryNodes` form returns the same rows (deprecated, not needed). A 383-number vector is refused with `VectorIndexDimensionalityMismatch`, no rows. **Scores for unrelated sentences sit near 0.78**, so a cut-off for "relevant" cannot be picked from the 0-to-1 scale by eye; it has to be set against real policy text. The import does not create the vector index; the build must. Model files land in the system temp folder unless `cache_dir` is set. |
 | 6 | MCP answers one question | **Pass** | `relate serve --mcp stdio --database data/raw/smoke/store --read-only`, server `relate-mcp` 1.6.0. Tool list: `read_cypher`, `get_schema`; no `write_cypher`. `read_cypher` count returned `n` = 150,000. `read_cypher` with `CREATE (:X)` returned `isError: true`, "Only MATCH queries are allowed for read-query". End to end: `claude -p … --mcp-config .mcp.json --strict-mcp-config` answered `150000` in 21.8 s. | `.mcp.json` is committed with server name `by-right`; its `--database` path moves from `./data/raw/smoke/store` to `./store` in Milestone 2. The stdio server has no network port, so the localhost-only rule is met by construction. The 21.8 s is mostly the second Claude session starting up, not Relate. |
-| 7 | MPROP columns and residential count | | | |
+| 7 | MPROP columns and residential count | **Pass, with two scope questions** | Downloaded Dec 8, 2026: 159,950 rows, 92 columns. **107,045** parcels carry one of the PRD's 18 residential codes. **RS6, not in the PRD's list, has 30,968 parcels** (second-largest district in the city); with it the residential total is **138,013**. RT5 (named in the proposals packet) has 0 parcels. No frontage or lot-width column exists. | Full tables in "MPROP findings" below. Zoning values need no trimming or case fixing. 5,835 tax keys start with a zero. |
 | 8 | Points and distance | | | |
+
+## MPROP findings
+
+Source: `data/raw/city/mprop.csv`, downloaded Dec 8, 2026, and `mprop-docs.pdf` ("Master Property File Documentation", 44 pages). Page numbers are the PDF's printed page numbers. Produced by `scripts/smoke/mprop_columns.py`.
+
+### Columns confirmed against the documentation
+
+| Need | Column | What the documentation says | Page |
+| --- | --- | --- | --- |
+| Tax key | `TAXKEY` | "A unique ten digit number assigned by the City of Milwaukee to each property." All 159,950 are 10 characters and unique. | 6 |
+| Address | `HOUSE_NR_LO`, `HOUSE_NR_HI`, `HOUSE_NR_SFX`, `SDIR`, `STREET`, `STTYPE` | Low and high house number of the address range, a suffix, then direction, street and type. | 6, 7 |
+| Zoning | `ZONING` | "The current zoning of the property as identified on the City Zoning Map." Appendix F adds two flags that are not zoning codes: `X` (a problem with the zoning assigned) and `PENDING`. | 12, 24, 26 |
+| Lot area | `LOT_AREA` | "The size of the property in square feet." | 11 |
+| Land use | `LAND_USE` | Four-digit code based on the Standard Industrial Classification; table in Appendix G. | 12, 27 to 41 |
+| Land use category | `LAND_USE_GP` | "A value from 0 to 13 showing the general use of land"; 1 Single Family, 2 Duplex, 3 Multi-Family, 4 Mixed Commercial and Residential, 13 Vacant Land. | 12, 42 |
+| Unit count | `NR_UNITS` | "Indicates the number of dwelling units on the property"; rooms for hotels, licensed beds for nursing homes. | 10 |
+| Owner | `OWNER_NAME_1`, `_2`, `_3` | "Name of the legal property owner" and continuations. Counted, never printed. | 9 |
+| Vacant land | `LAND_USE` 8880 "VACANT LOT", 8885 "VACANT LOT WITH IMPROVEMENTS"; `LAND_USE_GP` 13 | Stated in Appendix G and Appendix H. | 40, 42 |
+| Frontage / lot width | none | No such column in the file; the word does not appear in the documentation. | |
+| City-owned flag | *blank, needs Tarik* | The documentation does not define "city-owned". Candidates seen: exemption code `C_A_EXM_TYPE` (page 7; code table pages 17 to 19 has a "MUNICIPAL PROPERTY" group including 480 General, 530 Tax Deed, 540 Land Banks) or the owner name. Which one counts is a decision, not something to guess. | |
+
+### Residential-zoned rows (138,013 rows whose code starts RS, RT, RM or RO)
+
+- `LAND_USE_GP`: 1 → 92,080; 2 → 33,099; 3 → 5,650; **13 (vacant) → 4,599**; 11 → 629; 6 → 542; 4 → 467; 0 → 343; 12 → 280; 9 → 237; 5 → 43; 7 → 26; 8 → 16; 10 → 2.
+- `LAND_USE` 8880 or 8885: 4,599 (the same rows as category 13).
+- `LOT_AREA`: 252 blank, **4,661 zero**, median 5,175 sq ft, largest 13,255,743,600 sq ft (not a believable lot; bad values exist and must be handled, not trusted).
+- `C_A_EXM_TYPE`: blank 132,863; 530 → 2,833; 500 → 397; 010 → 374; 480 → 196; 490 → 187.
+- `YR_ASSMT` across the whole file: 2026 → 159,556; 2025 → 394.
+
+### Counts for the PRD's residential codes (exact match; no value differed by spacing or case)
+
+| RS1 | RS2 | RS3 | RS4 | RS5 | RT1 | RT2 | RT3 | RT4 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 278 | 897 | 3,378 | 7,830 | 15,128 | 1,527 | 17,710 | 19,285 | 32,414 |
+
+| RM1 | RM2 | RM3 | RM4 | RM5 | RM6 | RM7 | RO1 | RO2 | **Total** |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4,628 | 850 | 364 | 608 | 269 | 530 | 1,011 | 41 | 297 | **107,045** |
+
+Starts with RS, RT, RM or RO but is not in the PRD's list: **RS6 → 30,968**. The MPROP documentation's own zoning table (page 24) names RS6 beside RS5.
+
+### Every raw `ZONING` value (53 distinct, before any trimming)
+
+RT4 32,414 · RS6 30,968 · RT3 19,285 · RT2 17,710 · RS5 15,128 · RS4 7,830 · LB2 6,129 · PD 5,630 · RM1 4,628 · RS3 3,378 · RT1 1,527 · IL1 1,180 · IM 1,113 · C9A(A) 1,098 · LB1 1,066 · RM7 1,011 · RS2 897 · C9G 873 · RM2 850 · IH 667 · RM4 608 · IL2 548 · RM6 530 · RED 502 · PK 492 · CS 406 · RM3 364 · RO2 297 · C9F(A) 295 · RS1 278 · IO2 273 · C9B(A) 270 · RM5 269 · IO1 252 · TL 224 · NS2 172 · C9C 129 · C9E 126 · C9D(A) 80 · RB1 73 · NS1 71 · LB3 52 · C9F(B) 46 · RO1 41 · IC 39 · C9F(C) 34 · C9A(B) 32 · RB2 27 · X 11 · blank 10 · C9H 9 · C9B(B) 6 · C9D(B) 2
+
+`RB1`, `RB2` and `RED` are not in the PRD's list and do not match the RS/RT/RM/RO pattern. Whether any of them counts as residential for this project is Tarik's call.
 
 ## Open questions (from the PRD)
 
@@ -52,9 +98,9 @@ Also noted: `:param` is not Cypher (use `--param` or a parameters map); `id()` i
 | 1 | Proposed scenario values | Researched. DCD's "Housing Zoning Code Tune-Up Proposals Packet" (66 pages, https://engage.milwaukee.gov/download_file/4555/920) gives current-versus-proposed numbers for lot width and maximum units as a summary, not ordinance text. It contradicts itself on RT1, gives lot coverage as a range, has no proposed use-table cells, and names districts RS6 and RT5 that the PRD does not list. Nothing entered; Tarik checks each value against the page. |
 | 2 | Lots for sale, tax-foreclosed | Open. Tarik locates. Needed Wednesday midday. |
 | 3 | Transit feed | Open. Tarik locates. Needed Wednesday midday. |
-| 4 | MPROP columns | Answered by smoke test 7. |
+| 4 | MPROP columns | Answered: see "MPROP findings". Two new questions came out of it: is RS6 in scope, and what defines "city-owned". |
 | 5 | Commission role | Open. Tarik's check before the video is public. |
-| 6 | Lot width | Tarik decides at the Milestone 0 checkpoint, after smoke test 7 shows whether MPROP has a frontage field. |
+| 6 | Lot width | MPROP has **no** frontage or lot-width column. Tarik decides at this checkpoint. |
 | 7 | Name | Checked in Task 10. |
 
 **Deadline weekday.** The planning docs say "Thursday Dec 11". The Devpost page read on Dec 8 says "Deadline: Dec 11, 2026 @ 6:00pm PST", and Dec 11, 2026 is a Friday. Tarik decides which day the 5:00pm Central target is.
