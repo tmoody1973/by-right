@@ -38,3 +38,11 @@ Now believe: a relevance cut-off has to be chosen by looking at real policy text
 Expected: after `curl` got "403 forbidden" from the city's pages earlier in the day, the download would need a browser or a hand-placed file.
 Happened: the portal's catalog API answered and handed over direct file links.
 Now believe: try the machine-readable route (the API) before assuming a site is closed to scripts.
+
+## 2026-12-08: Lot standards are per district, not per housing type
+
+**Expected:** one minimum lot area per housing type per district, as the blueprint's example note shows ("minimum lot area per dwelling unit for multi-family in RT4").
+
+**What happened:** the code's design standards table (295-505-2) has one column per district and no housing-type columns. Lot area and lot width each appear twice, for "detached housing" and "attached housing". Housing types appear only in the separate use table, where columns are groups of districts.
+
+**What we now believe:** a rule for a lot standard belongs to a district, and connecting it to a housing type is an interpretation that has to be made by a person, not by the build. The schema needs to allow a rule with no housing type.

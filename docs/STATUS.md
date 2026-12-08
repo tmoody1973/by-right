@@ -150,3 +150,45 @@ The temporary route `app/app/api/smoke/route.ts` was removed after this run. `sc
 - **Edge or serverless hosting.** The app was only run on this machine with Node 26.
 - **relatedb.ai itself.** Still unreachable from this machine; docs were read from GitHub at `relatedb/relate-web` commit `5e35f83`.
 - **Automated test suite / CI.** The smoke scripts are run by hand. There is no test runner or GitHub workflow yet.
+
+## Milestone 1: law vault (in progress, Dec 8)
+
+**Where it stands:** review sheets drafted and waiting for Tarik; generator, checker and automated checks built and passing on fake data. No real vault note exists yet, because no row is checked.
+
+| Step | State | Evidence |
+| --- | --- | --- |
+| Code PDFs on disk and identified | Done | Subchapter 5: 35 pages, SHA-256 `fa92de2c…ae49`. Subchapter 2: 42 pages, `26d0f1fe…8ac2`. Exact links not recorded yet. |
+| Tables located | Done | Use table 295-503-1 starts on printed p. 773 (PDF p. 3). Design standards table 295-505-2 is on printed p. 784 and 786 (PDF p. 14, 16). Printed page = PDF page + 770. |
+| `data/review/rules-current.csv` drafted | Done, **0 of 190 rows checked** | 19 districts x 10 rows: 5 use rows and 5 lot-standard rows each. 18 lot-standard rows left blank with a note. |
+| `data/review/uses.csv`, `sections.csv` drafted | Done, 0 of 5 and 0 of 3 checked | Definitions quoted from s. 295-201; section summaries are Claude's wording. |
+| Note generator (`scripts/vault_build.py`) | Done | 17 tests pass |
+| Note checker (`scripts/vault_check.py`) | Done | 6 tests pass |
+| Relate reads generated notes | Done on fake data | 1 round-trip test: 7 links, numbers typed as numbers, no file changed by a read-only open |
+| Automated checks on GitHub | Done | First run green in 27 s: [48154176977](https://github.com/tmoody1973/by-right/actions/runs/48154176977). Deliberate break went red: [48154356089](https://github.com/tmoody1973/by-right/actions/runs/48154356089). Revert green: [48154514770](https://github.com/tmoody1973/by-right/actions/runs/48154514770). |
+| Real vault generated and committed | Blocked on review | |
+| Rule path for five known lots | Blocked on review | |
+
+**How the draft was made.** `scripts/draft_rules_current.py` reads each table cell by its position on the page, so no value was typed by hand. A cell that is not one clean number is left blank with a note quoting what is there.
+
+**What the code's tables look like, and what that changes**
+
+- The use table has nine columns, some covering several districts: RS1-RS5, RS6, RT1-RT2, RT3, RT4-RT5, RM1-RM2, RM3-RM7, RO1, RO2. Each is expanded to one row per district, with the column heading in the note.
+- Lot area and lot width are set **per district, not per housing type**, each in two rows: "detached housing" and "attached housing". The blueprint assumed one value per housing type. Drafted as printed with `use` blank; the generator links such a rule to its district and not to a housing type.
+- RS1 to RS5 have "none" for lot area per dwelling unit, and "not applicable" for the attached-housing rows. Left blank.
+- RM3's lot area per dwelling unit is a three-part rule ("2,400 ea. (3 or more); 3,600 for 2; 1,800 for 1"). Left blank.
+- Two-family is a **limited** use in every RS district; multi-family and attached single-family are limited in RT1 to RT4; an accessory dwelling unit is limited everywhere. Each limited row quotes its standard from s. 295-503-2.
+- RT5 is in the code (both tables) but has no parcels in MPROP and is not in the PRD. Not drafted.
+
+**Open for Tarik (Milestone 1)**
+
+| Question | Detail |
+| --- | --- |
+| Check the sheets | Set `checked = yes` on each row of the three files in `data/review/` after comparing with the page. |
+| Lot standards and housing types | Keep them district-wide as printed (Claude's recommendation), or say which housing types each applies to? |
+| "none" and "not applicable" cells | Leave out (no rule), or record in some other way? |
+| RM3 three-part rule | How should it be entered, if at all? |
+| Other residential uses | Six rows not drafted: permanent supportive housing, transitional housing, live-work unit, mobile home, watchman/service quarters, family day care home. Add any? |
+| Exact links for the two PDFs | For `data/raw/city/SOURCES.md` rows 4 and 5. |
+| Branch protection | Require the `check` job on `main` in GitHub settings (manual step). |
+
+**Not checked:** no drafted value has been compared with the PDF by a person. The page-position reading was compared only with the same PDF's text extraction, which would share any error in the PDF's text layer. Whether the PDFs are the current code (page footers are dated 4/22/2025, 7/15/2025 and, in Subchapter 2, 10/13/2026) is not verified.
