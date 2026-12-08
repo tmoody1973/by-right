@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Relate loads a native library; keep it out of the server bundle.
+  serverExternalPackages: ["@relate/relate", "koffi"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
