@@ -1,191 +1,191 @@
 district,use,kind,status,metric,value,unit,section,page,note,checked
-RT1,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT1-RT2"".",
-RT1,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT1-RT2"".",
-RT1,Multi-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standard s. 295-503-2-b-1: ""In an RT1 to RT3 district, the premises was legally established and occupied as a multi-family dwelling as of October 1, 2002. If this standard is not met, a multi-family dwelling is a prohibited use.""",
-RT1,Attached single-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standard s. 295-503-2-c-1: ""In an RT1 to RT3 district, not more than 2 dwelling units may be attached to each other. If this standard is not met, an attached single-family dwelling is a prohibited use.""",
-RT1,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RT1,,dimension,,min_lot_area_detached_sf,7200,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RT1"".",
-RT1,,dimension,,min_lot_area_attached_sf,3600,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RT1"".",
-RT1,,dimension,,min_lot_width_detached_ft,60,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RT1"".",
-RT1,,dimension,,min_lot_width_attached_ft,30,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RT1"".",
-RT1,,dimension,,min_lot_area_per_unit_sf,3600,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RT1"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RT2,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT1-RT2"".",
-RT2,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT1-RT2"".",
-RT2,Multi-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standard s. 295-503-2-b-1: ""In an RT1 to RT3 district, the premises was legally established and occupied as a multi-family dwelling as of October 1, 2002. If this standard is not met, a multi-family dwelling is a prohibited use.""",
-RT2,Attached single-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standard s. 295-503-2-c-1: ""In an RT1 to RT3 district, not more than 2 dwelling units may be attached to each other. If this standard is not met, an attached single-family dwelling is a prohibited use.""",
-RT2,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RT2,,dimension,,min_lot_area_detached_sf,4800,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RT2"".",
-RT2,,dimension,,min_lot_area_attached_sf,3000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RT2"".",
-RT2,,dimension,,min_lot_width_detached_ft,40,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RT2"".",
-RT2,,dimension,,min_lot_width_attached_ft,25,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RT2"".",
-RT2,,dimension,,min_lot_area_per_unit_sf,2400,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RT2"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RT3,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT3"".",
-RT3,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT3"".",
-RT3,Multi-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT3"". Limited use standard s. 295-503-2-b-1: ""In an RT1 to RT3 district, the premises was legally established and occupied as a multi-family dwelling as of October 1, 2002. If this standard is not met, a multi-family dwelling is a prohibited use.""",
-RT3,Attached single-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT3"". Limited use standard s. 295-503-2-c-1: ""In an RT1 to RT3 district, not more than 2 dwelling units may be attached to each other. If this standard is not met, an attached single-family dwelling is a prohibited use.""",
-RT3,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RT3"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RT3,,dimension,,min_lot_area_detached_sf,3000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RT3"".",
-RT3,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RT3"".",
-RT3,,dimension,,min_lot_width_detached_ft,30,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RT3"".",
-RT3,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RT3"".",
-RT3,,dimension,,min_lot_area_per_unit_sf,1800,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RT3"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RT4,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT4-RT5"".",
-RT4,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT4-RT5"".",
-RT4,Multi-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT4-RT5"". Limited use standard s. 295-503-2-b-2: ""In the RT4 district, not more than 4 dwelling units shall be permitted in a single building. If this standard is not met, a multi-family dwelling is a prohibited use.""",
-RT4,Attached single-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT4-RT5"". Limited use standard s. 295-503-2-c-2: ""In the RT4 district, not more than 4 single-family dwellings may be attached to one another.""",
-RT4,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RT4-RT5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RT4,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RT4"".",
-RT4,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RT4"".",
-RT4,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RT4"".",
-RT4,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RT4"".",
-RT4,,dimension,,min_lot_area_per_unit_sf,1200,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RT4"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RM1,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",
-RM1,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",
-RM1,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",
-RM1,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",
-RM1,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM1-RM2"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RM1,,dimension,,min_lot_area_detached_sf,3600,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM1"".",
-RM1,,dimension,,min_lot_area_attached_sf,3000,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM1"".",
-RM1,,dimension,,min_lot_width_detached_ft,40,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM1"".",
-RM1,,dimension,,min_lot_width_attached_ft,25,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM1"".",
-RM1,,dimension,,min_lot_area_per_unit_sf,2400,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM1"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RM2,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",
-RM2,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",
-RM2,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",
-RM2,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",
-RM2,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM1-RM2"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RM2,,dimension,,min_lot_area_detached_sf,3600,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM2"".",
-RM2,,dimension,,min_lot_area_attached_sf,3000,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM2"".",
-RM2,,dimension,,min_lot_width_detached_ft,40,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM2"".",
-RM2,,dimension,,min_lot_width_attached_ft,25,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM2"".",
-RM2,,dimension,,min_lot_area_per_unit_sf,1200,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM2"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RM3,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM3,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM3,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM3,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM3,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RM3,,dimension,,min_lot_area_detached_sf,3000,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM3"".",
-RM3,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM3"".",
-RM3,,dimension,,min_lot_width_detached_ft,30,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM3"".",
-RM3,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM3"".",
-RM3,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM3"". Cell is not a single number. Words found in the column strip: ""2,400 ea. or more); 3,600 for 1,800 for"". Left blank; read the cell on PDF page 16. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RM4,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM4,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM4,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM4,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM4,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RM4,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM4"".",
-RM4,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM4"".",
-RM4,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM4"".",
-RM4,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM4"".",
-RM4,,dimension,,min_lot_area_per_unit_sf,1200,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM4"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RM5,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM5,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM5,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM5,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM5,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RM5,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM5"".",
-RM5,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM5"".",
-RM5,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM5"".",
-RM5,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM5"".",
-RM5,,dimension,,min_lot_area_per_unit_sf,800,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM5"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RM6,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM6,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM6,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM6,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM6,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RM6,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM6"".",
-RM6,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM6"".",
-RM6,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM6"".",
-RM6,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM6"".",
-RM6,,dimension,,min_lot_area_per_unit_sf,400,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM6"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RM7,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM7,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM7,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM7,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",
-RM7,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RM7,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM7"".",
-RM7,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM7"".",
-RM7,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM7"".",
-RM7,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM7"".",
-RM7,,dimension,,min_lot_area_per_unit_sf,150,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM7"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RS1,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"". Legend, s. 295-503-1, printed p. 772: ""Y"" indicates a permitted use; ""L"" indicates a limited use; ""S"" indicates a special use; ""N"" indicates a prohibited use.",
-RS1,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use."" Legend, s. 295-503-1, printed p. 772: ""Y"" indicates a permitted use; ""L"" indicates a limited use; ""S"" indicates a special use; ""N"" indicates a prohibited use.",
-RS1,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Legend, s. 295-503-1, printed p. 772: ""Y"" indicates a permitted use; ""L"" indicates a limited use; ""S"" indicates a special use; ""N"" indicates a prohibited use.",
-RS1,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS1,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RS1,,dimension,,min_lot_area_detached_sf,20000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS1"".",
-RS1,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS1"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS1,,dimension,,min_lot_width_detached_ft,100,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS1"".",
-RS1,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS1"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS1,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS1"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RS2,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS2,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",
-RS2,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS2,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS2,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RS2,,dimension,,min_lot_area_detached_sf,12000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS2"".",
-RS2,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS2"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS2,,dimension,,min_lot_width_detached_ft,100,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS2"".",
-RS2,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS2"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS2,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS2"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RS3,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS3,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",
-RS3,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS3,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS3,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RS3,,dimension,,min_lot_area_detached_sf,9000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS3"".",
-RS3,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS3"". Cell is not a single number. Words found in the column strip: ""not applicable"". Left blank; read the cell on PDF page 14.",
-RS3,,dimension,,min_lot_width_detached_ft,75,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS3"".",
-RS3,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS3"". Cell is not a single number. Words found in the column strip: ""not applicable"". Left blank; read the cell on PDF page 14.",
-RS3,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS3"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RS4,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS4,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",
-RS4,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS4,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS4,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RS4,,dimension,,min_lot_area_detached_sf,7200,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS4"".",
-RS4,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS4"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS4,,dimension,,min_lot_width_detached_ft,60,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS4"".",
-RS4,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS4"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS4,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS4"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RS5,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS5,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",
-RS5,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS5,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",
-RS5,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RS5,,dimension,,min_lot_area_detached_sf,6000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS5"".",
-RS5,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS5"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS5,,dimension,,min_lot_width_detached_ft,50,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS5"".",
-RS5,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS5"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS5,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS5"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RS6,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS6"".",
-RS6,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS6"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",
-RS6,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS6"".",
-RS6,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS6"".",
-RS6,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS6"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RS6,,dimension,,min_lot_area_detached_sf,3600,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS6"".",
-RS6,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS6"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS6,,dimension,,min_lot_width_detached_ft,30,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS6"".",
-RS6,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS6"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",
-RS6,,dimension,,min_lot_area_per_unit_sf,3600,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS6"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RO1,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R01"".",
-RO1,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R01"".",
-RO1,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R01"".",
-RO1,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R01"".",
-RO1,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""R01"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RO1,,dimension,,min_lot_area_detached_sf,3600,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""R01"".",
-RO1,,dimension,,min_lot_area_attached_sf,3000,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""R01"".",
-RO1,,dimension,,min_lot_width_detached_ft,30,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""R01"".",
-RO1,,dimension,,min_lot_width_attached_ft,25,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""R01"".",
-RO1,,dimension,,min_lot_area_per_unit_sf,2400,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""R01"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
-RO2,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R02"".",
-RO2,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R02"".",
-RO2,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R02"".",
-RO2,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R02"".",
-RO2,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""R02"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",
-RO2,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""R02"".",
-RO2,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""R02"".",
-RO2,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""R02"".",
-RO2,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""R02"".",
-RO2,,dimension,,min_lot_area_per_unit_sf,400,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""R02"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",
+RT1,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT1-RT2"".",y
+RT1,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT1-RT2"".",y
+RT1,Multi-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standard s. 295-503-2-b-1: ""In an RT1 to RT3 district, the premises was legally established and occupied as a multi-family dwelling as of October 1, 2002. If this standard is not met, a multi-family dwelling is a prohibited use.""",y
+RT1,Attached single-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standard s. 295-503-2-c-1: ""In an RT1 to RT3 district, not more than 2 dwelling units may be attached to each other. If this standard is not met, an attached single-family dwelling is a prohibited use.""",y
+RT1,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RT1,,dimension,,min_lot_area_detached_sf,7200,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RT1"".",y
+RT1,,dimension,,min_lot_area_attached_sf,3600,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RT1"".",y
+RT1,,dimension,,min_lot_width_detached_ft,60,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RT1"".",y
+RT1,,dimension,,min_lot_width_attached_ft,30,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RT1"".",y
+RT1,,dimension,,min_lot_area_per_unit_sf,3600,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RT1"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RT2,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT1-RT2"".",y
+RT2,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT1-RT2"".",y
+RT2,Multi-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standard s. 295-503-2-b-1: ""In an RT1 to RT3 district, the premises was legally established and occupied as a multi-family dwelling as of October 1, 2002. If this standard is not met, a multi-family dwelling is a prohibited use.""",y
+RT2,Attached single-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standard s. 295-503-2-c-1: ""In an RT1 to RT3 district, not more than 2 dwelling units may be attached to each other. If this standard is not met, an attached single-family dwelling is a prohibited use.""",y
+RT2,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RT1-RT2"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RT2,,dimension,,min_lot_area_detached_sf,4800,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RT2"".",y
+RT2,,dimension,,min_lot_area_attached_sf,3000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RT2"".",y
+RT2,,dimension,,min_lot_width_detached_ft,40,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RT2"".",y
+RT2,,dimension,,min_lot_width_attached_ft,25,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RT2"".",y
+RT2,,dimension,,min_lot_area_per_unit_sf,2400,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RT2"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RT3,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT3"".",y
+RT3,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT3"".",y
+RT3,Multi-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT3"". Limited use standard s. 295-503-2-b-1: ""In an RT1 to RT3 district, the premises was legally established and occupied as a multi-family dwelling as of October 1, 2002. If this standard is not met, a multi-family dwelling is a prohibited use.""",y
+RT3,Attached single-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT3"". Limited use standard s. 295-503-2-c-1: ""In an RT1 to RT3 district, not more than 2 dwelling units may be attached to each other. If this standard is not met, an attached single-family dwelling is a prohibited use.""",y
+RT3,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RT3"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RT3,,dimension,,min_lot_area_detached_sf,3000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RT3"".",y
+RT3,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RT3"".",y
+RT3,,dimension,,min_lot_width_detached_ft,30,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RT3"".",y
+RT3,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RT3"".",y
+RT3,,dimension,,min_lot_area_per_unit_sf,1800,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RT3"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RT4,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT4-RT5"".",y
+RT4,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RT4-RT5"".",y
+RT4,Multi-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT4-RT5"". Limited use standard s. 295-503-2-b-2: ""In the RT4 district, not more than 4 dwelling units shall be permitted in a single building. If this standard is not met, a multi-family dwelling is a prohibited use.""",y
+RT4,Attached single-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RT4-RT5"". Limited use standard s. 295-503-2-c-2: ""In the RT4 district, not more than 4 single-family dwellings may be attached to one another.""",y
+RT4,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RT4-RT5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RT4,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RT4"".",y
+RT4,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RT4"".",y
+RT4,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RT4"".",y
+RT4,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RT4"".",y
+RT4,,dimension,,min_lot_area_per_unit_sf,1200,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RT4"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RM1,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",y
+RM1,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",y
+RM1,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",y
+RM1,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",y
+RM1,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM1-RM2"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RM1,,dimension,,min_lot_area_detached_sf,3600,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM1"".",y
+RM1,,dimension,,min_lot_area_attached_sf,3000,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM1"".",y
+RM1,,dimension,,min_lot_width_detached_ft,40,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM1"".",y
+RM1,,dimension,,min_lot_width_attached_ft,25,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM1"".",y
+RM1,,dimension,,min_lot_area_per_unit_sf,2400,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM1"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RM2,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",y
+RM2,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",y
+RM2,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",y
+RM2,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM1-RM2"".",y
+RM2,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM1-RM2"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RM2,,dimension,,min_lot_area_detached_sf,3600,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM2"".",y
+RM2,,dimension,,min_lot_area_attached_sf,3000,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM2"".",y
+RM2,,dimension,,min_lot_width_detached_ft,40,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM2"".",y
+RM2,,dimension,,min_lot_width_attached_ft,25,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM2"".",y
+RM2,,dimension,,min_lot_area_per_unit_sf,1200,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM2"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RM3,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM3,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM3,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM3,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM3,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RM3,,dimension,,min_lot_area_detached_sf,3000,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM3"".",y
+RM3,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM3"".",y
+RM3,,dimension,,min_lot_width_detached_ft,30,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM3"".",y
+RM3,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM3"".",y
+RM3,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM3"". Cell is not a single number. Words found in the column strip: ""2,400 ea. or more); 3,600 for 1,800 for"". Left blank; read the cell on PDF page 16. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RM4,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM4,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM4,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM4,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM4,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RM4,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM4"".",y
+RM4,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM4"".",y
+RM4,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM4"".",y
+RM4,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM4"".",y
+RM4,,dimension,,min_lot_area_per_unit_sf,1200,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM4"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RM5,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM5,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM5,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM5,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM5,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RM5,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM5"".",y
+RM5,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM5"".",y
+RM5,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM5"".",y
+RM5,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM5"".",y
+RM5,,dimension,,min_lot_area_per_unit_sf,800,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM5"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RM6,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM6,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM6,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM6,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM6,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RM6,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM6"".",y
+RM6,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM6"".",y
+RM6,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM6"".",y
+RM6,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM6"".",y
+RM6,,dimension,,min_lot_area_per_unit_sf,400,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM6"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RM7,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM7,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM7,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM7,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RM3-RM7"".",y
+RM7,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RM3-RM7"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RM7,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RM7"".",y
+RM7,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RM7"".",y
+RM7,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""RM7"".",y
+RM7,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""RM7"".",y
+RM7,,dimension,,min_lot_area_per_unit_sf,150,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RM7"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RS1,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"". Legend, s. 295-503-1, printed p. 772: ""Y"" indicates a permitted use; ""L"" indicates a limited use; ""S"" indicates a special use; ""N"" indicates a prohibited use.",y
+RS1,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use."" Legend, s. 295-503-1, printed p. 772: ""Y"" indicates a permitted use; ""L"" indicates a limited use; ""S"" indicates a special use; ""N"" indicates a prohibited use.",y
+RS1,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Legend, s. 295-503-1, printed p. 772: ""Y"" indicates a permitted use; ""L"" indicates a limited use; ""S"" indicates a special use; ""N"" indicates a prohibited use.",y
+RS1,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS1,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RS1,,dimension,,min_lot_area_detached_sf,20000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS1"".",y
+RS1,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS1"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS1,,dimension,,min_lot_width_detached_ft,100,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS1"".",y
+RS1,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS1"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS1,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS1"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RS2,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS2,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",y
+RS2,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS2,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS2,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RS2,,dimension,,min_lot_area_detached_sf,12000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS2"".",y
+RS2,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS2"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS2,,dimension,,min_lot_width_detached_ft,100,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS2"".",y
+RS2,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS2"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS2,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS2"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RS3,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS3,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",y
+RS3,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS3,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS3,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RS3,,dimension,,min_lot_area_detached_sf,9000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS3"".",y
+RS3,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS3"". Cell is not a single number. Words found in the column strip: ""not applicable"". Left blank; read the cell on PDF page 14.",y
+RS3,,dimension,,min_lot_width_detached_ft,75,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS3"".",y
+RS3,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS3"". Cell is not a single number. Words found in the column strip: ""not applicable"". Left blank; read the cell on PDF page 14.",y
+RS3,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS3"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RS4,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS4,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",y
+RS4,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS4,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS4,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RS4,,dimension,,min_lot_area_detached_sf,7200,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS4"".",y
+RS4,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS4"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS4,,dimension,,min_lot_width_detached_ft,60,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS4"".",y
+RS4,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS4"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS4,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS4"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RS5,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS5,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",y
+RS5,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS5,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS1-RS5"".",y
+RS5,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS1-RS5"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RS5,,dimension,,min_lot_area_detached_sf,6000,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS5"".",y
+RS5,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS5"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS5,,dimension,,min_lot_width_detached_ft,50,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS5"".",y
+RS5,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS5"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS5,,dimension,,min_lot_area_per_unit_sf,,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS5"". Cell reads ""none"". Left blank: ""none"" is not a number. Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RS6,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""RS6"".",y
+RS6,Two-family dwelling,use,limited,,,,295-503-1,773,"Column heading ""RS6"". Limited use standard s. 295-503-2-a: ""The premises was legally established and occupied as a 2-family dwelling as of October 1, 2002. If this standard is not met, a 2-family dwelling is a prohibited use.""",y
+RS6,Multi-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS6"".",y
+RS6,Attached single-family dwelling,use,prohibited,,,,295-503-1,773,"Column heading ""RS6"".",y
+RS6,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""RS6"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RS6,,dimension,,min_lot_area_detached_sf,3600,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""RS6"".",y
+RS6,,dimension,,min_lot_area_attached_sf,,sf,295-505-2,784,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""RS6"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS6,,dimension,,min_lot_width_detached_ft,30,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) detached housing"", column ""RS6"".",y
+RS6,,dimension,,min_lot_width_attached_ft,,ft,295-505-2,784,"Row ""Lot width, minimum (ft.) attached housing"", column ""RS6"". Cell reads ""not applicable"", printed once across the single-family columns as extracted. Left blank.",y
+RS6,,dimension,,min_lot_area_per_unit_sf,3600,sf,295-505-2,784,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""RS6"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RO1,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R01"".",y
+RO1,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R01"".",y
+RO1,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R01"".",y
+RO1,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R01"".",y
+RO1,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""R01"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RO1,,dimension,,min_lot_area_detached_sf,3600,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""R01"".",y
+RO1,,dimension,,min_lot_area_attached_sf,3000,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""R01"".",y
+RO1,,dimension,,min_lot_width_detached_ft,30,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""R01"".",y
+RO1,,dimension,,min_lot_width_attached_ft,25,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""R01"".",y
+RO1,,dimension,,min_lot_area_per_unit_sf,2400,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""R01"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y
+RO2,Single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R02"".",y
+RO2,Two-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R02"".",y
+RO2,Multi-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R02"".",y
+RO2,Attached single-family dwelling,use,permitted,,,,295-503-1,773,"Column heading ""R02"".",y
+RO2,Accessory dwelling unit,use,limited,,,,295-503-1,773,"Column heading ""R02"". Limited use standards s. 295-503-2-f (f-1 onward), printed p. 778; not quoted here.",y
+RO2,,dimension,,min_lot_area_detached_sf,2400,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) detached housing"", column ""R02"".",y
+RO2,,dimension,,min_lot_area_attached_sf,1800,sf,295-505-2,786,"Row ""Lot area, minimum (sq. ft.) attached housing"", column ""R02"".",y
+RO2,,dimension,,min_lot_width_detached_ft,24,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) detached housing"", column ""R02"".",y
+RO2,,dimension,,min_lot_width_attached_ft,18,ft,295-505-2,786,"Row ""Lot width, minimum (ft.) attached housing"", column ""R02"".",y
+RO2,,dimension,,min_lot_area_per_unit_sf,400,sf,295-505-2,786,"Row ""Lot area per dwelling unit, minimum (sq. ft.) ***"", column ""R02"". Row label carries footnote ***: ""Accessory dwelling units shall not be included in lot area per dwelling unit calculations.""",y

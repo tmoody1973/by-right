@@ -21,7 +21,7 @@ def _checked(review_dir: Path, name: str) -> list[dict]:
         return []
     with path.open(newline="") as f:
         rows = [{k: (v or "").strip() for k, v in r.items()} for r in csv.DictReader(f)]
-    return [r for r in rows if r["checked"].lower() == "yes"]
+    return [r for r in rows if r["checked"].lower() in ("yes", "y")]
 
 
 def _slug(text: str) -> str:

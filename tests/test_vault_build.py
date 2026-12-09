@@ -45,9 +45,10 @@ def test_only_checked_rows_become_notes(tmp_path):
     assert counts["Rule"] == 2
 
 
-def test_checked_is_read_loosely(tmp_path):
-    build(review(tmp_path, [{**USE_ROW, "checked": " YES "}]), tmp_path / "vault")
-    assert len(list((tmp_path / "vault/Rule").glob("*.md"))) == 1
+@pytest.mark.parametrize("mark,notes", [(" YES ", 1), ("y", 1), ("Y", 1), ("no", 0), ("n", 0), ("maybe", 0), ("", 0)])
+def test_checked_is_read_loosely(tmp_path, mark, notes):
+    build(review(tmp_path, [{**USE_ROW, "checked": mark}]), tmp_path / "vault")
+    assert len(list((tmp_path / "vault/Rule").glob("*.md"))) == notes
 
 
 def test_links_are_lists(tmp_path):
