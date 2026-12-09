@@ -1,29 +1,29 @@
 {
   "format_version": 9,
-  "next_node_id": 138213,
-  "next_rel_id": 138657,
+  "next_node_id": 146700,
+  "next_rel_id": 147144,
   "checkpoint_lsn": 23,
   "commit_ts": 24,
   "node_parts": [
     {
-      "path": "nodes/0-262144-cb28ce95d51205a8cd922719d41ad287.parquet",
+      "path": "nodes/0-262144-5c5bf7809b15181d71b96773bde982a2.parquet",
       "id_lo": 0,
       "id_hi": 262144,
-      "rows": 138213,
-      "bytes": 8269285
+      "rows": 146700,
+      "bytes": 8597637
     }
   ],
   "rel_parts": [
     {
-      "path": "relationships/0-262144-60401bfcfba8e8a7b18a0dd72c0e812f.parquet",
+      "path": "relationships/0-262144-418fba7a962ab68410a3693096c2dda2.parquet",
       "id_lo": 0,
       "id_hi": 262144,
-      "rows": 138657,
-      "bytes": 1566996
+      "rows": 147144,
+      "bytes": 1708011
     }
   ],
-  "bytes_per_node": 49.55182508157698,
-  "bytes_per_rel": 11.30123974988641,
+  "bytes_per_node": 48.9233796864349,
+  "bytes_per_rel": 11.60775159027891,
   "codec": "parquet",
   "indexes": [
     {
@@ -35,6 +35,11 @@
       "name": "import_Parcel_pid",
       "label": "Parcel",
       "property": "pid"
+    },
+    {
+      "name": "import_Permit_record_id",
+      "label": "Permit",
+      "property": "record_id"
     },
     {
       "name": "import_Rule_name",

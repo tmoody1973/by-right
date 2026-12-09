@@ -56,3 +56,10 @@ Tarik supplied these links on 2026-12-09 and said to read them with TinyFish (a 
 
 First look, not yet built into anything: 94 of the 95 addresses match a residential parcel in the store by address; 90 of those are coded vacant and 92 carry the city-owned flag. The one with no match is 2477 N 35th St. The page gives addresses only, no tax keys and no prices.
 
+## Building permits (downloaded 2026-12-09)
+
+| File | From | Size | Check |
+| --- | --- | --- | --- |
+| `permits/buildingpermits.csv` | https://data.milwaukee.gov/dataset/9bada2e0-fad5-4545-8674-1b2c8c4e9f2f/resource/828e9630-d7cb-42e4-960e-964eae916397/download/buildingpermits.csv ("Residential and Commercial Permit Work Data", Creative Commons Attribution, portal says updated monthly) | 3,059,594 bytes | sha256 `c3ff9d0965b024e437ae8f2d64cf7ede25fad5a1b27a6300883217b653111454` |
+
+16,685 rows, 16,384 distinct permit numbers. Every row has status "Issued". The newest issue date is 2026-06-15 although the portal shows the file as modified 2026-12-09. Lines end with a bare carriage return.

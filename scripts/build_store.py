@@ -27,7 +27,9 @@ def import_csvs(build: Path, target: Path) -> dict:
     args = ["relate", "import", "--database", str(target), "--json", "--nodes", f"Parcel={build / 'parcels.csv'}"]
     for label in NODES:
         args += ["--nodes", f"{label}={build / 'law' / (label + '.csv')}"]
+    args += ["--nodes", f"Permit={build / 'permits.csv'}"]
     args += ["--relationships", f"IN_DISTRICT={build / 'in_district.csv'}"]
+    args += ["--relationships", f"ON_PARCEL={build / 'permit_on_parcel.csv'}"]
     for rel in RELS:
         args += ["--relationships", f"{rel}={build / 'law' / (rel + '.csv')}"]
     done = subprocess.run(args, capture_output=True, text=True)
@@ -74,6 +76,7 @@ def report(build: Path) -> dict:
         "vacant_and_city_owned": int((p.vacant & p.city_owned).sum()),
         "no_lot_area": int(p.lot_area_sf.isna().sum()),
         "no_location": int(locations["lat:float"].isna().sum()),
+        "permits": json.loads((build / "permits_report.json").read_text()),
         "reverse_search_two_family_permitted_vacant_city_owned": int((p.vacant & p.city_owned & p.district.isin(two_family_ok)).sum()),
     }
 

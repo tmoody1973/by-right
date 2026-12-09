@@ -1,6 +1,6 @@
 # By Right: Status
 
-Last updated: Wed Dec 9, 2026. **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; 86 tests pass; independent review done and its six important findings fixed.** Plans at `docs/plans/`.
+Last updated: Wed Dec 9, 2026. **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; independent review done and its six important findings fixed. Building permits added at Tarik's request (decision 009); 97 tests pass.** Plans at `docs/plans/`.
 
 **Decided by Tarik on Dec 8:** links are written as lists (decision 001); the app keeps one handle and reopens when the store changes (002); RS6 is in scope (003); lot width is shown but not tested against parcels (004). **Still open:** what defines "city-owned", whether RB1, RB2 or RED are in scope, and the deadline weekday.
 
@@ -294,3 +294,23 @@ No critical findings. The reviewer recounted every headline number from the raw 
 - Build libraries (geopandas, pyproj, fastembed) are not pinned; the build needs the internet for the conversion grid and the embedding model.
 - A rebuild does not check whether the app has the store open.
 - The 10-times-outline threshold is Claude's choice: the reviewer found recorded and mapped areas agree within 10% for 126,346 of 129,241 parcels, and 56 of the 58 dropped are more than 100 times their outline.
+
+## Added after Milestone 2: permits and lots for sale (Dec 9)
+
+**Building permits (decision 009, Tarik's call).** `make build` now also reads the city's permit file (downloaded 2026-12-09; newest permit dated 2026-06-15).
+
+| What | Count |
+| --- | --- |
+| Rows in the file / distinct permit numbers | 16,685 / 16,384 |
+| Linked to one residential lot (in the store) | 8,487, on 7,176 lots |
+| Not linked: no residential lot at that address | 7,749 |
+| Not linked: address shared by several lots | 148 |
+| Linked permits that are new construction | 2,102 (most are garages and sheds) |
+| Of those, new one-family dwellings / two-family dwellings | 454 on 451 lots / 64 on 62 lots |
+| Linked permits marked "Added or Gained" for dwelling units | 529 |
+
+The store test recounts the linked permit numbers from the city file with separate logic and gets the same set. Not checked: whether a linked address is the right lot on the ground (decision 009 says how); the independent reviewer has not seen this addition.
+
+**A statistic from the same file, for the write-up (not in the store).** 71 distinct commercial new-construction permits carry a housing label in the free-text use column ("Multi-Family" and similar). Matching their addresses against every parcel in the city: 42 match, of which 37 are outside the residential zones (19 PD, 8 IM, 5 LB, 5 C9) and 5 are inside; 29 did not match by address. The 71 comes from searching that column for words like "multi" and "dwell", so it can miss some and include a few repairs.
+
+**City lots for sale.** The Home Building Sites page (read 2026-12-09) lists 95 addresses; 94 match a parcel, 92 of those carry the city-owned flag. Recorded as a source; not yet in the store (planned for Milestone 3 as `for_sale`).

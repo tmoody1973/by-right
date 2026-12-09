@@ -53,6 +53,7 @@ The graph has two halves joined at `District`: the law (about 300 small nodes, a
 | Node | Key properties | Source |
 | --- | --- | --- |
 | `Parcel` | `taxkey` (text, 10 characters), `address`, `lot_area_sf` (absent for condo units and blanks), `land_use`, `vacant`, `city_owned`, `condo`, `exempt_code`, `units_existing`, `lat`, `lon`, `location` (map point); `for_sale` comes later; lot width is not computed (decision 004) | MPROP + parcel polygons + listings |
+| `Permit` | `record_id`, `permit_type`, `new_construction`, `commercial`, `use_of_building` (the city's free text), `units_impact`, `opened`, `issued`, `cost` (absent when zero or blank) | City permit file (decision 009) |
 | `District` | `name` (RS1 to RS6, RT1 to RT4, RM1 to RM7, RO1, RO2), `family` | Vault |
 | `Use` | `name` (the code's own names: Single-family dwelling, Two-family dwelling, Multi-family dwelling, Attached single-family dwelling, Accessory dwelling unit), `embedding` | Vault |
 | `Rule` | `name`, `kind` (`use` or `dimension`), `status` (permitted, limited, special, prohibited), `metric`, `value`, `unit`, `page`, `condition_section` (limited rules) | Vault |
@@ -68,6 +69,7 @@ The graph has two halves joined at `District`: the law (about 300 small nodes, a
 | Relationship | Meaning |
 | --- | --- |
 | `(Parcel)-[:IN_DISTRICT]->(District)` | The lot's zoning |
+| `(Permit)-[:ON_PARCEL]->(Parcel)` | A building permit issued at the lot's address |
 | `(Parcel)-[:IN_NEIGHBORHOOD]->(Neighborhood)` | For rollups and the plan link |
 | `(Parcel)-[:NEAR {meters}]->(Stop)` | Distance to transit |
 | `(Parcel)-[:IN_OVERLAY]->(Overlay)` | Lots whose rules differ from the base district |

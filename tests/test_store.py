@@ -87,7 +87,7 @@ def test_store_matches_a_recount_from_the_city_file(q):
 
 
 def test_law_counts_match_the_vault(q):
-    got = {r["label"]: r["n"] for r in q("MATCH (n) WHERE NOT n:Parcel RETURN labels(n)[0] AS label, count(n) AS n")}
+    got = {r["label"]: r["n"] for r in q("MATCH (n) WHERE NOT n:Parcel AND NOT n:Permit RETURN labels(n)[0] AS label, count(n) AS n")}
     assert got == {"District": 19, "Use": 5, "Section": 3, "Scenario": 1, "Rule": len(checked_rules())}
 
 
@@ -143,3 +143,40 @@ def test_vector_search_finds_a_section_by_its_own_embedding(q):
 def test_parcel_locations_are_inside_milwaukee(q):
     box = q("MATCH (p:Parcel) RETURN min(p.lat) AS s, max(p.lat) AS n, min(p.lon) AS w, max(p.lon) AS e")[0]
     assert 42.9 < box["s"] and box["n"] < 43.2 and -88.1 < box["w"] and box["e"] < -87.8
+
+
+def test_permit_count_matches_the_build_report_and_each_sits_on_one_parcel(q):
+    assert q("MATCH (p:Permit) RETURN count(p) AS n") == [{"n": REPORT["permits"]["linked"]}]
+    assert q("""MATCH (p:Permit) OPTIONAL MATCH (p)-[:ON_PARCEL]->(l:Parcel)
+                WITH p, count(l) AS n WHERE n <> 1 RETURN count(p) AS bad""") == [{"bad": 0}]
+
+
+def test_no_permit_is_dated_after_the_data_ends(q):
+    got = q("MATCH (p:Permit) RETURN toString(max(p.issued)) AS last, toString(min(p.issued)) AS first")[0]
+    assert got["first"] <= got["last"] <= REPORT["permits"]["through"]
+
+
+def test_new_home_permits_can_be_read_from_a_lot(q):
+    got = q("""MATCH (p:Permit {new_construction: true})-[:ON_PARCEL]->(l:Parcel)-[:IN_DISTRICT]->(d:District)
+               RETURN count(p) AS n, count(DISTINCT d) AS districts""")[0]
+    assert got["n"] == REPORT["permits"]["new_construction"] > 0 and got["districts"] > 1
+
+
+PERMITS = ROOT / "data/raw/city/permits/buildingpermits.csv"
+
+
+@pytest.mark.skipif(not PERMITS.exists(), reason="the city's permit file is not in git; runs on the build machine only")
+def test_permits_match_a_recount_from_the_city_file(q):
+    """Own logic: a permit number counts once if its street address belongs to exactly one parcel in the store."""
+    import collections
+    import csv
+
+    per_address = collections.Counter(r["a"] for r in q("MATCH (p:Parcel) RETURN p.address AS a"))
+    want = set()
+    with PERMITS.open(newline="") as f:  # newline="" lets the csv module handle the file's bare carriage returns
+        for row in csv.DictReader(f):
+            row = {k.strip(): v for k, v in row.items()}
+            address = " ".join(row["Address"].split(",")[0].upper().split())
+            if per_address.get(address) == 1:
+                want.add(row["Record ID"].strip())
+    assert {r["id"] for r in q("MATCH (p:Permit) RETURN p.record_id AS id")} == want

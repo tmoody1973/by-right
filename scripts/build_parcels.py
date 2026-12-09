@@ -34,11 +34,11 @@ def _whole(series: pd.Series, below_one_is_missing: bool = False) -> pd.Series:
     return numbers.round().astype("Int64")
 
 
-def check_source(path: Path, expected_sha256: str) -> None:
+def check_source(path: Path, expected_sha256: str, constants: str = "MPROP_DOWNLOADED and MPROP_SHA256 in scripts/build_parcels.py") -> None:
     actual = hashlib.sha256(path.read_bytes()).hexdigest()
     if actual != expected_sha256:
-        raise ValueError(f"{path} is not the file dated {MPROP_DOWNLOADED} (sha256 {actual}). "
-                         "Update MPROP_DOWNLOADED and MPROP_SHA256 in scripts/build_parcels.py and data/raw/city/SOURCES.md.")
+        raise ValueError(f"{path} is not the recorded download (sha256 {actual}). "
+                         f"Update {constants} and data/raw/city/SOURCES.md.")
 
 
 def parcel_rows(mprop: pd.DataFrame, centroids: pd.DataFrame) -> pd.DataFrame:
