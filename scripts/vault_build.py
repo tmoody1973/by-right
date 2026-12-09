@@ -1,6 +1,7 @@
 """Turn checked review rows into vault notes. No Relate calls.
 
-Only rows with `checked = yes` become notes. Every row is validated before any
+Only rows with `checked = yes` (or `y`) become notes. A checked lot-standard row with
+no value makes no note and is listed on stderr. Every row is validated before any
 file is written, so a bad row leaves the vault untouched.
 
 Run: python scripts/vault_build.py data/review vault
@@ -110,7 +111,11 @@ def build(review_dir: Path, vault_dir: Path, scenario: str = "current") -> dict[
             raise ValueError(f"{where}: section, title and summary are required")
         notes[f"Section/{r['section']}.md"] = _note({"title": r["title"], "page": _int(r, "page", where)}, r["summary"])
     uses, sections = {r["use"] for r in use_rows}, {r["section"] for r in section_rows}
+    skipped = []  # checked dimension rows with no value: confirmed "no number here", so no rule is made
     for r in sorted(rules, key=lambda r: (r["district"], r["use"], r["kind"], r["metric"])):
+        if r["kind"] == "dimension" and not r["value"]:
+            skipped.append(f"{r['district']} {r['metric']}")
+            continue
         path, text = _rule(r, scenario, uses, sections)
         if path in notes:
             raise ValueError(f"two checked rows produce the same note: {path}")
@@ -125,7 +130,9 @@ def build(review_dir: Path, vault_dir: Path, scenario: str = "current") -> dict[
                 stale.unlink()
     for path, text in notes.items():
         (vault_dir / path).write_text(text)
-    return {folder: sum(p.startswith(folder + "/") for p in notes) for folder in FOLDERS}
+    if skipped:
+        print(f"{len(skipped)} checked rows have no value and made no rule: {', '.join(skipped)}", file=sys.stderr)
+    return {**{folder: sum(p.startswith(folder + "/") for p in notes) for folder in FOLDERS}, "skipped_blank": len(skipped)}
 
 
 if __name__ == "__main__":

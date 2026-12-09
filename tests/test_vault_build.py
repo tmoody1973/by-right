@@ -60,10 +60,10 @@ def test_links_are_lists(tmp_path):
     assert fm["CITES"] == ["[[Section/000-000-1]]"]
 
 
-def test_blank_value_is_refused(tmp_path):
-    with pytest.raises(ValueError, match="TESTD.*min_test_area_sf.*value"):
-        build(review(tmp_path, [{**DIM_ROW, "value": ""}]), tmp_path / "vault")
-    assert not list((tmp_path / "vault").glob("Rule/*.md"))
+def test_checked_row_with_blank_value_makes_no_note_and_is_counted(tmp_path):
+    counts = build(review(tmp_path, [USE_ROW, {**DIM_ROW, "value": ""}]), tmp_path / "vault")
+    assert [p.name for p in (tmp_path / "vault/Rule").glob("*.md")] == ["TESTD-test-use-use.md"]
+    assert counts["Rule"] == 1 and counts["skipped_blank"] == 1
 
 
 @pytest.mark.parametrize("field", ["section", "page"])
