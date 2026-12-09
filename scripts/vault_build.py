@@ -67,11 +67,10 @@ def _rule(row: dict, scenario: str, uses: set[str], sections: set[str]) -> tuple
             raise ValueError(f"{where}: {field} is blank")
     if "/" in row["district"] or "/" in row["use"]:
         raise ValueError(f"{where}: a name cannot contain / (it becomes a file name and a link)")
-    if row["section"] not in sections:
-        raise ValueError(f"{where}: section {row['section']} has no checked row in sections.csv")
     if row["use"] and row["use"] not in uses:
         raise ValueError(f"{where}: use {row['use']!r} has no checked row in uses.csv")
     front: dict = {"kind": row["kind"]}
+    cites = [row["section"]]
     if row["kind"] == "use":
         if not row["use"]:
             raise ValueError(f"{where}: a use rule needs a use")
@@ -79,6 +78,15 @@ def _rule(row: dict, scenario: str, uses: set[str], sections: set[str]) -> tuple
             raise ValueError(f"{where}: status must be one of {STATUSES}, got {row['status']!r}")
         front["status"] = row["status"]
         body = f"{row['use']} in {row['district']}: {row['status']} use."
+        ref, quote = row.get("condition_section", ""), row.get("condition", "")
+        if row["status"] == "limited":
+            if not ref:
+                raise ValueError(f"{where}: a limited rule needs a condition_section saying where its standard is")
+            cites.append("-".join(ref.split("-")[:3]))  # 295-503-2-b-2 is a paragraph of section 295-503-2
+            front["condition_section"] = ref
+            body += f'\nCondition (s. {ref}): "{quote}"' if quote else f"\nConditions are in s. {ref}."
+        elif ref or quote:
+            raise ValueError(f"{where}: condition is only for a limited rule")
     elif row["kind"] == "dimension":
         if not row["metric"] or not row["unit"]:
             raise ValueError(f"{where}: a dimension rule needs a metric and a unit")
@@ -91,7 +99,10 @@ def _rule(row: dict, scenario: str, uses: set[str], sections: set[str]) -> tuple
     if row["use"]:
         front["FOR_USE"] = [f"Use/{row['use']}"]
     front["IN_SCENARIO"] = [f"Scenario/{scenario}"]
-    front["CITES"] = [f"Section/{row['section']}"]
+    for section in cites:
+        if section not in sections:
+            raise ValueError(f"{where}: section {section} has no checked row in sections.csv")
+    front["CITES"] = [f"Section/{section}" for section in cites]
     name = rule_name(row["district"], row["use"], row["kind"], row["metric"], scenario)
     return f"Rule/{name}.md", _note(front, body)
 

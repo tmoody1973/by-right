@@ -50,9 +50,15 @@ MATCH (d:District {name: $district})
 MATCH (r:Rule)-[:FOR_DISTRICT]->(d), (r)-[:IN_SCENARIO]->(:Scenario {name: 'current'})
 MATCH (r)-[:CITES]->(s:Section)
 OPTIONAL MATCH (r)-[:FOR_USE]->(u:Use)
-RETURN d.name AS district, u.name AS use, r.kind AS kind, r.status AS status,
-       r.metric AS metric, r.value AS value, r.page AS page, s.name AS section
+RETURN d.name AS district, u.name AS use, r.kind AS kind, r.status AS status, r.metric AS metric,
+       r.value AS value, r.page AS page, r.condition_section AS condition_section, collect(s.name) AS sections
 """
+
+
+def cited(row: dict) -> list[str]:
+    """Sections a checked row should cite: its table, plus the standards section when it is limited."""
+    extra = ["-".join(row["condition_section"].split("-")[:3])] if row.get("condition_section") else []
+    return sorted([row["section"]] + extra)
 
 
 def checked_rules() -> list[dict]:
@@ -95,10 +101,11 @@ def test_every_rule_has_its_links():
         OPTIONAL MATCH (r)-[:CITES]->(s:Section)
         OPTIONAL MATCH (r)-[:FOR_USE]->(u:Use)
         RETURN r.name AS rule, r.kind AS kind, count(DISTINCT d) AS d, count(DISTINCT sc) AS sc,
-               count(DISTINCT s) AS s, count(DISTINCT u) AS u
+               count(DISTINCT s) AS s, count(DISTINCT u) AS u, r.status AS status
     """)
     assert len(counts) == len(checked_rules())
-    bad = [c for c in counts if (c["d"], c["sc"], c["s"]) != (1, 1, 1) or c["u"] != (1 if c["kind"] == "use" else 0)]
+    bad = [c for c in counts if (c["d"], c["sc"], c["s"]) != (1, 1, 2 if c["status"] == "limited" else 1)
+           or c["u"] != (1 if c["kind"] == "use" else 0)]
     assert bad == []
 
 
@@ -117,10 +124,12 @@ def test_rule_path_for_known_lots(lot):
 
     got_n = sorted(({"use": g["use"] or "", "kind": g["kind"], "status": g["status"] or "", "metric": g["metric"] or "",
                      "value": "" if g["value"] is None else str(g["value"]), "page": str(g["page"]),
-                     "section": g["section"]} for g in got), key=key)
-    want_n = sorted(({k: r[k] for k in ("use", "kind", "status", "metric", "value", "page", "section")} for r in want), key=key)
+                     "condition_section": g["condition_section"] or "", "sections": sorted(g["sections"])}
+                    for g in got), key=key)
+    want_n = sorted(({**{k: r[k] for k in ("use", "kind", "status", "metric", "value", "page", "condition_section")},
+                      "sections": cited(r)} for r in want), key=key)
     assert got_n == want_n
-    assert all(g["section"] for g in got_n)
+    assert all(g["sections"] for g in got_n)
 
 
 def test_opening_the_vault_changed_no_file():

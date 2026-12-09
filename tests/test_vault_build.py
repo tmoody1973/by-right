@@ -9,7 +9,9 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from vault_build import build, rule_name  # noqa: E402
 
-RULE_FIELDS = "district,use,kind,status,metric,value,unit,section,page,note,checked".split(",")
+RULE_FIELDS = "district,use,kind,status,metric,value,unit,section,page,condition_section,condition,note,checked".split(",")
+LIMITED_ROW = dict(district="TESTD", use="Test Use", kind="use", status="limited", section="000-000-1", page="901",
+                   condition_section="000-000-2-a-1", condition="A fake condition: not more than 99 widgets.", checked="yes")
 USE_ROW = dict(district="TESTD", use="Test Use", kind="use", status="permitted", section="000-000-1", page="901", checked="yes")
 DIM_ROW = dict(district="TESTD", use="", kind="dimension", metric="min_test_area_sf", value="1234", unit="sf",
                section="000-000-2", page="902", checked="yes")
@@ -172,3 +174,28 @@ def test_unchecking_removes_note(tmp_path):
 def test_unknown_status_is_refused(tmp_path):
     with pytest.raises(ValueError, match="status"):
         build(review(tmp_path, [{**USE_ROW, "status": "allowed"}]), tmp_path / "vault")
+
+
+def test_limited_rule_cites_the_standards_section_and_carries_its_condition(tmp_path):
+    build(review(tmp_path, [LIMITED_ROW]), tmp_path / "vault")
+    note = tmp_path / "vault/Rule/TESTD-test-use-use.md"
+    fm = front(note)
+    assert fm["CITES"] == ["[[Section/000-000-1]]", "[[Section/000-000-2]]"]
+    assert fm["condition_section"] == "000-000-2-a-1"
+    assert 'Condition (s. 000-000-2-a-1): "A fake condition: not more than 99 widgets."' in note.read_text()
+
+
+def test_limited_rule_with_a_reference_but_no_quote_says_where_to_look(tmp_path):
+    build(review(tmp_path, [{**LIMITED_ROW, "condition": ""}]), tmp_path / "vault")
+    text = (tmp_path / "vault/Rule/TESTD-test-use-use.md").read_text()
+    assert "Conditions are in s. 000-000-2-a-1." in text and "Condition (s." not in text
+
+
+def test_limited_rule_without_condition_section_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="condition_section"):
+        build(review(tmp_path, [{**LIMITED_ROW, "condition_section": ""}]), tmp_path / "vault")
+
+
+def test_condition_on_a_rule_that_is_not_limited_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="condition"):
+        build(review(tmp_path, [{**USE_ROW, "condition_section": "000-000-2-a-1"}]), tmp_path / "vault")
