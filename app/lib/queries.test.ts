@@ -173,9 +173,9 @@ test("a lot standard with no checked value is named as not held, not dropped", a
 });
 
 test("a lot area this build set aside is flagged, so the screen does not say MPROP has none", async () => {
-  const check = csv("data/build/parcels_check.csv");
-  const setAside = check.find((r) => r.lot_area_unreliable === "True")!;
-  const got = (await rulePath(run, setAside.taxkey, "current"))!;
+  // The example lot comes from the store (the build files are not in git); the count is checked against the build report.
+  const [setAside] = await run("MATCH (p:Parcel) WHERE p.lot_area_unreliable = true RETURN p.taxkey AS taxkey ORDER BY taxkey LIMIT 1");
+  const got = (await rulePath(run, String(setAside.taxkey), "current"))!;
   assert.equal(got.lot.lotArea, null);
   assert.equal(got.lot.areaSetAside, true);
   assert.equal((await rulePath(run, KNOWN[0].taxkey, "current"))!.lot.areaSetAside, false);
