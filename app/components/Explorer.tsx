@@ -135,7 +135,7 @@ export default function Explorer() {
         <aside aria-label="Details" className="box-border flex min-w-0 flex-[1_1_400px] flex-col gap-[18px] border-l border-line bg-white p-6 lg:max-w-[460px] lg:overflow-y-auto [&>*]:shrink-0">
           {error && <div role="alert" className="rounded-md border border-change px-3 py-2 text-[14px]">{error}</div>}
           {path ? (
-            <LotPanel path={path} permitsThrough={meta?.sources.permits?.through} />
+            <LotPanel path={path} permitsThrough={meta?.sources.permits?.through} forSaleRead={meta?.sources.for_sale?.downloaded} />
           ) : notFound ? (
             <div className="text-[14px]">No covered residential lot has tax key {taxkey}. Lots outside the residential districts are not in this explainer.</div>
           ) : (

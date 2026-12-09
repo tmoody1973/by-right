@@ -63,3 +63,5 @@ First look, not yet built into anything: 94 of the 95 addresses match a resident
 | `permits/buildingpermits.csv` | https://data.milwaukee.gov/dataset/9bada2e0-fad5-4545-8674-1b2c8c4e9f2f/resource/828e9630-d7cb-42e4-960e-964eae916397/download/buildingpermits.csv ("Residential and Commercial Permit Work Data", Creative Commons Attribution, portal says updated monthly) | 3,059,594 bytes | sha256 `c3ff9d0965b024e437ae8f2d64cf7ede25fad5a1b27a6300883217b653111454` |
 
 16,685 rows, 16,384 distinct permit numbers. Every row has status "Issued". The newest issue date is 2026-06-15 although the portal shows the file as modified 2026-12-09. Lines end with a bare carriage return.
+
+**Matched to lots on 2026-12-09** by `scripts/build_for_sale.py` (sha256 of `for-sale/home-building-sites.md`: `76ef9fb83a297787040a93b27d93232968b3f75c4dc60cde63804a9927ddf7d2`): 95 listed, 93 flagged on one lot each, 9 pending. Not flagged: 2724 North Buffum Street (two covered lots share the address), 2477 North 35th Street (no covered lot).

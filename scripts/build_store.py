@@ -28,7 +28,8 @@ def write_sources(build: Path) -> None:
     permits = json.loads((build / "permits_report.json").read_text())
     with (build / "sources.csv").open("w", newline="") as f:
         csv.writer(f).writerows([["name:ID(Source)", "downloaded:date", "through:date"],
-                                 ["mprop", MPROP_DOWNLOADED, ""], ["permits", permits["downloaded"], permits["through"]]])
+                                 ["mprop", MPROP_DOWNLOADED, ""], ["permits", permits["downloaded"], permits["through"]],
+                                 ["for_sale", json.loads((build / "for_sale_report.json").read_text())["read"], ""]])
 
 
 def import_csvs(build: Path, target: Path) -> dict:
@@ -47,9 +48,14 @@ def import_csvs(build: Path, target: Path) -> dict:
     return json.loads(done.stdout)
 
 
-def add_points_and_indexes(target: Path) -> None:
+def add_points_and_indexes(target: Path, build: Path = BUILD) -> None:
     conn = relate.connect(str(target))
     try:
+        with (build / "for_sale.csv").open(newline="") as f:  # under 100 rows, one small statement each
+            for row in csv.DictReader(f):
+                conn.execute("MATCH (p:Parcel {taxkey: $taxkey}) SET p.for_sale = true, p.for_sale_pending = $pending, p.for_sale_listed = $listed",
+                             {"taxkey": row["taxkey"], "pending": row["pending"] == "True", "listed": row["listed"]})
+        conn.commit()
         districts = [r["name"] for r in conn.execute("MATCH (d:District) RETURN d.name AS name ORDER BY name", {}).fetchall()]
         for name in districts:  # one district per statement: the largest is about 32,000 parcels, under Relate's 100,000 limit
             conn.execute("""MATCH (p:Parcel)-[:IN_DISTRICT]->(:District {name: $name}) WHERE p.lat IS NOT NULL
@@ -86,6 +92,7 @@ def report(build: Path) -> dict:
         "no_lot_area": int(p.lot_area_sf.isna().sum()),
         "no_location": int(locations["lat:float"].isna().sum()),
         "permits": json.loads((build / "permits_report.json").read_text()),
+        "for_sale": json.loads((build / "for_sale_report.json").read_text()),
         "reverse_search_two_family_permitted_vacant_city_owned": int((p.vacant & p.city_owned & p.district.isin(two_family_ok)).sum()),
     }
 

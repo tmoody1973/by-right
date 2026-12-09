@@ -40,6 +40,20 @@
     "new_construction": 2102,
     "added_units": 529
   },
+  "for_sale": {
+    "read": "2026-12-09",
+    "url": "https://city.milwaukee.gov/dcd/city-real-estate/homebuildingsites",
+    "listed": 95,
+    "pending": 9,
+    "matched": 93,
+    "pending_matched": 9,
+    "shared_address": [
+      "2724 North Buffum Street"
+    ],
+    "no_match": [
+      "2477 North 35th Street"
+    ]
+  },
   "reverse_search_two_family_permitted_vacant_city_owned": 2435,
-  "store_bytes": 10314969
+  "store_bytes": 10319322
 }

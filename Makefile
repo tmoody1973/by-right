@@ -6,6 +6,7 @@ PY := .venv/bin/python
 build: vault
 	$(PY) scripts/build_parcels.py
 	$(PY) scripts/build_permits.py
+	$(PY) scripts/build_for_sale.py
 	$(PY) scripts/export_law.py
 	$(PY) scripts/build_store.py
 

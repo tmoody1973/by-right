@@ -1,6 +1,6 @@
 # By Right: Status
 
-Last updated: Wed Dec 9, 2026. **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; independent review done and its six important findings fixed. Building permits added at Tarik's request (decision 009); 97 tests pass.** Plans at `docs/plans/`.
+Last updated: Wed Dec 9, 2026. **Milestone 3 (map and rule path) is built: the app shows every covered lot on a map, and a click or a search shows the lot's rule path with section numbers; measured 19 to 184 ms in the browser. Independent review pending.** **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; independent review done and its six important findings fixed. Building permits added at Tarik's request (decision 009); 97 tests pass.** Plans at `docs/plans/`.
 
 **Decided by Tarik on Dec 8:** links are written as lists (decision 001); the app keeps one handle and reopens when the store changes (002); RS6 is in scope (003); lot width is shown but not tested against parcels (004). **Still open:** what defines "city-owned", whether RB1, RB2 or RED are in scope, and the deadline weekday.
 
@@ -314,3 +314,52 @@ The store test recounts the linked permit numbers from the city file with separa
 **A statistic from the same file, for the write-up (not in the store).** 71 distinct commercial new-construction permits carry a housing label in the free-text use column ("Multi-Family" and similar). Matching their addresses against every parcel in the city: 42 match, of which 37 are outside the residential zones (19 PD, 8 IM, 5 LB, 5 C9) and 5 are inside; 29 did not match by address. The 71 comes from searching that column for words like "multi" and "dwell", so it can miss some and include a few repairs.
 
 **City lots for sale.** The Home Building Sites page (read 2026-12-09) lists 95 addresses; 94 match a parcel, 92 of those carry the city-owned flag. Recorded as a source; not yet in the store (planned for Milestone 3 as `for_sale`).
+
+## Milestone 3: map and rule path (built Dec 9; independent review pending)
+
+Plan: `docs/plans/03-map-and-rule-path.md`. Built straight through on Tarik's "go". Screen follows `docs/mockups/Main.dc.html`.
+
+**What exists.** Open the app, see all 138,013 covered lots as dots on a keyless street map (OpenFreeMap), colored by the most housing the zone permits outright. Click a dot, or type an address or tax key, and the panel shows: the lot (area, flags, units MPROP lists), its district, each housing type with its status and any quoted condition, the five lot standards, the sections cited with page numbers, permits matched to the address, and a small drawing of the graph behind the answer. The footer on the screen carries the scenario, the MPROP download date and "An explainer, not an official zoning determination."
+
+**Measured (Dec 9, built app, `next start`, this laptop under heavy load: load average 13 to 20, 16.6 GB swap in use).**
+
+| What | Result | Target | How measured |
+| --- | --- | --- | --- |
+| Rule path for a lot, server | 7 to 13 ms | under 1 s | `curl` to `/api/lot`, several lots |
+| Click or search to answer, in the browser | 19, 23, 31, 106, 184 ms | under 1 s | timer in the page around the request, five separate selections |
+| All lot positions, first request after a server start | 0.23 s | | `curl`; the server reads them itself at start-up |
+| Same, before the start-up read was added | 2.3 to 4.4 s | | three cold starts |
+| Dots drawable on the map after page start | 2.4, 2.6, 3.8 s; one later load 6.9 s | under 3 s | timer in the page, separate loads |
+| Download size of all lot positions | 1.1 MB compressed | | `curl --compressed` |
+| Server memory with the store open | 426 MB | | `ps` after the first requests |
+| Address search | 36 ms | | `curl` |
+
+**The map-load target is not shown to be met.** Two of three loads were under 3 s and one later load took 6.9 s, all on an overloaded machine. It has not been measured on a quiet one.
+
+**Tests.** `npm test` in `app/`: 15 pass. They run the app's own queries against the committed store and compare the rule path for the five known lots with the checked sheet (status, value, page, sections, quoted condition), check that every rule row carries a section, that a bad tax key or scenario gives "not found", that a search containing Cypher changes nothing, that a condo lot and RS1 show no unit arithmetic, and that the store handle is reused until the store changes on disk. `pytest`: 102 pass. Lint clean, build passes. CI now runs the app's lint and tests as well as the build.
+
+**Seen in a real browser (ego-browser, 1512 px wide):** map with all lots; search "2515 w mich" lists both lots at that address; picking one moves the map, labels the lot and fills the panel; clicking another dot selects it; a shared link (`/?lot=<tax key>`) opens the lot; the graph view opens; no bracketed placeholder and no "NaN", "undefined" or "null" on screen.
+
+**Lots for sale (added in this milestone).** `scripts/build_for_sale.py` reads the saved Home Building Sites page (read Dec 9, 2026). Of 95 listed addresses, 93 are flagged on a lot (`for_sale`, `for_sale_pending`, `for_sale_listed`), 9 of them pending. Not flagged: 2724 North Buffum Street (two covered lots share that address) and 2477 North 35th Street (no covered lot has it). The earlier count of 94 "matches" included the shared address. The panel shows the city's wording, the read date and a link, and says the list changes.
+
+**Rulings made while building (Claude's, each reversible).**
+
+1. Map colors mean "most housing the zone permits outright", not units per lot (decision 010). Cost if wrong: the map differs from the requirement's wording.
+2. Unit math is shown as labelled arithmetic, with a list of what is not modeled.
+3. No verdict on whether a lot meets the minimum lot size; the standard and the lot area are shown side by side.
+4. Navigation and buttons for screens not built yet (Find lots, What-if, Ask, Cookbook, "Try a what-if") are left out until their milestone.
+5. Plain form controls; HeroUI not added yet.
+6. No plain-language name for a district family ("two-family residential" in the mockup): that wording is not in a checked sheet, so the panel says "RT family of residential districts".
+7. Lot width is "not held": the store has no width per lot (decision 004 covers the standard, not the lot).
+8. The map prepares the dots at one level of detail (zoom 12) and reuses it when zoomed in; dot positions are within about 2 m.
+9. A listing is attached to a lot only when its address belongs to exactly one covered lot, the same rule as permits.
+
+**Not checked.**
+
+- The 25-lot hand check in the requirements. Five known lots are tested against the sheet; the other twenty have not been read by a person.
+- Map load on a quiet machine, on a phone, or in Safari or Firefox. One browser, one window size.
+- A color-blind check of the three map colors (one hue, light to dark, so likely fine; not tested).
+- Keyboard-only use of the map. Search and the panel work from the keyboard; the dots do not.
+- The draft-edit path (decision 002's "under 3 seconds" check): there is no draft writer yet. The handle reopens when `store/manifest.json` changes, which a rebuild does; a draft write may not.
+- Whether section links should go to a page for that section. They all go to the city's zoning code page.
+- The 130 listing-sheet PDFs on the city page were not opened.

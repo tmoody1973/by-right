@@ -58,7 +58,6 @@ export default function MapView({ points, selected, onPick }: { points: Points |
       type: "FeatureCollection",
       features: points.rows.map(([k, x, y, d]) => ({ type: "Feature", properties: { k, c: points.classes[d] ?? 0 }, geometry: { type: "Point", coordinates: [x, y] } })),
     });
-    // Recorded for the performance check: time from page start until the dots are drawn.
     // Recorded for the performance check: time from page start until the dots can be drawn.
     const seen = (e: { sourceId?: string; isSourceLoaded?: boolean }) => {
       if (e.sourceId !== "lots" || !e.isSourceLoaded) return;

@@ -186,3 +186,11 @@ def test_data_dates_are_in_the_store(q):
     got = {r["name"]: r for r in q("MATCH (s:Source) RETURN s.name AS name, toString(s.downloaded) AS downloaded, toString(s.through) AS through")}
     assert got["mprop"]["downloaded"] == REPORT["mprop_downloaded"] == "2026-12-08"
     assert (got["permits"]["downloaded"], got["permits"]["through"]) == (REPORT["permits"]["downloaded"], REPORT["permits"]["through"])
+
+
+def test_lots_listed_for_sale_are_flagged_and_dated(q):
+    fs = REPORT["for_sale"]
+    assert q("MATCH (p:Parcel) WHERE p.for_sale = true RETURN count(p) AS n, sum(CASE WHEN p.for_sale_pending THEN 1 ELSE 0 END) AS pending")[0] == {"n": fs["matched"], "pending": fs["pending_matched"]}
+    assert fs["matched"] > 80 and fs["listed"] == 95
+    assert q("MATCH (p:Parcel) WHERE p.for_sale = true AND p.for_sale_listed IS NULL RETURN count(p) AS n")[0]["n"] == 0
+    assert q("MATCH (s:Source {name: 'for_sale'}) RETURN toString(s.downloaded) AS d")[0]["d"] == fs["read"] == "2026-12-09"

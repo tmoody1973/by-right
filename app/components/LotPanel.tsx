@@ -19,7 +19,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 const cite = (sections: string[], page: number) => `s. ${sections.join(", s. ")} · p. ${page}`;
 
-export default function LotPanel({ path, permitsThrough }: { path: RulePath; permitsThrough?: string }) {
+export default function LotPanel({ path, permitsThrough, forSaleRead }: { path: RulePath; permitsThrough?: string; forSaleRead?: string }) {
   const [graph, setGraph] = useState(false);
   const { lot, district } = path;
   const flags = [lot.vacant && "Vacant", lot.cityOwned && "City-owned", lot.condo && "Condominium unit"].filter(Boolean);
@@ -29,6 +29,13 @@ export default function LotPanel({ path, permitsThrough }: { path: RulePath; per
         <div className="text-[12px] uppercase tracking-[0.04em] text-muted">Selected lot</div>
         <h1 className="m-0 font-head text-[24px] font-semibold leading-[1.2]">{lot.address}</h1>
         <div className="text-[14px] text-muted">{[`Tax key ${taxkeyDashed(lot.taxkey)}`, ...flags].join(" · ")}</div>
+        {lot.forSale && (
+          <div className="text-[14px]">
+            On the city&rsquo;s <a href="https://city.milwaukee.gov/dcd/city-real-estate/homebuildingsites">Home Building Sites</a> list as &ldquo;{lot.forSale.listed}&rdquo;
+            {lot.forSale.pending ? ", marked pending" : ""}
+            <span className="text-muted">{forSaleRead ? ` · page read ${longDate(forSaleRead)}` : ""}. The list changes; check the city page.</span>
+          </div>
+        )}
       </div>
       <ol className="m-0 flex list-none flex-col gap-4 p-0">
         <Step n={1} title="Parcel">

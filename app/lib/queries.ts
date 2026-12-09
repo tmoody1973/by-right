@@ -10,7 +10,7 @@ export type Standard = { metric: string; value: number; unit: string; page: numb
 export type Permit = { recordId: string; type: string; issued: string; newConstruction: boolean; commercial: boolean };
 export type RulePath = {
   scenario: string;
-  lot: { taxkey: string; address: string; lotArea: number | null; condo: boolean; vacant: boolean; cityOwned: boolean; unitsExisting: number | null; lat: number; lon: number };
+  lot: { taxkey: string; address: string; lotArea: number | null; condo: boolean; vacant: boolean; cityOwned: boolean; unitsExisting: number | null; lat: number; lon: number; forSale: { listed: string; pending: boolean } | null };
   district: { name: string; family: string };
   uses: UseRule[];
   standards: Standard[];
@@ -70,7 +70,8 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
   const [lot] = await run(
     `MATCH (p:Parcel {taxkey: $taxkey})-[:IN_DISTRICT]->(d:District), (s:Scenario {name: $scenario})
      RETURN p.taxkey AS taxkey, p.address AS address, p.lot_area_sf AS area, p.condo AS condo, p.vacant AS vacant,
-            p.city_owned AS city, p.units_existing AS units, p.lat AS lat, p.lon AS lon, d.name AS district, d.family AS family`,
+            p.city_owned AS city, p.units_existing AS units, p.lat AS lat, p.lon AS lon, p.for_sale AS sale, p.for_sale_listed AS listed, p.for_sale_pending AS pending,
+            d.name AS district, d.family AS family`,
     { taxkey, scenario },
   );
   if (!lot) return null;
@@ -107,7 +108,8 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
   return {
     scenario,
     lot: { taxkey: str(lot.taxkey), address: str(lot.address), lotArea, condo: lot.condo === true, vacant: lot.vacant === true,
-           cityOwned: lot.city === true, unitsExisting: num(lot.units), lat: Number(lot.lat), lon: Number(lot.lon) },
+           cityOwned: lot.city === true, unitsExisting: num(lot.units), lat: Number(lot.lat), lon: Number(lot.lon),
+           forSale: lot.sale === true ? { listed: str(lot.listed), pending: lot.pending === true } : null },
     district: { name: str(lot.district), family: str(lot.family) },
     uses, standards, sections, perUnit,
     // Arithmetic only: lot area divided by the per-unit rule. Other rules are not modeled.

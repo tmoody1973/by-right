@@ -133,6 +133,17 @@ test("a search containing Cypher is treated as text and changes nothing", async 
   assert.deepEqual(await run("MATCH (p:Parcel) RETURN count(p) AS n"), before);
 });
 
+test("a lot on the city's for-sale list says so in the city's words; other lots do not", async () => {
+  const listed = await run("MATCH (p:Parcel) WHERE p.for_sale = true RETURN p.taxkey AS k, p.for_sale_listed AS listed, p.for_sale_pending AS pending ORDER BY k");
+  assert.equal(listed.length, REPORT.for_sale.matched);
+  for (const row of [listed[0], listed.find((r) => r.pending === true)!]) {
+    const got = await rulePath(run, String(row.k), "current");
+    assert.deepEqual(got!.lot.forSale, { listed: row.listed, pending: row.pending });
+  }
+  assert.equal((await rulePath(run, KNOWN[0].taxkey, "current"))!.lot.forSale, null);
+  assert.equal((await sources(run)).for_sale.downloaded, REPORT.for_sale.read);
+});
+
 test("scenarios and data dates come from the store", async () => {
   assert.deepEqual(await scenarios(run), ["current"]);
   const s = await sources(run);

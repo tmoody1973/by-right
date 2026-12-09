@@ -52,8 +52,9 @@ The graph has two halves joined at `District`: the law (about 300 small nodes, a
 
 | Node | Key properties | Source |
 | --- | --- | --- |
-| `Parcel` | `taxkey` (text, 10 characters), `address`, `lot_area_sf` (absent for condo units and blanks), `land_use`, `vacant`, `city_owned`, `condo`, `exempt_code`, `units_existing`, `lat`, `lon`, `location` (map point); `for_sale` comes later; lot width is not computed (decision 004) | MPROP + parcel polygons + listings |
+| `Parcel` | `taxkey` (text, 10 characters), `address`, `lot_area_sf` (absent for condo units and blanks), `land_use`, `vacant`, `city_owned`, `condo`, `exempt_code`, `units_existing`, `lat`, `lon`, `for_sale` / `for_sale_pending` / `for_sale_listed` (only on lots matched to the city's Home Building Sites list), `location` (map point); `for_sale` comes later; lot width is not computed (decision 004) | MPROP + parcel polygons + listings |
 | `Permit` | `record_id`, `permit_type`, `new_construction`, `commercial`, `use_of_building` (the city's free text), `units_impact`, `opened`, `issued`, `cost` (absent when zero or blank) | City permit file (decision 009) |
+| `Source` | `name` (`mprop`, `permits`, `for_sale`), `downloaded` (date the file or page was fetched), `through` (last date covered, permits only) | Written by `scripts/build_store.py`; the app reads its data dates from here |
 | `District` | `name` (RS1 to RS6, RT1 to RT4, RM1 to RM7, RO1, RO2), `family` | Vault |
 | `Use` | `name` (the code's own names: Single-family dwelling, Two-family dwelling, Multi-family dwelling, Attached single-family dwelling, Accessory dwelling unit), `embedding` | Vault |
 | `Rule` | `name`, `kind` (`use` or `dimension`), `status` (permitted, limited, special, prohibited), `metric`, `value`, `unit`, `page`, `condition_section` (limited rules) | Vault |

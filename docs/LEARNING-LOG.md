@@ -64,3 +64,9 @@ Now believe: try the machine-readable route (the API) before assuming a site is 
 **Expected:** asking the mapping library for its best conversion from the city's 1927 survey grid would give the most accurate one.
 **What happened:** its first choice was a Canadian grid that stops partway across Milwaukee; 32,396 outlines west of that line came back as "infinity". The default before that was a rough formula about 8 metres off, a lot's width, and it gave no warning in normal use.
 **Now believe:** name the conversion on purpose and make the build stop when any point fails. A reviewer who had not seen the work found the 8 metres; the tests I wrote had only checked that points landed somewhere inside the city.
+
+## 2026-12-09: The server said 7 ms; the browser said 1.4 seconds
+
+**Expected:** if the server answers a lot's rule path in 7 ms, a click in the browser would feel instant, and tests passing meant the screen worked.
+**What happened:** the first look in a real browser showed a blank map, a marker below the bottom of the window and a click that took 1,373 ms. Three separate causes, none visible to the tests: the map library's background script was never published by the build, the map had stretched to 1,650 px tall to match the panel beside it, and that oversized map kept the page too busy to handle the answer. After fixing the layout the same click took 23 ms.
+**Now believe:** measure the thing the person does, in the browser, before believing a server number. And a timing taken on an overloaded laptop is a range, not a result: the same request read 1.6, 5.4 and 18.3 seconds within ten minutes.

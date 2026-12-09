@@ -32,8 +32,10 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - name: Build the app
+      - name: Lint, test and build the app
         working-directory: app
         run: |
           npm ci
+          npm run lint
+          npm test
           npm run build
