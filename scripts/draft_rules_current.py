@@ -172,8 +172,8 @@ SECTIONS = [
                  "residential district. Its legend is in s. 295-503-1 on printed p. 772.",
          note='Title as printed above the table (extracted as "RESIDENTIAL DISTR ICTS USE TABLE"). Summary drafted by Claude.'),
     dict(section="295-503-2", title="LIMITED USE STANDARDS", page=777,
-         summary="Standards a use marked limited must meet in a residential district. It states for each use what happens "
-                 "when a standard is not met.",
+         summary="Standards a use marked limited must meet in a residential district. Some standards state that the use is "
+                 "prohibited when the standard is not met.",
          note="Summary drafted by Claude. No rule row cites this section directly; limited-use rows quote it in their notes."),
     dict(section="295-505-2", title="PRINCIPAL BUILDING DESIGN STANDARDS", page=784,
          summary="Table of standards for principal buildings in each residential district, including minimum lot area, "
