@@ -1,0 +1,104 @@
+"""Build store/ from the CSVs in data/build with `relate import`, then add what import cannot:
+map points, a point index, a tax-key index and vector indexes.
+
+Builds into store.tmp/ and swaps it in only after every step succeeds, so a failed
+build leaves the old store untouched. Run: python scripts/build_store.py
+"""
+import csv
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+import relate
+
+BUILD, STORE, TMP, REPORT = Path("data/build"), Path("store"), Path("store.tmp"), Path("docs/store-report.json")
+MPROP_DOWNLOADED = "2026-12-08"
+NODES = ["District", "Scenario", "Use", "Section", "Rule"]
+RELS = ["FOR_DISTRICT", "FOR_USE", "IN_SCENARIO", "CITES"]
+VECTOR_OPTIONS = "OPTIONS {indexConfig: {`vector.dimensions`: 384, `vector.similarity_function`: 'cosine'}}"
+
+
+def import_csvs(build: Path, target: Path) -> dict:
+    args = ["relate", "import", "--database", str(target), "--json", "--nodes", f"Parcel={build / 'parcels.csv'}"]
+    for label in NODES:
+        args += ["--nodes", f"{label}={build / 'law' / (label + '.csv')}"]
+    args += ["--relationships", f"IN_DISTRICT={build / 'in_district.csv'}"]
+    for rel in RELS:
+        args += ["--relationships", f"{rel}={build / 'law' / (rel + '.csv')}"]
+    done = subprocess.run(args, capture_output=True, text=True)
+    if done.returncode != 0:
+        raise RuntimeError(f"relate import failed (exit {done.returncode}): {done.stderr.strip() or done.stdout.strip()}")
+    return json.loads(done.stdout)
+
+
+def add_points_and_indexes(target: Path) -> None:
+    conn = relate.connect(str(target))
+    try:
+        districts = [r["name"] for r in conn.execute("MATCH (d:District) RETURN d.name AS name ORDER BY name", {}).fetchall()]
+        for name in districts:  # one district per statement: the largest is about 32,000 parcels, under Relate's 100,000 limit
+            conn.execute("""MATCH (p:Parcel)-[:IN_DISTRICT]->(:District {name: $name}) WHERE p.lat IS NOT NULL
+                            SET p.location = point({latitude: p.lat, longitude: p.lon})""", {"name": name})
+            conn.commit()
+        for statement in (
+            "CREATE POINT INDEX parcel_location FOR (p:Parcel) ON (p.location)",
+            "CREATE INDEX parcel_taxkey FOR (p:Parcel) ON (p.taxkey)",
+            f"CREATE VECTOR INDEX section_embedding FOR (s:Section) ON (s.embedding) {VECTOR_OPTIONS}",
+            f"CREATE VECTOR INDEX use_embedding FOR (u:Use) ON (u.embedding) {VECTOR_OPTIONS}",
+        ):
+            conn.execute(statement, {})
+            conn.commit()
+    finally:
+        conn.close()
+
+
+def report(build: Path) -> dict:
+    """Counts made with pandas from the build CSVs, for the tests to compare the graph against."""
+    p = pd.read_csv(build / "parcels_check.csv", dtype={"taxkey": str})
+    locations = pd.read_csv(build / "parcels.csv", usecols=["lat:float"])
+    with open("data/review/rules-current.csv", newline="") as f:
+        two_family_ok = {r["district"] for r in csv.DictReader(f)
+                         if r["use"] == "Two-family dwelling" and r["status"] == "permitted" and r["checked"].strip().lower() in ("y", "yes")}
+    return {
+        "mprop_downloaded": MPROP_DOWNLOADED,
+        "parcels": len(p),
+        "per_district": {k: int(v) for k, v in p.district.value_counts().sort_index().items()},
+        "vacant": int(p.vacant.sum()),
+        "city_owned": int(p.city_owned.sum()),
+        "condo": int(p.condo.sum()),
+        "vacant_and_city_owned": int((p.vacant & p.city_owned).sum()),
+        "no_lot_area": int(p.lot_area_sf.isna().sum()),
+        "no_location": int(locations["lat:float"].isna().sum()),
+        "reverse_search_two_family_permitted_vacant_city_owned": int((p.vacant & p.city_owned & p.district.isin(two_family_ok)).sum()),
+    }
+
+
+def main() -> None:
+    if TMP.exists():
+        shutil.rmtree(TMP)
+    try:
+        start = time.perf_counter()
+        imported = import_csvs(BUILD, TMP)
+        import_seconds = time.perf_counter() - start
+        add_points_and_indexes(TMP)
+        seconds = time.perf_counter() - start
+    except Exception:
+        shutil.rmtree(TMP, ignore_errors=True)
+        raise
+    # Keep every file import wrote: Relate recognises a store by its .relate.lock markers (root and wal/).
+    if STORE.exists():
+        shutil.rmtree(STORE)
+    TMP.rename(STORE)
+    out = report(BUILD)
+    out["store_bytes"] = sum(f.stat().st_size for f in STORE.rglob("*") if f.is_file())
+    REPORT.write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps({"import_seconds": round(import_seconds, 2), "total_seconds": round(seconds, 2),
+                      "import_summary": {k: imported[k] for k in imported if k in ("nodes", "relationships", "rejected", "elapsed_ms")},
+                      **out}, indent=1))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

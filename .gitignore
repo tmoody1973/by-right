@@ -13,3 +13,9 @@ __pycache__/
 .remember/
 .superpowers/
 data/build/
+# Relate needs its marker files to recognise the committed store
+!store/.relate.lock
+!store/.relate.writer
+!store/wal/.relate.lock
+!store/wal/.relate.writer
+store.tmp/

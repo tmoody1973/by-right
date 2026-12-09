@@ -52,10 +52,10 @@ The graph has two halves joined at `District`: the law (about 300 small nodes, a
 
 | Node | Key properties | Source |
 | --- | --- | --- |
-| `Parcel` | `taxkey`, `address`, `lot_area_sf`, `lot_width_ft`, `land_use`, `vacant`, `city_owned`, `for_sale`, `units_existing`, `lat`, `lon` | MPROP + parcel polygons + listings |
-| `District` | `name` (RS1 to RS5, RT1 to RT4, RM1 to RM7, RO1, RO2), `family` | Vault |
-| `Use` | `name` (single-family, two-family, townhouse, multi-family, accessory dwelling, cottage court), `embedding` | Vault |
-| `Rule` | `name`, `kind` (`use` or `dimension`), `status` (permitted, limited, special, prohibited), `metric`, `value`, `unit` | Vault |
+| `Parcel` | `taxkey` (text, 10 characters), `address`, `lot_area_sf` (absent for condo units and blanks), `land_use`, `vacant`, `city_owned`, `condo`, `exempt_code`, `units_existing`, `lat`, `lon`, `location` (map point); `for_sale` comes later; lot width is not computed (decision 004) | MPROP + parcel polygons + listings |
+| `District` | `name` (RS1 to RS6, RT1 to RT4, RM1 to RM7, RO1, RO2), `family` | Vault |
+| `Use` | `name` (the code's own names: Single-family dwelling, Two-family dwelling, Multi-family dwelling, Attached single-family dwelling, Accessory dwelling unit), `embedding` | Vault |
+| `Rule` | `name`, `kind` (`use` or `dimension`), `status` (permitted, limited, special, prohibited), `metric`, `value`, `unit`, `page`, `condition_section` (limited rules) | Vault |
 | `Section` | `name` (for example 295-505-2), `title`, `body`, `embedding` | Vault |
 | `Scenario` | `name` (`current`, `proposed`, `draft`) | Vault |
 | `Policy` | `name`, `body`, `page`, `embedding` | Vault, hand-checked |
@@ -73,9 +73,9 @@ The graph has two halves joined at `District`: the law (about 300 small nodes, a
 | `(Parcel)-[:IN_OVERLAY]->(Overlay)` | Lots whose rules differ from the base district |
 | `(Parcel)-[:ADJACENT_TO]->(Parcel)` | Shared lot line; enables lot assembly |
 | `(Rule)-[:FOR_DISTRICT]->(District)` | Which district the rule governs |
-| `(Rule)-[:FOR_USE]->(Use)` | Which housing type it governs |
+| `(Rule)-[:FOR_USE]->(Use)` | Which housing type a use rule governs. Lot standards have none: the code sets them per district (decision 005) |
 | `(Rule)-[:IN_SCENARIO]->(Scenario)` | Current law, proposed change, or a live draft |
-| `(Rule)-[:CITES]->(Section)` | Where the rule comes from |
+| `(Rule)-[:CITES]->(Section)` | Where the rule comes from. A limited rule cites two: its table and its standards section (decision 007) |
 | `(Rule)-[:IMPLEMENTS]->(Policy)` | The adopted policy behind a proposed rule |
 | `(Section)-[:REFERENCES]->(Section)` | Cross-references inside the code |
 | `(AreaPlan)-[:COVERS]->(Neighborhood)` | Plan geography |
@@ -90,24 +90,28 @@ kind: dimension
 metric: min_lot_area_per_unit_sf
 value: 0000
 unit: sf
-FOR_DISTRICT: "[[District/RT4]]"
-FOR_USE: "[[Use/Multi-family]]"
-IN_SCENARIO: "[[Scenario/current]]"
-CITES: "[[Section/295-505-2]]"
+page: 000
+FOR_DISTRICT:
+  - "[[District/RT4]]"
+IN_SCENARIO:
+  - "[[Scenario/current]]"
+CITES:
+  - "[[Section/295-505-2]]"
 ---
-Minimum lot area per dwelling unit for multi-family in RT4.
+min_lot_area_per_unit_sf in RT4: 0000 sf.
 ```
 
-**The four queries the app is built on** (drafts; confirm syntax against Relate on Day 1):
+**The four queries the app is built on** (all four run against `store/` as of Dec 9; 1, 2 and 4 are pinned by `tests/test_store.py`; 3 has only been run comparing `current` with itself, because no second scenario exists yet):
 
 1. Rule path for one lot:
 
 ```cypher
 MATCH (p:Parcel {taxkey: $taxkey})-[:IN_DISTRICT]->(d:District)
 MATCH (r:Rule)-[:FOR_DISTRICT]->(d), (r)-[:IN_SCENARIO]->(:Scenario {name: $scenario})
-MATCH (r)-[:FOR_USE]->(u:Use), (r)-[:CITES]->(s:Section)
-RETURN d.name, u.name, r.kind, r.status, r.metric, r.value, s.name
-ORDER BY u.name, r.kind
+MATCH (r)-[:CITES]->(s:Section)
+OPTIONAL MATCH (r)-[:FOR_USE]->(u:Use)
+RETURN d.name, u.name, r.kind, r.status, r.metric, r.value, r.page, r.condition_section, collect(s.name) AS sections
+ORDER BY r.kind DESC, u.name, r.metric
 ```
 
 2. Reverse search, every city-owned vacant lot where a use is allowed without a hearing:
@@ -125,10 +129,10 @@ RETURN p.taxkey, p.address, d.name, p.lat, p.lon LIMIT 5000
 MATCH (p:Parcel)-[:IN_DISTRICT]->(d:District)
 MATCH (a:Rule {metric: 'min_lot_area_per_unit_sf'})-[:FOR_DISTRICT]->(d), (a)-[:IN_SCENARIO]->(:Scenario {name: 'current'})
 MATCH (b:Rule {metric: 'min_lot_area_per_unit_sf'})-[:FOR_DISTRICT]->(d), (b)-[:IN_SCENARIO]->(:Scenario {name: $other})
-MATCH (a)-[:FOR_USE]->(u:Use)<-[:FOR_USE]-(b)
-WITH p, u, toInteger(p.lot_area_sf / a.value) AS before, toInteger(p.lot_area_sf / b.value) AS after
+WHERE p.lot_area_sf IS NOT NULL
+WITH p, d, toInteger(p.lot_area_sf / a.value) AS before, toInteger(p.lot_area_sf / b.value) AS after
 WHERE after <> before
-RETURN p.taxkey, u.name, before, after, p.lat, p.lon
+RETURN p.taxkey, d.name, before, after, p.lat, p.lon
 ```
 
 4. Plain-language question to law, vector search then traversal in one statement, using the [SEARCH syntax](https://relatedb.ai/docs/guides/cypher/vector-search.md):

@@ -76,3 +76,16 @@ def test_address_is_joined_from_its_parts():
 
 def test_units_blank_is_missing():
     assert pd.isna(second(NR_UNITS="").units_existing) and second(NR_UNITS="3").units_existing == 3
+
+
+def test_condo_units_get_a_flag_and_no_lot_area():
+    # MPROP land use 8811 is CONDOMINIUMS; its LOT_AREA holds a share of the building, not square feet.
+    for share in ("0.03160", "1.00000", "1413.5"):
+        row = second(LAND_USE="8811", LOT_AREA=share)
+        assert row.condo and pd.isna(row.lot_area_sf)
+    assert not second(LAND_USE="1110").condo
+
+
+def test_lot_area_under_one_square_foot_is_missing_not_rounded_to_zero():
+    assert pd.isna(second(LOT_AREA="0.40000").lot_area_sf)
+    assert second(LOT_AREA="4800.4").lot_area_sf == 4800

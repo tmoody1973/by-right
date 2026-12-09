@@ -1,6 +1,6 @@
 # 005: Lot standards belong to the zone, and a blank box makes no rule
 
-**Status:** in force as built, Dec 9, 2026. The first part is Claude's call and awaits Tarik's explicit yes.
+**Status:** in force as built, Dec 9, 2026. Accepted by Tarik on Dec 9 as part of a general go-ahead on Claude's recommendations ("what do recommend... I just want to proceed"), not a line-by-line review.
 
 ## Decision
 

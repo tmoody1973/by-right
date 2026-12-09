@@ -1,6 +1,6 @@
 # By Right: Status
 
-Last updated: Wed Dec 9, 2026. **Milestone 0 is complete (8 of 8 smoke tests pass). Milestone 1 (law vault) is built and reviewed: 172 rules from rows Tarik confirmed, 45 tests pass.** Plans at `docs/plans/00-smoke-tests.md` and `docs/plans/01-law-vault.md`. Stopped at the checkpoint before Milestone 2; see "Milestone 1" at the end for what is open.
+Last updated: Wed Dec 9, 2026. **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; 75 tests pass; final review pending.** Plans at `docs/plans/`.
 
 **Decided by Tarik on Dec 8:** links are written as lists (decision 001); the app keeps one handle and reopens when the store changes (002); RS6 is in scope (003); lot width is shown but not tested against parcels (004). **Still open:** what defines "city-owned", whether RB1, RB2 or RED are in scope, and the deadline weekday.
 
@@ -224,3 +224,47 @@ The temporary route `app/app/api/smoke/route.ts` was removed after this run. `sc
 
 - The summary for s. 295-503-2 in `sections.csv` is wrong in part: it says the section states for each use what happens when a standard is not met, and it does not for every use. Proposed: "Standards a use marked limited must meet in a residential district. Some standards state that the use is prohibited when the standard is not met."
 - The accessory dwelling unit definition was shown to Tarik cut short, and has a copy artifact ("newly- constructed" for "newly-constructed"). The reviewer asks that Tarik read the full row and the three summaries and set those eight marks himself.
+
+## Milestone 2: parcel build (built Dec 9)
+
+Plan: `docs/plans/02-parcel-build.md`. Written and run on Tarik's Dec 9 go-ahead ("I just want to proceed"); he has not read the plan.
+
+All parcel counts below are from MPROP downloaded 2026-12-08 and parcel outlines downloaded 2026-12-09.
+
+| What | Result |
+| --- | --- |
+| `make build` (vault, parcels, law export, import, points, indexes) | works; store step 5.3 s, of which import 0.7 s |
+| Store size | 9.8 MB, committed |
+| Parcels | 138,013, each with exactly one zone |
+| Law in the store | 19 districts, 5 uses, 3 sections, 1 scenario, 172 rules |
+| Vacant (land use 8880 or 8885) | 4,599 |
+| City-owned (municipal exemption codes, decision 006) | 3,796; vacant and city-owned 2,718 |
+| Condo units (decision 008) | 3,905 |
+| No lot area | 8,772 (condo units, blanks, zeros, under 1 sq ft) |
+| No map location | 0 |
+| Limited rules | 33; all cite 295-503-2; 14 carry the quoted condition, 19 (accessory dwelling units) carry the reference only |
+| Reverse search: vacant city-owned lots where a two-family dwelling is permitted | 2,435 in the graph, same number counted separately in pandas |
+| Tests | 75 pass |
+
+Query timings on the real store: rule path for one lot 0.1 s; reverse search 0.02 s; scenario comparison 1.8 s; 400 m radius under 1 s (test).
+
+**Found while building**
+
+- Condo units' "lot area" is a share of the building, not square feet. A test caught 635 lots rounded to 0. See decision 008.
+- Relate recognises a store by small marker files (`.relate.lock` in the store and in `wal/`). Deleting them makes the store unreadable. They are committed.
+- A Python embedding read back from Relate is a `Vector` object; its numbers are in `.values`.
+
+**Not checked / not modeled**
+
+- Query 3 (scenario comparison) has only been run comparing `current` with itself; there is no second scenario yet.
+- The city-owned flag has not been spot-checked against the city's property pages (decision 006 says how).
+- The centre point of each lot is the centre of its largest outline; nobody has looked at these on a map.
+- Lot standards footnotes, "none" / "not applicable" cells, the RM3 three-part rule and the special-use fallback are still absent.
+- The store tests need `store/` and `docs/store-report.json` in git; the report is written by the build, so a hand-edited store would not be caught by them.
+- `for_sale`, transit, neighborhoods, overlays and adjacency are later milestones.
+
+**Open for Tarik**
+
+- Read decisions 006, 007 and 008 and say if any should change.
+- Adoption date of the 27th Street amendment (2017 or 2018).
+- GitHub branch protection on `main`.

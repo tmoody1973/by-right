@@ -1,0 +1,33 @@
+{
+  "mprop_downloaded": "2026-12-08",
+  "parcels": 138013,
+  "per_district": {
+    "RM1": 4628,
+    "RM2": 850,
+    "RM3": 364,
+    "RM4": 608,
+    "RM5": 269,
+    "RM6": 530,
+    "RM7": 1011,
+    "RO1": 41,
+    "RO2": 297,
+    "RS1": 278,
+    "RS2": 897,
+    "RS3": 3378,
+    "RS4": 7830,
+    "RS5": 15128,
+    "RS6": 30968,
+    "RT1": 1527,
+    "RT2": 17710,
+    "RT3": 19285,
+    "RT4": 32414
+  },
+  "vacant": 4599,
+  "city_owned": 3796,
+  "condo": 3905,
+  "vacant_and_city_owned": 2718,
+  "no_lot_area": 8772,
+  "no_location": 0,
+  "reverse_search_two_family_permitted_vacant_city_owned": 2435,
+  "store_bytes": 9838784
+}
