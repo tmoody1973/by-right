@@ -9,7 +9,7 @@ import { lotPoints, rulePath, scenarios, searchLots, sources, type Run } from ".
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const db = Database.open(path.join(ROOT, "store"), { readOnly: true });
 const conn = db.connect();
-const run: Run = async (cypher, params) => (await conn.queryAsync(cypher, params ?? {})).rows as Record<string, unknown>[];
+const run: Run = async (cypher, params) => (await conn.queryAsync(cypher, params ?? {})).rows as unknown as Record<string, unknown>[];
 after(() => {
   conn.close();
   db.close();
@@ -103,6 +103,12 @@ test("lot points cover every parcel and classes follow the checked use rules", a
   }
   assert.deepEqual(got.classes, want);
   assert.ok(Object.values(got.classes).every((c) => [1, 2, 3].includes(c)));
+  // Each lot carries its own zone and position, checked against a direct lookup.
+  for (const lot of KNOWN) {
+    const [direct] = await run("MATCH (p:Parcel {taxkey: $k})-[:IN_DISTRICT]->(d:District) RETURN p.lon AS x, p.lat AS y, d.name AS d", { k: lot.taxkey });
+    assert.deepEqual(got.rows.find((r) => r[0] === lot.taxkey), [lot.taxkey, Number(direct.x), Number(direct.y), lot.district]);
+  }
+  assert.equal(new Set(got.rows.map((r) => r[0])).size, got.rows.length);
   for (const [k, lon, lat, d] of got.rows.slice(0, 500)) {
     assert.match(k, /^\d{10}$/);
     assert.ok(lon < -87.8 && lon > -88.1 && lat > 42.9 && lat < 43.2 && d in got.classes);

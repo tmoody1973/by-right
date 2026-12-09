@@ -2,7 +2,8 @@
 // route handlers and by the tests. User text only ever travels as a parameter, never inside the Cypher.
 
 export type Row = Record<string, unknown>;
-export type Run = (cypher: string, params?: Record<string, unknown>) => Promise<Row[]>;
+export type Param = string | number | boolean | null | string[];
+export type Run = (cypher: string, params?: Record<string, Param>) => Promise<Row[]>;
 
 export type UseRule = { use: string; status: string; page: number; sections: string[]; conditionSection: string | null; condition: string | null };
 export type Standard = { metric: string; value: number; unit: string; page: number; sections: string[] };
@@ -51,11 +52,17 @@ export async function districtClasses(run: Run, scenario: string): Promise<Recor
 }
 
 export async function lotPoints(run: Run, scenario: string): Promise<{ classes: Record<string, 1 | 2 | 3>; rows: [string, number, number, string][] }> {
-  const [classes, rows] = [
-    await districtClasses(run, scenario),
-    await run("MATCH (p:Parcel)-[:IN_DISTRICT]->(d:District) RETURN p.taxkey AS k, p.lon AS x, p.lat AS y, d.name AS d"),
-  ];
-  return { classes, rows: rows.map((r) => [str(r.k), Number(r.x), Number(r.y), str(r.d)]) };
+  const classes = await districtClasses(run, scenario);
+  // Asked zone by zone (19 rows of lists): measured about twice as fast as one row per lot.
+  const zones = await run(
+    "MATCH (d:District)<-[:IN_DISTRICT]-(p:Parcel) RETURN d.name AS d, collect(p.taxkey) AS k, collect(p.lon) AS x, collect(p.lat) AS y",
+  );
+  const rows: [string, number, number, string][] = [];
+  for (const z of zones) {
+    const [k, x, y, d] = [z.k as string[], z.x as number[], z.y as number[], str(z.d)];
+    for (let i = 0; i < k.length; i++) rows.push([k[i], Number(x[i]), Number(y[i]), d]);
+  }
+  return { classes, rows };
 }
 
 export async function rulePath(run: Run, taxkey: string, scenario: string): Promise<RulePath | null> {
@@ -74,12 +81,12 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
      OPTIONAL MATCH (r)-[:FOR_USE]->(u:Use)
      RETURN r.name AS name, r.kind AS kind, r.status AS status, r.metric AS metric, r.value AS value, r.unit AS unit,
             r.page AS page, r.condition_section AS cs, r.body AS body, u.name AS use, collect(sec.name) AS sections`,
-    { district: lot.district, scenario },
+    { district: str(lot.district), scenario },
   );
   const uses: UseRule[] = rules.filter((r) => r.kind === "use").map((r) => ({
     use: str(r.use), status: str(r.status), page: Number(r.page), sections: r.sections as string[],
     conditionSection: r.cs ? str(r.cs) : null,
-    condition: /Condition \(s\. [^)]+\): "(.*)"\s*$/s.exec(str(r.body))?.[1] ?? null,
+    condition: /Condition \(s\. [^)]+\): "([\s\S]*)"\s*$/.exec(str(r.body))?.[1] ?? null,
   }));
   const standards: Standard[] = rules.filter((r) => r.kind === "dimension" && r.value !== null && r.value !== undefined).map((r) => ({
     metric: str(r.metric), value: Number(r.value), unit: str(r.unit), page: Number(r.page), sections: r.sections as string[],
