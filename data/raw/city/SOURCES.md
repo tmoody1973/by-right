@@ -9,14 +9,14 @@ Record the download date and exact URL for each file. "Locate" means the page is
 | 3 | Parcel Polygons | `parcels/` | https://data.milwaukee.gov/dataset/parcel-outlines | Tue | | |
 | 4 | Zoning code Subchapter 5, Residential Districts | `zoning-ch295-sub5.pdf` | https://city.milwaukee.gov/zoningcode | Tue 2026-12-08 (saved by hand by Tarik; the site refuses scripted requests) | Exact link not recorded yet: Tarik to supply |
 | 5 | Zoning code Subchapter 2, Definitions | `zoning-ch295-sub2.pdf` | https://city.milwaukee.gov/zoningcode | Tue 2026-12-08 (saved by hand by Tarik; the site refuses scripted requests) | Exact link not recorded yet: Tarik to supply |
-| 6 | Proposed zoning code changes | `proposed-zoning-changes.pdf` | Locate: DCD engagement site | Wed | | |
-| 7 | Housing Element (final plan, 2025) | `housing-element.pdf` | https://city.milwaukee.gov/ImageLibrary/Groups/cityDCD/planning/plans/Growing-MKE/Housing-Element---FINAL-PLAN---web.pdf | Wed | | |
+| 6 | Proposed zoning code changes | `proposed-zoning-changes.pdf` | Locate: DCD engagement site | Wed 2026-12-09 (plain download by Claude) | https://engage.milwaukee.gov/download_file/4555/920 |
+| 7 | Housing Element (final plan, 2025) | `housing-element.pdf` | https://city.milwaukee.gov/ImageLibrary/Groups/cityDCD/planning/plans/Growing-MKE/Housing-Element---FINAL-PLAN---web.pdf | Wed 2026-12-09 (saved by hand by Tarik; the site refuses scripted requests) | Exact link not recorded yet: Tarik to supply |
 | 8 | City-owned lots for sale | `city-lots-for-sale.*` | Locate | Wed | | |
 | 9 | Tax-foreclosed property list | `tax-foreclosed.*` | Locate | Wed | | |
 | 10 | Transit stops and routes (GTFS) | `gtfs/` | Locate: county transit system | Wed | | |
 | 11 | Neighborhood boundaries | `neighborhoods/` | Locate: open data portal | Wed | | |
-| 12 | Overlay boundaries, Subchapter 10 | `overlays/`, `zoning-ch295-sub10.pdf` | Locate boundaries; PDF on the zoning code page | Wed evening | | |
-| 13 | Near West Side Area Plan | `area-plan-near-west.pdf` | https://city.milwaukee.gov/AreaPlans/NearWest.htm | Wed evening | | |
+| 12 | Overlay boundaries, Subchapter 10 | `overlays/`, `zoning-ch295-sub10.pdf` | Locate boundaries; PDF on the zoning code page | Wed evening 2026-12-09 (saved by hand by Tarik; the site refuses scripted requests) | Exact link not recorded yet: Tarik to supply |
+| 13 | Near West Side Area Plan | `area-plan-near-west.pdf` | https://city.milwaukee.gov/AreaPlans/NearWest.htm | Wed evening 2026-12-09 (saved by hand by Tarik; the site refuses scripted requests) | Exact link not recorded yet: Tarik to supply |
 
 ## File checks
 
@@ -26,5 +26,9 @@ Record the download date and exact URL for each file. "Locate" means the page is
 | `mprop-docs.pdf` | 764,130 | `11099177344e3c40f9eef4fa81c32a4a8b87b13bcf2c9c70aeac168a7c0c93dc` | 44 pages, "Master Property File Documentation", file name `mprop_fall_2024.pdf`. |
 | `zoning-ch295-sub5.pdf` | 862,440 | `fa92de2c8d86f6e448aae129436b455d23dc11d8815a6123e58df11ceb77ae49` | 35 pages. Printed page = PDF page + 770. Page footers are dated 4/22/2025 and 7/15/2025. Use table 295-503-1 starts on PDF page 3 (printed 773); design standards table 295-505-2 is on PDF pages 14 and 16 (printed 784, 786). Saved with a leading space in its name; renamed. |
 | `zoning-ch295-sub2.pdf` | 817,483 | `26d0f1fe2b2b5fb0424aa77110e677155f1c006a0f759178de29fab1fb9f8ac2` | 42 pages. Printed page = PDF page + 660. Page footers carry different dates (7/15/2025 on p. 661, 10/13/2026 on p. 686). |
+| `proposed-zoning-changes.pdf` | 12,572,421 | `a55cfbafcb8f18df4b42c10b3652b7156279c214aaf65fde66f521df963b046e` | 66 pages. Cover reads "Housing Zoning Code Tune-up, Information Packet - Nov. 2026". |
+| `housing-element.pdf` | 11,178,514 | `51104d2377cddddcab810a0e830a91467a75580ff019e3b5dfa2357535b9cf57` | 72 pages. Cover reads "AUGUST 2025", "City of Milwaukee Comprehensive Plan // Housing Element". Downloaded as `Housing-Element---FINAL-PLAN---web.pdf`. |
+| `zoning-ch295-sub10.pdf` | 210,058 | `eaddbfbc441a084746cb7c6d39f81f8cf1b6a8d8aed0a24b793f4e8f18615c00` | 12 pages, "Subchapter 10, Overlay Zones". Downloaded as `CH295-sub10.pdf`. Overlay boundary files not collected yet. |
+| `area-plan-near-west.pdf` | 15,740,122 | `fecdff4dd9bb8786d3020be6c20bd963b811a7605195c8ba1b1cb619cef7bf42` | 89 pages. Downloaded as `NearWestPlan.pdf`. **Check before use:** 19 pages carry a "DRAFT - Near West Side Comprehensive Plan" header (first page reads "Page 47"). Whether this is the adopted plan is not confirmed. |
 
 Links were found through the portal's catalog API, `https://data.milwaukee.gov/api/3/action/package_show?id=mprop`.
