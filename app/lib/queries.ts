@@ -1,0 +1,121 @@
+// Every question the app asks the graph. Each function takes `run`, so the same code is used by the
+// route handlers and by the tests. User text only ever travels as a parameter, never inside the Cypher.
+
+export type Row = Record<string, unknown>;
+export type Run = (cypher: string, params?: Record<string, unknown>) => Promise<Row[]>;
+
+export type UseRule = { use: string; status: string; page: number; sections: string[]; conditionSection: string | null; condition: string | null };
+export type Standard = { metric: string; value: number; unit: string; page: number; sections: string[] };
+export type Permit = { recordId: string; type: string; issued: string; newConstruction: boolean; commercial: boolean };
+export type RulePath = {
+  scenario: string;
+  lot: { taxkey: string; address: string; lotArea: number | null; condo: boolean; vacant: boolean; cityOwned: boolean; unitsExisting: number | null; lat: number; lon: number };
+  district: { name: string; family: string };
+  uses: UseRule[];
+  standards: Standard[];
+  sections: { name: string; title: string; page: number }[];
+  perUnit: number | null;
+  unitsByArea: number | null;
+  permits: Permit[];
+};
+export type LotHit = { taxkey: string; address: string; district: string; lat: number; lon: number };
+
+const PER_UNIT = "min_lot_area_per_unit_sf";
+const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
+const str = (v: unknown): string => String(v ?? "");
+
+export async function scenarios(run: Run): Promise<string[]> {
+  return (await run("MATCH (s:Scenario) RETURN s.name AS name ORDER BY name")).map((r) => str(r.name));
+}
+
+export async function sources(run: Run): Promise<Record<string, { downloaded: string; through?: string }>> {
+  const rows = await run("MATCH (s:Source) RETURN s.name AS name, toString(s.downloaded) AS downloaded, toString(s.through) AS through");
+  return Object.fromEntries(rows.map((r) => [str(r.name), { downloaded: str(r.downloaded), ...(r.through ? { through: str(r.through) } : {}) }]));
+}
+
+/** 1 = single-family only, 2 = two-family, 3 = multi-family: the most housing the zone permits outright. */
+export async function districtClasses(run: Run, scenario: string): Promise<Record<string, 1 | 2 | 3>> {
+  const rows = await run(
+    `MATCH (r:Rule {kind: 'use', status: 'permitted'})-[:IN_SCENARIO]->(:Scenario {name: $scenario}),
+           (r)-[:FOR_DISTRICT]->(d:District), (r)-[:FOR_USE]->(u:Use)
+     RETURN d.name AS district, collect(u.name) AS uses`,
+    { scenario },
+  );
+  const out: Record<string, 1 | 2 | 3> = {};
+  for (const r of rows) {
+    const uses = r.uses as string[];
+    const cls = uses.includes("Multi-family dwelling") ? 3 : uses.includes("Two-family dwelling") ? 2 : uses.includes("Single-family dwelling") ? 1 : null;
+    if (cls) out[str(r.district)] = cls;
+  }
+  return out;
+}
+
+export async function lotPoints(run: Run, scenario: string): Promise<{ classes: Record<string, 1 | 2 | 3>; rows: [string, number, number, string][] }> {
+  const [classes, rows] = [
+    await districtClasses(run, scenario),
+    await run("MATCH (p:Parcel)-[:IN_DISTRICT]->(d:District) RETURN p.taxkey AS k, p.lon AS x, p.lat AS y, d.name AS d"),
+  ];
+  return { classes, rows: rows.map((r) => [str(r.k), Number(r.x), Number(r.y), str(r.d)]) };
+}
+
+export async function rulePath(run: Run, taxkey: string, scenario: string): Promise<RulePath | null> {
+  if (!/^\d{10}$/.test(taxkey)) return null;
+  const [lot] = await run(
+    `MATCH (p:Parcel {taxkey: $taxkey})-[:IN_DISTRICT]->(d:District), (s:Scenario {name: $scenario})
+     RETURN p.taxkey AS taxkey, p.address AS address, p.lot_area_sf AS area, p.condo AS condo, p.vacant AS vacant,
+            p.city_owned AS city, p.units_existing AS units, p.lat AS lat, p.lon AS lon, d.name AS district, d.family AS family`,
+    { taxkey, scenario },
+  );
+  if (!lot) return null;
+
+  const rules = await run(
+    `MATCH (:District {name: $district})<-[:FOR_DISTRICT]-(r:Rule)-[:IN_SCENARIO]->(:Scenario {name: $scenario})
+     MATCH (r)-[:CITES]->(sec:Section)
+     OPTIONAL MATCH (r)-[:FOR_USE]->(u:Use)
+     RETURN r.name AS name, r.kind AS kind, r.status AS status, r.metric AS metric, r.value AS value, r.unit AS unit,
+            r.page AS page, r.condition_section AS cs, r.body AS body, u.name AS use, collect(sec.name) AS sections`,
+    { district: lot.district, scenario },
+  );
+  const uses: UseRule[] = rules.filter((r) => r.kind === "use").map((r) => ({
+    use: str(r.use), status: str(r.status), page: Number(r.page), sections: r.sections as string[],
+    conditionSection: r.cs ? str(r.cs) : null,
+    condition: /Condition \(s\. [^)]+\): "(.*)"\s*$/s.exec(str(r.body))?.[1] ?? null,
+  }));
+  const standards: Standard[] = rules.filter((r) => r.kind === "dimension" && r.value !== null && r.value !== undefined).map((r) => ({
+    metric: str(r.metric), value: Number(r.value), unit: str(r.unit), page: Number(r.page), sections: r.sections as string[],
+  }));
+  const cited = [...new Set([...uses, ...standards].flatMap((r) => r.sections))];
+  const sections = (await run("MATCH (s:Section) WHERE s.name IN $names RETURN s.name AS name, s.title AS title, s.page AS page ORDER BY name", { names: cited }))
+    .map((r) => ({ name: str(r.name), title: str(r.title), page: Number(r.page) }));
+
+  const permits: Permit[] = (await run(
+    `MATCH (pm:Permit)-[:ON_PARCEL]->(:Parcel {taxkey: $taxkey})
+     RETURN pm.record_id AS id, pm.permit_type AS type, toString(pm.issued) AS issued, pm.new_construction AS nc, pm.commercial AS commercial`,
+    { taxkey },
+  )).map((r) => ({ recordId: str(r.id), type: str(r.type), issued: str(r.issued), newConstruction: r.nc === true, commercial: r.commercial === true }))
+    .sort((a, b) => (a.issued < b.issued ? 1 : a.issued > b.issued ? -1 : 0));
+
+  const lotArea = num(lot.area);
+  const perUnit = standards.find((s) => s.metric === PER_UNIT)?.value ?? null;
+  return {
+    scenario,
+    lot: { taxkey: str(lot.taxkey), address: str(lot.address), lotArea, condo: lot.condo === true, vacant: lot.vacant === true,
+           cityOwned: lot.city === true, unitsExisting: num(lot.units), lat: Number(lot.lat), lon: Number(lot.lon) },
+    district: { name: str(lot.district), family: str(lot.family) },
+    uses, standards, sections, perUnit,
+    // Arithmetic only: lot area divided by the per-unit rule. Other rules are not modeled.
+    unitsByArea: lotArea !== null && perUnit ? Math.floor(lotArea / perUnit) : null,
+    permits,
+  };
+}
+
+export async function searchLots(run: Run, q: string): Promise<LotHit[]> {
+  const text = q.trim().toUpperCase().replace(/\s+/g, " ");
+  const digits = /^[\d\s-]+$/.test(text) ? text.replace(/\D/g, "") : "";
+  const ret = "RETURN p.taxkey AS taxkey, p.address AS address, d.name AS district, p.lat AS lat, p.lon AS lon";
+  let rows: Row[];
+  if (digits.length === 10) rows = await run(`MATCH (p:Parcel {taxkey: $q})-[:IN_DISTRICT]->(d:District) ${ret}`, { q: digits });
+  else if (text.length < 3) return [];
+  else rows = await run(`MATCH (p:Parcel)-[:IN_DISTRICT]->(d:District) WHERE p.address STARTS WITH $q ${ret} ORDER BY address LIMIT 8`, { q: text });
+  return rows.map((r) => ({ taxkey: str(r.taxkey), address: str(r.address), district: str(r.district), lat: Number(r.lat), lon: Number(r.lon) }));
+}

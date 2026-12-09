@@ -1,0 +1,141 @@
+// Tests run the real queries against the committed store and compare with the sheet Tarik checked.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { after, test } from "node:test";
+import { Database } from "@relate/relate";
+import { lotPoints, rulePath, scenarios, searchLots, sources, type Run } from "./queries.ts";
+
+const ROOT = path.resolve(import.meta.dirname, "../..");
+const db = Database.open(path.join(ROOT, "store"), { readOnly: true });
+const conn = db.connect();
+const run: Run = async (cypher, params) => (await conn.queryAsync(cypher, params ?? {})).rows as Record<string, unknown>[];
+after(() => {
+  conn.close();
+  db.close();
+});
+
+function csv(file: string): Record<string, string>[] {
+  const text = readFileSync(path.join(ROOT, file), "utf8");
+  const rows: string[][] = [];
+  let row: string[] = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') quoted = false; else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n") { row.push(cell.replace(/\r$/, "")); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const [head, ...body] = rows;
+  return body.filter((r) => r.length === head.length).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+
+const SHEET = csv("data/review/rules-current.csv").filter((r) => ["y", "yes"].includes(r.checked.trim().toLowerCase()));
+const KNOWN = csv("tests/fixtures/known_lots.csv");
+const REPORT = JSON.parse(readFileSync(path.join(ROOT, "docs/store-report.json"), "utf8"));
+
+for (const lot of KNOWN) {
+  test(`rule path for ${lot.district} lot ${lot.taxkey} equals the checked sheet`, async () => {
+    const got = await rulePath(run, lot.taxkey, "current");
+    assert.ok(got);
+    assert.deepEqual([got.lot.taxkey, got.lot.address, got.district.name, got.scenario], [lot.taxkey, lot.address, lot.district, "current"]);
+    const want = SHEET.filter((r) => r.district === lot.district);
+    const section = (r: Record<string, string>) => [r.section, ...(r.condition_section ? [r.condition_section.split("-").slice(0, 3).join("-")] : [])].sort();
+    assert.deepEqual(
+      got.uses.map((u) => [u.use, u.status, u.page, [...u.sections].sort(), u.conditionSection, u.condition]).sort(),
+      want.filter((r) => r.kind === "use").map((r) => [r.use, r.status, Number(r.page), section(r), r.condition_section || null, r.condition || null]).sort(),
+    );
+    assert.deepEqual(
+      got.standards.map((s) => [s.metric, s.value, s.unit, s.page, s.sections]).sort(),
+      want.filter((r) => r.kind === "dimension" && r.value !== "").map((r) => [r.metric, Number(r.value), r.unit, Number(r.page), [r.section]]).sort(),
+    );
+    for (const row of [...got.uses, ...got.standards]) assert.ok(row.sections.length >= 1 && row.page > 0);
+    const cited = new Set([...got.uses, ...got.standards].flatMap((r) => r.sections));
+    assert.deepEqual(got.sections.map((s) => s.name).sort(), [...cited].sort());
+    for (const s of got.sections) assert.ok(s.title && s.page > 0);
+  });
+}
+
+test("units arithmetic is lot area divided by the per-unit rule, and absent when either is missing", async () => {
+  const withBoth = (await run(
+    `MATCH (p:Parcel {condo: false})-[:IN_DISTRICT]->(:District {name: 'RT4'}) WHERE p.lot_area_sf >= 4800 RETURN p.taxkey AS k, p.lot_area_sf AS a LIMIT 1`))[0];
+  const perUnit = Number(SHEET.find((r) => r.district === "RT4" && r.metric === "min_lot_area_per_unit_sf")!.value);
+  const got = await rulePath(run, String(withBoth.k), "current");
+  assert.equal(got!.perUnit, perUnit);
+  assert.equal(got!.unitsByArea, Math.floor(Number(withBoth.a) / perUnit));
+
+  const condo = (await run(`MATCH (p:Parcel {condo: true}) RETURN p.taxkey AS k LIMIT 1`))[0];
+  const condoPath = await rulePath(run, String(condo.k), "current");
+  assert.equal(condoPath!.lot.lotArea, null);
+  assert.equal(condoPath!.lot.condo, true);
+  assert.equal(condoPath!.unitsByArea, null);
+  assert.ok(condoPath!.uses.length > 0);
+
+  const rs1 = await rulePath(run, KNOWN.find((l) => l.district === "RS1")!.taxkey, "current");
+  assert.equal(rs1!.perUnit, null);
+  assert.equal(rs1!.unitsByArea, null);
+});
+
+test("a tax key that is unknown or malformed gives null, not an error", async () => {
+  for (const bad of ["9999999999", "123", "", "0000005250'", "abc", "00000052500"]) assert.equal(await rulePath(run, bad, "current"), null);
+  assert.equal(await rulePath(run, KNOWN[0].taxkey, "no-such-scenario"), null);
+});
+
+test("permits on a lot come back newest first with text dates", async () => {
+  const k = (await run(`MATCH (pm:Permit)-[:ON_PARCEL]->(p:Parcel) WITH p, count(pm) AS n WHERE n >= 2 RETURN p.taxkey AS k, n LIMIT 1`))[0];
+  const got = await rulePath(run, String(k.k), "current");
+  assert.equal(got!.permits.length, Number(k.n));
+  const dates = got!.permits.map((p) => p.issued);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  for (const p of got!.permits) assert.match(p.issued, /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("lot points cover every parcel and classes follow the checked use rules", async () => {
+  const got = await lotPoints(run, "current");
+  assert.equal(got.rows.length, REPORT.parcels);
+  const want: Record<string, number> = {};
+  for (const d of new Set(SHEET.map((r) => r.district))) {
+    const ok = (use: string) => SHEET.some((r) => r.district === d && r.use === use && r.status === "permitted");
+    want[d] = ok("Multi-family dwelling") ? 3 : ok("Two-family dwelling") ? 2 : ok("Single-family dwelling") ? 1 : 0;
+  }
+  assert.deepEqual(got.classes, want);
+  assert.ok(Object.values(got.classes).every((c) => [1, 2, 3].includes(c)));
+  for (const [k, lon, lat, d] of got.rows.slice(0, 500)) {
+    assert.match(k, /^\d{10}$/);
+    assert.ok(lon < -87.8 && lon > -88.1 && lat > 42.9 && lat < 43.2 && d in got.classes);
+  }
+});
+
+test("search finds a lot by tax key, by dashed tax key and by the start of its address", async () => {
+  const lot = KNOWN[1];
+  assert.deepEqual((await searchLots(run, lot.taxkey)).map((r) => r.taxkey), [lot.taxkey]);
+  const dashed = `${lot.taxkey.slice(0, 3)}-${lot.taxkey.slice(3, 7)}-${lot.taxkey.slice(7)}`;
+  assert.deepEqual((await searchLots(run, dashed)).map((r) => r.taxkey), [lot.taxkey]);
+  const typed = await searchLots(run, `  ${lot.address.toLowerCase().slice(0, 14)} `);
+  assert.ok(typed.length >= 1 && typed.length <= 8);
+  assert.ok(typed.some((r) => r.taxkey === lot.taxkey) && typed.every((r) => r.address.startsWith(lot.address.slice(0, 14))));
+  assert.deepEqual(await searchLots(run, "ab"), []);
+});
+
+test("a search containing Cypher is treated as text and changes nothing", async () => {
+  const before = await run("MATCH (p:Parcel) RETURN count(p) AS n");
+  assert.deepEqual(await searchLots(run, "x'}) DETACH DELETE p //"), []);
+  assert.deepEqual(await searchLots(run, '" OR 1=1 RETURN p'), []);
+  assert.deepEqual(await run("MATCH (p:Parcel) RETURN count(p) AS n"), before);
+});
+
+test("scenarios and data dates come from the store", async () => {
+  assert.deepEqual(await scenarios(run), ["current"]);
+  const s = await sources(run);
+  assert.equal(s.mprop.downloaded, REPORT.mprop_downloaded);
+  assert.deepEqual([s.permits.downloaded, s.permits.through], [REPORT.permits.downloaded, REPORT.permits.through]);
+});
+
+test("a rule path answers in under one second", async () => {
+  const start = performance.now();
+  for (const lot of KNOWN) await rulePath(run, lot.taxkey, "current");
+  assert.ok((performance.now() - start) / KNOWN.length < 1000);
+});
