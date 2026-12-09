@@ -151,22 +151,22 @@ The temporary route `app/app/api/smoke/route.ts` was removed after this run. `sc
 - **relatedb.ai itself.** Still unreachable from this machine; docs were read from GitHub at `relatedb/relate-web` commit `5e35f83`.
 - **Automated test suite / CI.** The smoke scripts are run by hand. There is no test runner or GitHub workflow yet.
 
-## Milestone 1: law vault (in progress, Dec 8)
+## Milestone 1: law vault (built Dec 9; final review pending)
 
-**Where it stands:** review sheets drafted and waiting for Tarik; generator, checker and automated checks built and passing on fake data. No real vault note exists yet, because no row is checked.
+**Where it stands:** Tarik confirmed the three review sheets on Dec 9. The vault is generated, committed and read back through Relate; 39 tests pass.
 
 | Step | State | Evidence |
 | --- | --- | --- |
 | Code PDFs on disk and identified | Done | Subchapter 5: 35 pages, SHA-256 `fa92de2c…ae49`. Subchapter 2: 42 pages, `26d0f1fe…8ac2`. Exact links not recorded yet. |
 | Tables located | Done | Use table 295-503-1 starts on printed p. 773 (PDF p. 3). Design standards table 295-505-2 is on printed p. 784 and 786 (PDF p. 14, 16). Printed page = PDF page + 770. |
-| `data/review/rules-current.csv` drafted | Done, **0 of 190 rows checked** | 19 districts x 10 rows: 5 use rows and 5 lot-standard rows each. 18 lot-standard rows left blank with a note. |
-| `data/review/uses.csv`, `sections.csv` drafted | Done, 0 of 5 and 0 of 3 checked | Definitions quoted from s. 295-201; section summaries are Claude's wording. |
-| Note generator (`scripts/vault_build.py`) | Done | 17 tests pass |
+| `data/review/rules-current.csv` drafted | Done, **190 of 190 marked `y` by Tarik on Dec 9** (no other cell changed) | 19 districts x 10 rows: 5 use rows and 5 lot-standard rows each. 18 lot-standard rows left blank with a note. |
+| `data/review/uses.csv`, `sections.csv` drafted | Done, all 8 rows confirmed by Tarik in conversation on Dec 9 and marked `y` by Claude at his say-so | Definitions quoted from s. 295-201; section summaries are Claude's wording. |
+| Note generator (`scripts/vault_build.py`) | Done | 23 tests pass |
 | Note checker (`scripts/vault_check.py`) | Done | 6 tests pass |
 | Relate reads generated notes | Done on fake data | 1 round-trip test: 7 links, numbers typed as numbers, no file changed by a read-only open |
 | Automated checks on GitHub | Done | First run green in 27 s: [48154176977](https://github.com/tmoody1973/by-right/actions/runs/48154176977). Deliberate break went red: [48154356089](https://github.com/tmoody1973/by-right/actions/runs/48154356089). Revert green: [48154514770](https://github.com/tmoody1973/by-right/actions/runs/48154514770). |
-| Real vault generated and committed | Blocked on review | |
-| Rule path for five known lots | Blocked on review | |
+| Real vault generated and committed | Done, commit `ab18013`, before Relate first opened it | 19 districts, 5 uses, 3 sections, 1 scenario, **172 rules** (95 use rules, 77 lot standards). 18 confirmed rows have no value and make no rule. Checker: `vault ok`. |
+| Rule path for five known lots | Done | 5 of 5 match the checked sheet value for value, each row with a section. Changing one number in one note made 2 tests fail; restored. Opening the vault read-only changed no file. |
 
 **How the draft was made.** `scripts/draft_rules_current.py` reads each table cell by its position on the page, so no value was typed by hand. A cell that is not one clean number is left blank with a note quoting what is there.
 
@@ -192,3 +192,13 @@ The temporary route `app/app/api/smoke/route.ts` was removed after this run. `sc
 | Branch protection | Require the `check` job on `main` in GitHub settings (manual step). |
 
 **Not checked:** no drafted value has been compared with the PDF by a person. The page-position reading was compared only with the same PDF's text extraction, which would share any error in the PDF's text layer. Whether the PDFs are the current code (page footers are dated 4/22/2025, 7/15/2025 and, in Subchapter 2, 10/13/2026) is not verified.
+
+**Rule path for five real lots** (read back from the vault through Relate; scenario `current`; MPROP downloaded 2026-12-08). Lots are the lowest tax key in each zone.
+
+- **2515 W MICHIGAN ST** (tax key 0000005250, RT4), 10 rules. Uses (s. 295-503-1, p. 773): Accessory dwelling unit: limited; Attached single-family dwelling: limited; Multi-family dwelling: limited; Single-family dwelling: permitted; Two-family dwelling: permitted. Lot standards (s. 295-505-2, p. 784): min_lot_area_attached_sf 1800 sf; min_lot_area_detached_sf 2400 sf; min_lot_area_per_unit_sf 1200 sf; min_lot_width_attached_ft 18 ft; min_lot_width_detached_ft 24 ft.
+- **3234 N CAMBRIDGE AV** (tax key 0000005406, RS6), 8 rules. Uses (s. 295-503-1, p. 773): Accessory dwelling unit: limited; Attached single-family dwelling: prohibited; Multi-family dwelling: prohibited; Single-family dwelling: permitted; Two-family dwelling: limited. Lot standards (s. 295-505-2, p. 784): min_lot_area_detached_sf 3600 sf; min_lot_area_per_unit_sf 3600 sf; min_lot_width_detached_ft 30 ft.
+- **1225 E VIENNA AV** (tax key 0000005400, RM3), 9 rules. Uses (s. 295-503-1, p. 773): Accessory dwelling unit: limited; Attached single-family dwelling: permitted; Multi-family dwelling: permitted; Single-family dwelling: permitted; Two-family dwelling: permitted. Lot standards (s. 295-505-2, p. 786): min_lot_area_attached_sf 1800 sf; min_lot_area_detached_sf 3000 sf; min_lot_width_attached_ft 18 ft; min_lot_width_detached_ft 30 ft.
+- **11719 W BROWN DEER RD** (tax key 0380073112, RS1), 7 rules. Uses (s. 295-503-1, p. 773): Accessory dwelling unit: limited; Attached single-family dwelling: prohibited; Multi-family dwelling: prohibited; Single-family dwelling: permitted; Two-family dwelling: limited. Lot standards (s. 295-505-2, p. 784): min_lot_area_detached_sf 20000 sf; min_lot_width_detached_ft 100 ft.
+- **1620 N FARWELL AV** (tax key 0000005806, RO2), 10 rules. Uses (s. 295-503-1, p. 773): Accessory dwelling unit: limited; Attached single-family dwelling: permitted; Multi-family dwelling: permitted; Single-family dwelling: permitted; Two-family dwelling: permitted. Lot standards (s. 295-505-2, p. 786): min_lot_area_attached_sf 1800 sf; min_lot_area_detached_sf 2400 sf; min_lot_area_per_unit_sf 400 sf; min_lot_width_attached_ft 18 ft; min_lot_width_detached_ft 24 ft.
+
+**Still not modeled or carried:** the limited-use conditions (s. 295-503-2) are quoted in the review sheet's notes but are not in the vault, so the graph says "limited" without saying how. RM3 has no lot-area-per-unit rule. The parcel hop of the rule-path query runs in Milestone 2. The five lots are the lowest tax keys in their zones, not lots Tarik knows; four of the five tax keys begin with six zeros, which may mark unusual records.
