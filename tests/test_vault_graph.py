@@ -66,6 +66,23 @@ def known_lots() -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def test_real_vault_passes_the_note_checker():
+    from vault_check import check
+    assert check(VAULT) == []
+
+
+# The 18 boxes in table 295-505-2 that hold no single number. A value blanked by accident fails here.
+EXPECTED_BLANK = sorted(
+    [f"{d} {m}" for d in ("RS1", "RS2", "RS3", "RS4", "RS5", "RS6") for m in ("min_lot_area_attached_sf", "min_lot_width_attached_ft")]
+    + [f"{d} min_lot_area_per_unit_sf" for d in ("RS1", "RS2", "RS3", "RS4", "RS5", "RM3")])
+
+
+def test_only_the_known_blank_boxes_are_blank():
+    with (ROOT / "data/review/rules-current.csv").open(newline="") as f:
+        blank = sorted(f"{r['district']} {r['metric']}" for r in csv.DictReader(f) if r["kind"] == "dimension" and not r["value"].strip())
+    assert blank == EXPECTED_BLANK
+
+
 def test_rule_count_matches_checked_rows():
     assert rows(VAULT, "MATCH (r:Rule) RETURN count(r) AS n") == [{"n": len(checked_rules())}]
 

@@ -47,8 +47,37 @@ def test_only_checked_rows_become_notes(tmp_path):
 
 @pytest.mark.parametrize("mark,notes", [(" YES ", 1), ("y", 1), ("Y", 1), ("no", 0), ("n", 0), ("maybe", 0), ("", 0)])
 def test_checked_is_read_loosely(tmp_path, mark, notes):
-    build(review(tmp_path, [{**USE_ROW, "checked": mark}]), tmp_path / "vault")
-    assert len(list((tmp_path / "vault/Rule").glob("*.md"))) == notes
+    build(review(tmp_path, [DIM_ROW, {**USE_ROW, "checked": mark}]), tmp_path / "vault")
+    assert len(list((tmp_path / "vault/Rule").glob("*-use.md"))) == notes
+
+
+def test_missing_review_folder_is_refused_and_vault_kept(tmp_path):
+    vault = tmp_path / "vault"
+    build(review(tmp_path, [USE_ROW]), vault)
+    with pytest.raises(ValueError, match="rules-current.csv"):
+        build(tmp_path / "nope", vault)
+    assert (vault / "Rule/TESTD-test-use-use.md").exists()
+
+
+def test_no_checked_rule_rows_is_refused_and_vault_kept(tmp_path):
+    vault = tmp_path / "vault"
+    build(review(tmp_path, [USE_ROW]), vault)
+    with pytest.raises(ValueError, match="no checked rows"):
+        build(review(tmp_path, [{**USE_ROW, "checked": ""}]), vault)
+    assert (vault / "Rule/TESTD-test-use-use.md").exists()
+
+
+@pytest.mark.parametrize("row", [{**USE_ROW, "district": "TE/ST"}, {**USE_ROW, "use": "Test/Use"}])
+def test_slash_in_a_name_is_refused_and_vault_kept(tmp_path, row):
+    vault = tmp_path / "vault"
+    build(review(tmp_path, [USE_ROW]), vault)
+    d = review(tmp_path, [row])
+    if row["use"] == "Test/Use":
+        write_csv(d / "uses.csv", "use,definition,section,page,note,checked".split(","),
+                  [dict(use="Test/Use", definition="Fake.", section="000-000-0", page="900", checked="yes")])
+    with pytest.raises(ValueError, match="/"):
+        build(d, vault)
+    assert (vault / "Rule/TESTD-test-use-use.md").exists()
 
 
 def test_links_are_lists(tmp_path):

@@ -1,6 +1,6 @@
 # By Right: Status
 
-Last updated: Tue Dec 8, 2026. **Milestone 0 (environment and smoke tests) is complete: 8 of 8 smoke tests pass.** Plan at `docs/plans/00-smoke-tests.md`. Stopped at the checkpoint; Milestone 1 has not started.
+Last updated: Wed Dec 9, 2026. **Milestone 0 is complete (8 of 8 smoke tests pass). Milestone 1 (law vault) is built and reviewed: 172 rules from rows Tarik confirmed, 45 tests pass.** Plans at `docs/plans/00-smoke-tests.md` and `docs/plans/01-law-vault.md`. Stopped at the checkpoint before Milestone 2; see "Milestone 1" at the end for what is open.
 
 **Decided by Tarik on Dec 8:** links are written as lists (decision 001); the app keeps one handle and reopens when the store changes (002); RS6 is in scope (003); lot width is shown but not tested against parcels (004). **Still open:** what defines "city-owned", whether RB1, RB2 or RED are in scope, and the deadline weekday.
 
@@ -202,3 +202,25 @@ The temporary route `app/app/api/smoke/route.ts` was removed after this run. `sc
 - **1620 N FARWELL AV** (tax key 0000005806, RO2), 10 rules. Uses (s. 295-503-1, p. 773): Accessory dwelling unit: limited; Attached single-family dwelling: permitted; Multi-family dwelling: permitted; Single-family dwelling: permitted; Two-family dwelling: permitted. Lot standards (s. 295-505-2, p. 786): min_lot_area_attached_sf 1800 sf; min_lot_area_detached_sf 2400 sf; min_lot_area_per_unit_sf 400 sf; min_lot_width_attached_ft 18 ft; min_lot_width_detached_ft 24 ft.
 
 **Still not modeled or carried:** the limited-use conditions (s. 295-503-2) are quoted in the review sheet's notes but are not in the vault, so the graph says "limited" without saying how. RM3 has no lot-area-per-unit rule. The parcel hop of the rule-path query runs in Milestone 2. The five lots are the lowest tax keys in their zones, not lots Tarik knows; four of the five tax keys begin with six zeros, which may mark unusual records.
+
+**Independent review (Dec 9).** A fresh reviewer re-read the PDF tables with its own scripts and compared them with the sheet: 95 use statuses, 77 lot standards, 18 blank boxes, all page numbers, 5 quoted limited-use standards and 5 definitions. **0 mismatches.** It could not confirm the use table's column order from an image of the sideways headings, only from the text order. No critical findings; four tooling gaps fixed with tests that failed first:
+
+| Finding | Fix |
+| --- | --- |
+| The note checker never ran on the real vault in tests | Test added |
+| A name containing `/` crashed the build after old notes were deleted | Refused before anything is written |
+| A wrong folder name emptied the vault without an error | Refused; vault kept |
+| A value blanked by accident would vanish unnoticed | The 18 known blank boxes are pinned in a test |
+
+**Carried to Milestone 2's brainstorm (from the review)**
+
+- Limited-use rules should also cite s. 295-503-2 and carry their condition in the note; today the graph says "limited" and nothing more.
+- A failed limited-use standard means a special use permit is needed "unless otherwise prohibited" (s. 295-503-1-b, p. 772); RT4 attached single-family has no "prohibited" sentence.
+- Lot area per unit is prorated when supportive or transitional housing is mixed in (footnote `**`, s. 295-505-2-n), and there is a conversion exception on PDF p. 21. Neither is modeled or mentioned.
+- "none", "not applicable" and RM3's three-part rule are absent from the graph, the same as "no data".
+- Blueprint queries 1 and 3 still require a housing-type link and would drop all 77 lot standards.
+
+**Needs Tarik's own eyes**
+
+- The summary for s. 295-503-2 in `sections.csv` is wrong in part: it says the section states for each use what happens when a standard is not met, and it does not for every use. Proposed: "Standards a use marked limited must meet in a residential district. Some standards state that the use is prohibited when the standard is not met."
+- The accessory dwelling unit definition was shown to Tarik cut short, and has a copy artifact ("newly- constructed" for "newly-constructed"). The reviewer asks that Tarik read the full row and the three summaries and set those eight marks himself.

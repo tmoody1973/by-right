@@ -65,6 +65,8 @@ def _rule(row: dict, scenario: str, uses: set[str], sections: set[str]) -> tuple
     for field in ("district", "section", "page"):
         if not row[field]:
             raise ValueError(f"{where}: {field} is blank")
+    if "/" in row["district"] or "/" in row["use"]:
+        raise ValueError(f"{where}: a name cannot contain / (it becomes a file name and a link)")
     if row["section"] not in sections:
         raise ValueError(f"{where}: section {row['section']} has no checked row in sections.csv")
     if row["use"] and row["use"] not in uses:
@@ -96,7 +98,11 @@ def _rule(row: dict, scenario: str, uses: set[str], sections: set[str]) -> tuple
 
 def build(review_dir: Path, vault_dir: Path, scenario: str = "current") -> dict[str, int]:
     review_dir, vault_dir = Path(review_dir), Path(vault_dir)
+    if not (review_dir / f"rules-{scenario}.csv").exists():
+        raise ValueError(f"{review_dir / f'rules-{scenario}.csv'} not found")
     rules = _checked(review_dir, f"rules-{scenario}.csv")
+    if not rules:
+        raise ValueError(f"rules-{scenario}.csv has no checked rows; refusing to empty the vault")
     use_rows = _checked(review_dir, "uses.csv")
     section_rows = _checked(review_dir, "sections.csv")
     notes: dict[str, str] = {f"Scenario/{scenario}.md": _note({}, f"Scenario: {scenario}.")}
@@ -104,6 +110,8 @@ def build(review_dir: Path, vault_dir: Path, scenario: str = "current") -> dict[
         where = f"uses.csv row {r['use']!r}"
         if not r["use"] or not r["definition"] or not r["section"]:
             raise ValueError(f"{where}: use, definition and section are required")
+        if "/" in r["use"]:
+            raise ValueError(f"{where}: a name cannot contain / (it becomes a file name and a link)")
         notes[f"Use/{r['use']}.md"] = _note({"section": r["section"], "page": _int(r, "page", where)}, r["definition"])
     for r in section_rows:
         where = f"sections.csv row {r['section']!r}"
