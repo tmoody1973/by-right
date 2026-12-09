@@ -10,11 +10,13 @@ export type Standard = { metric: string; value: number; unit: string; page: numb
 export type Permit = { recordId: string; type: string; issued: string; newConstruction: boolean; commercial: boolean };
 export type RulePath = {
   scenario: string;
-  lot: { taxkey: string; address: string; lotArea: number | null; condo: boolean; vacant: boolean; cityOwned: boolean; unitsExisting: number | null; lat: number; lon: number; forSale: { listed: string; pending: boolean } | null };
+  lot: { taxkey: string; address: string; lotArea: number | null; condo: boolean; vacant: boolean; cityOwned: boolean; unitsExisting: number | null; lat: number; lon: number; areaSetAside: boolean; forSale: { listed: string; pending: boolean } | null };
   district: { name: string; family: string };
   uses: UseRule[];
   standards: Standard[];
   sections: { name: string; title: string; page: number }[];
+  notHeld: string[];
+  samePoint: { total: number; lots: { taxkey: string; address: string }[] };
   perUnit: number | null;
   unitsByArea: number | null;
   permits: Permit[];
@@ -22,6 +24,8 @@ export type RulePath = {
 export type LotHit = { taxkey: string; address: string; district: string; lat: number; lon: number };
 
 const PER_UNIT = "min_lot_area_per_unit_sf";
+export const LOT_METRICS = ["min_lot_area_attached_sf", "min_lot_area_detached_sf", PER_UNIT, "min_lot_width_attached_ft", "min_lot_width_detached_ft"];
+const SAME_POINT_LIMIT = 50;
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 const str = (v: unknown): string => String(v ?? "");
 
@@ -70,7 +74,7 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
   const [lot] = await run(
     `MATCH (p:Parcel {taxkey: $taxkey})-[:IN_DISTRICT]->(d:District), (s:Scenario {name: $scenario})
      RETURN p.taxkey AS taxkey, p.address AS address, p.lot_area_sf AS area, p.condo AS condo, p.vacant AS vacant,
-            p.city_owned AS city, p.units_existing AS units, p.lat AS lat, p.lon AS lon, p.for_sale AS sale, p.for_sale_listed AS listed, p.for_sale_pending AS pending,
+            p.city_owned AS city, p.units_existing AS units, p.lat AS lat, p.lon AS lon, p.for_sale AS sale, p.for_sale_listed AS listed, p.for_sale_pending AS pending, p.lot_area_unreliable AS setAside,
             d.name AS district, d.family AS family`,
     { taxkey, scenario },
   );
@@ -85,12 +89,12 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
     { district: str(lot.district), scenario },
   );
   const uses: UseRule[] = rules.filter((r) => r.kind === "use").map((r) => ({
-    use: str(r.use), status: str(r.status), page: Number(r.page), sections: r.sections as string[],
+    use: str(r.use), status: str(r.status), page: Number(r.page), sections: [...(r.sections as string[])].sort(),
     conditionSection: r.cs ? str(r.cs) : null,
     condition: /Condition \(s\. [^)]+\): "([\s\S]*)"\s*$/.exec(str(r.body))?.[1] ?? null,
   }));
   const standards: Standard[] = rules.filter((r) => r.kind === "dimension" && r.value !== null && r.value !== undefined).map((r) => ({
-    metric: str(r.metric), value: Number(r.value), unit: str(r.unit), page: Number(r.page), sections: r.sections as string[],
+    metric: str(r.metric), value: Number(r.value), unit: str(r.unit), page: Number(r.page), sections: [...(r.sections as string[])].sort(),
   }));
   const cited = [...new Set([...uses, ...standards].flatMap((r) => r.sections))];
   const sections = (await run("MATCH (s:Section) WHERE s.name IN $names RETURN s.name AS name, s.title AS title, s.page AS page ORDER BY name", { names: cited }))
@@ -103,15 +107,23 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
   )).map((r) => ({ recordId: str(r.id), type: str(r.type), issued: str(r.issued), newConstruction: r.nc === true, commercial: r.commercial === true }))
     .sort((a, b) => (a.issued < b.issued ? 1 : a.issued > b.issued ? -1 : 0));
 
+  // Condo units and split lots are placed on one point; a map click reaches only one of them.
+  const here = { lat: Number(lot.lat), lon: Number(lot.lon), taxkey };
+  const where = "MATCH (p:Parcel) WHERE p.lat = $lat AND p.lon = $lon AND p.taxkey <> $taxkey";
+  const [stack] = await run(`${where} RETURN count(p) AS n`, here);
+  const stacked = Number(stack?.n ?? 0) === 0 ? [] : await run(`${where} RETURN p.taxkey AS taxkey, p.address AS address ORDER BY address, taxkey LIMIT ${SAME_POINT_LIMIT}`, here);
+
   const lotArea = num(lot.area);
   const perUnit = standards.find((s) => s.metric === PER_UNIT)?.value ?? null;
   return {
     scenario,
     lot: { taxkey: str(lot.taxkey), address: str(lot.address), lotArea, condo: lot.condo === true, vacant: lot.vacant === true,
-           cityOwned: lot.city === true, unitsExisting: num(lot.units), lat: Number(lot.lat), lon: Number(lot.lon),
+           cityOwned: lot.city === true, unitsExisting: num(lot.units), lat: Number(lot.lat), lon: Number(lot.lon), areaSetAside: lot.setAside === true,
            forSale: lot.sale === true ? { listed: str(lot.listed), pending: lot.pending === true } : null },
     district: { name: str(lot.district), family: str(lot.family) },
     uses, standards, sections, perUnit,
+    notHeld: LOT_METRICS.filter((m) => !standards.some((s) => s.metric === m)).sort(),
+    samePoint: { total: Number(stack?.n ?? 0), lots: stacked.map((r) => ({ taxkey: str(r.taxkey), address: str(r.address) })) },
     // Arithmetic only: lot area divided by the per-unit rule. Other rules are not modeled.
     unitsByArea: lotArea !== null && perUnit ? Math.floor(lotArea / perUnit) : null,
     permits,

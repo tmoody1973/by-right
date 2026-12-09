@@ -70,3 +70,9 @@ Now believe: try the machine-readable route (the API) before assuming a site is 
 **Expected:** if the server answers a lot's rule path in 7 ms, a click in the browser would feel instant, and tests passing meant the screen worked.
 **What happened:** the first look in a real browser showed a blank map, a marker below the bottom of the window and a click that took 1,373 ms. Three separate causes, none visible to the tests: the map library's background script was never published by the build, the map had stretched to 1,650 px tall to match the panel beside it, and that oversized map kept the page too busy to handle the answer. After fixing the layout the same click took 23 ms.
 **Now believe:** measure the thing the person does, in the browser, before believing a server number. And a timing taken on an overloaded laptop is a range, not a result: the same request read 1.6, 5.4 and 18.3 seconds within ten minutes.
+
+## 2026-12-09: The citation was true and still misleading
+
+**Expected:** showing a rule with its section numbers and its page number, all taken from checked rows, could not be wrong.
+**What happened:** an independent reviewer found "s. 295-503-2, s. 295-503-1 · p. 773" on screen. Every piece was correct, but side by side they said section 295-503-2 is on page 773. It starts on 777. The page belonged to the table row, not to the sections. The same review found "Lot area not held in MPROP" on 58 lots where MPROP does hold a figure and our build had set it aside.
+**Now believe:** checked facts can still add up to a false sentence. Each number on screen needs to say what it is the number of, and "we don't have it" must be worded differently from "we chose not to use it".

@@ -101,13 +101,15 @@ def main() -> None:
     mprop = pd.read_csv(RAW / "mprop.csv", dtype=str, encoding="latin-1", usecols=MPROP_COLUMNS)
     rows = parcel_rows(mprop, centroids(RAW / "parcels/ParcelPolygonTax.shp"))
     OUT.mkdir(parents=True, exist_ok=True)
-    rows.drop(columns=["district", "lot_area_unreliable"]).rename(columns={
+    rows.drop(columns=["district"]).rename(columns={
         "pid": "pid:ID(Parcel)", "taxkey": "taxkey:string", "address": "address:string", "lot_area_sf": "lot_area_sf:int",
         "land_use": "land_use:string", "vacant": "vacant:boolean", "city_owned": "city_owned:boolean", "condo": "condo:boolean",
         "exempt_code": "exempt_code:string", "units_existing": "units_existing:int", "lat": "lat:float", "lon": "lon:float",
+        "lot_area_unreliable": "lot_area_unreliable:boolean",
     }).assign(**{"vacant:boolean": rows.vacant.map({True: "true", False: "false"}),
                  "city_owned:boolean": rows.city_owned.map({True: "true", False: "false"}),
-                 "condo:boolean": rows.condo.map({True: "true", False: "false"})}).to_csv(OUT / "parcels.csv", index=False)
+                 "condo:boolean": rows.condo.map({True: "true", False: "false"}),
+                 "lot_area_unreliable:boolean": rows.lot_area_unreliable.map({True: "true", False: "false"})}).to_csv(OUT / "parcels.csv", index=False)
     rows[["pid", "district"]].rename(columns={"pid": ":START_ID(Parcel)", "district": ":END_ID(District)"}).to_csv(
         OUT / "in_district.csv", index=False)
     rows[["taxkey", "district", "vacant", "city_owned", "condo", "lot_area_unreliable", "lot_area_sf"]].to_csv(OUT / "parcels_check.csv", index=False)

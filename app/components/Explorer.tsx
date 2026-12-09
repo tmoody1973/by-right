@@ -1,7 +1,7 @@
 "use client";
 // The whole screen: header (search, scenario), map, details panel, footer. Follows Main.dc.html.
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LotPanel from "./LotPanel";
 import MapView, { type Points } from "./MapView";
 import { CLASS_COLOR, CLASS_LABEL, longDate, scenarioLabel } from "@/lib/format";
@@ -66,8 +66,13 @@ export default function Explorer() {
         document.documentElement.dataset.lotMs = String(clickMs.current);
         setPath(p);
         setNotFound(p === null);
+        setError(null);
       })
-      .catch((e: Error) => e.name !== "AbortError" && setError(e.message));
+      .catch((e: Error) => {
+        if (e.name === "AbortError") return;
+        setPath(null); // never leave another lot's answer under this lot's address
+        setError(e.message);
+      });
     return () => stop.abort();
   }, [taxkey, scenario]);
 
@@ -75,7 +80,7 @@ export default function Explorer() {
     if (q.trim().length < 3) return;
     const stop = new AbortController();
     const wait = setTimeout(() => {
-      getJson<LotHit[]>(`/api/search?q=${encodeURIComponent(q)}`, stop.signal).then((h) => setHits(h ?? [])).catch(() => undefined);
+      getJson<LotHit[]>(`/api/search?q=${encodeURIComponent(q)}`, stop.signal).then((h) => setHits(h ?? [])).catch((e: Error) => e.name !== "AbortError" && setError(e.message));
     }, 200);
     return () => {
       clearTimeout(wait);
@@ -84,7 +89,11 @@ export default function Explorer() {
   }, [q]);
 
   const shown = listOpen && q.trim().length >= 3 ? hits : null;
-  const selected = path ? { taxkey: path.lot.taxkey, lon: path.lot.lon, lat: path.lot.lat, label: `${path.lot.address} · ${path.district.name}` } : null;
+  // Kept stable between renders: the map flies to the lot only when the lot itself changes, not on every keystroke.
+  const selected = useMemo(
+    () => (path ? { taxkey: path.lot.taxkey, lon: path.lot.lon, lat: path.lot.lat, label: `${path.lot.address} · ${path.district.name}` } : null),
+    [path],
+  );
   const nav = "inline-flex h-11 items-center rounded-md px-4 text-[15px] no-underline";
 
   return (
@@ -96,7 +105,7 @@ export default function Explorer() {
         </nav>
         <form className="relative flex flex-[1_1_260px] flex-col gap-1" onSubmit={(e) => { e.preventDefault(); if (shown?.[0]) select(shown[0].taxkey); }}>
           <label htmlFor="q" className="text-[12px] text-muted">Address or tax key</label>
-          <input id="q" type="text" autoComplete="off" placeholder="Search an address" value={q} onChange={(e) => { setQ(e.target.value); setListOpen(true); }}
+          <input id="q" type="text" autoComplete="off" placeholder="Search an address" value={q} onChange={(e) => { setQ(e.target.value); setHits(null); setListOpen(true); }}
             className="box-border h-11 w-full rounded-md border border-field px-3 text-[15px]" />
           {shown && (
             <ul aria-label="Matching lots" className="absolute left-0 right-0 top-full z-10 m-0 mt-1 list-none rounded-md border border-line bg-white p-1 shadow-sm">
@@ -135,7 +144,7 @@ export default function Explorer() {
         <aside aria-label="Details" className="box-border flex min-w-0 flex-[1_1_400px] flex-col gap-[18px] border-l border-line bg-white p-6 lg:max-w-[460px] lg:overflow-y-auto [&>*]:shrink-0">
           {error && <div role="alert" className="rounded-md border border-change px-3 py-2 text-[14px]">{error}</div>}
           {path ? (
-            <LotPanel path={path} permitsThrough={meta?.sources.permits?.through} forSaleRead={meta?.sources.for_sale?.downloaded} />
+            <LotPanel path={path} permitsThrough={meta?.sources.permits?.through} forSaleRead={meta?.sources.for_sale?.downloaded} onPick={pickOnMap} />
           ) : notFound ? (
             <div className="text-[14px]">No covered residential lot has tax key {taxkey}. Lots outside the residential districts are not in this explainer.</div>
           ) : (

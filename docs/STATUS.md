@@ -1,6 +1,6 @@
 # By Right: Status
 
-Last updated: Wed Dec 9, 2026. **Milestone 3 (map and rule path) is built: the app shows every covered lot on a map, and a click or a search shows the lot's rule path with section numbers; measured 19 to 184 ms in the browser. Independent review pending.** **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; independent review done and its six important findings fixed. Building permits added at Tarik's request (decision 009); 97 tests pass.** Plans at `docs/plans/`.
+Last updated: Wed Dec 9, 2026. **Milestone 3 (map and rule path) is built: the app shows every covered lot on a map, and a click or a search shows the lot's rule path with section numbers; measured 19 to 184 ms in the browser. Independent review done Dec 9: no Critical findings, six Important fixed, one left for Tarik to rule on.** **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; independent review done and its six important findings fixed. Building permits added at Tarik's request (decision 009); 97 tests pass.** Plans at `docs/plans/`.
 
 **Decided by Tarik on Dec 8:** links are written as lists (decision 001); the app keeps one handle and reopens when the store changes (002); RS6 is in scope (003); lot width is shown but not tested against parcels (004). **Still open:** what defines "city-owned", whether RB1, RB2 or RED are in scope, and the deadline weekday.
 
@@ -315,7 +315,7 @@ The store test recounts the linked permit numbers from the city file with separa
 
 **City lots for sale.** The Home Building Sites page (read 2026-12-09) lists 95 addresses; 94 match a parcel, 92 of those carry the city-owned flag. Recorded as a source; not yet in the store (planned for Milestone 3 as `for_sale`).
 
-## Milestone 3: map and rule path (built Dec 9; independent review pending)
+## Milestone 3: map and rule path (built and reviewed Dec 9)
 
 Plan: `docs/plans/03-map-and-rule-path.md`. Built straight through on Tarik's "go". Screen follows `docs/mockups/Main.dc.html`.
 
@@ -363,3 +363,37 @@ Plan: `docs/plans/03-map-and-rule-path.md`. Built straight through on Tarik's "g
 - The draft-edit path (decision 002's "under 3 seconds" check): there is no draft writer yet. The handle reopens when `store/manifest.json` changes, which a rebuild does; a draft write may not.
 - Whether section links should go to a page for that section. They all go to the city's zoning code page.
 - The 130 listing-sheet PDFs on the city page were not opened.
+
+### Independent review of Milestone 3 (Dec 9)
+
+A reviewer that had not seen the work read commits `fe3fe60..e7a6a80` against the plan, the requirements and the mockup. **No Critical findings.** It confirmed on its own: all 95 use rules and all 77 lot standards on screen match the checked sheet (0 mismatches); 138,013 lot positions with 0 misaligned; no owner name reachable; search text containing Cypher changes nothing; the store handle picks up a rebuilt store without a restart.
+
+**Fixed, each with a test that failed first (app tests now 19, all pass; `pytest` 102 pass; lint, types and build clean):**
+
+| Finding | What a person saw | Fix |
+| --- | --- | --- |
+| Page beside the wrong section | "s. 295-503-2, s. 295-503-1 · p. 773", though 295-503-2 starts on p. 777 | Line now reads "Printed p. 773 · cites s. 295-503-1, s. 295-503-2"; step 4 says where each section begins; sections in a fixed order |
+| "Lot area not held in MPROP" was untrue for 58 lots | MPROP has a figure; the build set it aside as over 10 times the outline | The flag is kept in the store (`lot_area_unreliable`) and the panel says the figure was set aside and why |
+| Map jumped back to the lot on every keystroke | Pan away, type, map snaps back | The selected lot is held steady between redraws. Seen in browser: marker stayed put while typing |
+| An error stayed forever, over the previous lot's answer | Lot A's rules under lot B's address | A failed request clears the panel; the next success clears the error |
+| Each rebuilt store left about 230 MB behind | Memory grew on every reopen | The old handle is closed after a 60-second grace period, retried if a question is still running on it |
+| 4,214 lots share a map point with another lot; a click reached one | Condo units and split lots unreachable | The panel lists the other lots on the same point (first 50, with the total) and each can be opened |
+| Standards with no checked value vanished | RS3 showed 2 of 5 standards and no word on the rest | Panel names them: "No checked value for RS3: ..." |
+| Stale search results could be picked with Enter | Old list under new text | The list is emptied when the text changes; a failed search now shows the error |
+
+The three screen fixes (map jump, error banner, stale list) have no automated test: the app has no browser test harness yet. They were checked by hand in ego-browser.
+
+**Left for Tarik to rule on (reviewer's I7).** The arithmetic line can print a number above 1 in a zone whose only outright use is single-family, for example an 8,580 sf RS6 lot shows "8,580 sf ÷ 3,600 sf per unit = 2" while two-family is "limited". RM7 lots divide by 150 and show counts in the hundreds. It is labelled "arithmetic only" (decision 010), so no rule is broken, but it is the line most likely to be read as an allowance. The sheet's footnote on that row ("Accessory dwelling units shall not be included in lot area per dwelling unit calculations") is not shown. Options: keep as is; show the line only where multi-family is permitted outright; or remove it until the combining rule is defined.
+
+**Deferred minors (not fixed).**
+
+- Thirty lots have a recorded area under 500 sf; one shows "1 sf ÷ 150 sf per unit = 0". The build only catches areas that are too large.
+- Two of the 93 for-sale lots are not flagged city-owned, though MPROP names the city as owner for 92 of 93. The flag comes from the exempt code (Milestone 2).
+- Address search returns 8 results; a building with 272 units on one address needs the tax key or the same-point list.
+- If the dates request fails, a lot can still be answered while the footer says "date loading".
+- The overlay sentence is the same on every lot, since no overlay data is loaded.
+- The search list has no Escape or arrow keys. Map dots are mouse-only.
+- All lot positions are re-sent in full on each page load, with no cache header (5.8 MB before compression).
+- The for-sale tests compare the store with its own report; only one test reads the raw page, and CI skips it because the page is not in git.
+- No tests call the routes over HTTP, and 14 of 19 districts have no known lot in the fixtures (the reviewer checked all 19 against the sheet by hand: 0 mismatches).
+- An unknown zone class would be drawn in the single-family grey. No district hits this today.

@@ -17,9 +17,10 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-const cite = (sections: string[], page: number) => `s. ${sections.join(", s. ")} · p. ${page}`;
+// The page is where the checked sheet found this row; the sections it cites start on their own pages (step 4).
+const cite = (sections: string[], page: number) => `Printed p. ${page} · cites s. ${sections.join(", s. ")}`;
 
-export default function LotPanel({ path, permitsThrough, forSaleRead }: { path: RulePath; permitsThrough?: string; forSaleRead?: string }) {
+export default function LotPanel({ path, permitsThrough, forSaleRead, onPick }: { path: RulePath; permitsThrough?: string; forSaleRead?: string; onPick: (taxkey: string) => void }) {
   const [graph, setGraph] = useState(false);
   const { lot, district } = path;
   const flags = [lot.vacant && "Vacant", lot.cityOwned && "City-owned", lot.condo && "Condominium unit"].filter(Boolean);
@@ -37,10 +38,29 @@ export default function LotPanel({ path, permitsThrough, forSaleRead }: { path: 
           </div>
         )}
       </div>
+      {path.samePoint.total > 0 && (
+        <details className="text-[14px]">
+          <summary className="cursor-pointer">
+            {path.samePoint.total.toLocaleString("en-US")} other {path.samePoint.total === 1 ? "lot is" : "lots are"} drawn on this same map point
+          </summary>
+          <ul className="m-0 mt-1.5 flex list-none flex-col p-0">
+            {path.samePoint.lots.map((l) => (
+              <li key={l.taxkey}>
+                <button type="button" onClick={() => onPick(l.taxkey)} className="flex w-full cursor-pointer justify-between gap-3 rounded border-0 bg-transparent px-2 py-1.5 text-left text-[14px] hover:bg-hair">
+                  <span>{l.address}</span><span className="text-muted">{taxkeyDashed(l.taxkey)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {path.samePoint.total > path.samePoint.lots.length && (
+            <div className="mt-1 text-muted">Showing the first {path.samePoint.lots.length}. Search a tax key to reach the others.</div>
+          )}
+        </details>
+      )}
       <ol className="m-0 flex list-none flex-col gap-4 p-0">
         <Step n={1} title="Parcel">
           <div className="text-[14px]">
-            {lot.lotArea !== null ? `Lot area ${sf(lot.lotArea)}` : lot.condo ? "Lot area not held: this is a condominium unit, and MPROP does not give its land in square feet" : "Lot area not held in MPROP"}
+            {lot.lotArea !== null ? `Lot area ${sf(lot.lotArea)}` : lot.condo ? "Lot area not held: this is a condominium unit, and MPROP does not give its land in square feet" : lot.areaSetAside ? "Lot area not shown: MPROP's figure is more than 10 times the mapped outline of this lot, so this explainer sets it aside" : "Lot area not held in MPROP"}
             {" · Width not held"}
           </div>
           {lot.unitsExisting !== null && <div className="text-[14px] text-muted">MPROP lists {lot.unitsExisting} dwelling {lot.unitsExisting === 1 ? "unit" : "units"} here now</div>}
@@ -66,6 +86,9 @@ export default function LotPanel({ path, permitsThrough, forSaleRead }: { path: 
               <span className="basis-full text-[13px] text-muted">{cite(s.sections, s.page)}</span>
             </div>
           ))}
+          {path.notHeld.length > 0 && (
+            <div className="text-[14px] text-muted">No checked value for {district.name}: {path.notHeld.map((m) => (METRIC_LABEL[m] ?? m).toLowerCase()).join("; ")}.</div>
+          )}
           <div className="text-[14px] text-muted">
             {path.unitsByArea !== null && lot.lotArea !== null && path.perUnit !== null
               ? `Arithmetic only: ${sf(lot.lotArea)} ÷ ${sf(path.perUnit)} per unit = ${path.unitsByArea}. `
@@ -79,7 +102,7 @@ export default function LotPanel({ path, permitsThrough, forSaleRead }: { path: 
           <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px]">
             {path.sections.map((s) => (
               <li key={s.name}>
-                <a href="https://city.milwaukee.gov/zoningcode">{s.name}</a> <span className="text-muted">{s.title.toLowerCase().replace(/^./, (c) => c.toUpperCase())} · p. {s.page}</span>
+                <a href="https://city.milwaukee.gov/zoningcode">{s.name}</a> <span className="text-muted">{s.title.toLowerCase().replace(/^./, (c) => c.toUpperCase())} · begins p. {s.page}</span>
               </li>
             ))}
           </ul>

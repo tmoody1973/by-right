@@ -156,3 +156,40 @@ test("a rule path answers in under one second", async () => {
   for (const lot of KNOWN) await rulePath(run, lot.taxkey, "current");
   assert.ok((performance.now() - start) / KNOWN.length < 1000);
 });
+
+// Added after the independent review of Milestone 3.
+test("each rule lists its sections in a fixed order", async () => {
+  for (const lot of KNOWN) {
+    const got = (await rulePath(run, lot.taxkey, "current"))!;
+    for (const r of [...got.uses, ...got.standards]) assert.deepEqual(r.sections, [...r.sections].sort(), `${lot.district} ${JSON.stringify(r.sections)}`);
+  }
+});
+
+test("a lot standard with no checked value is named as not held, not dropped", async () => {
+  for (const lot of KNOWN) {
+    const blank = SHEET.filter((r) => r.district === lot.district && r.kind === "dimension" && r.value.trim() === "").map((r) => r.metric).sort();
+    assert.deepEqual((await rulePath(run, lot.taxkey, "current"))!.notHeld, blank, lot.district);
+  }
+});
+
+test("a lot area this build set aside is flagged, so the screen does not say MPROP has none", async () => {
+  const check = csv("data/build/parcels_check.csv");
+  const setAside = check.find((r) => r.lot_area_unreliable === "True")!;
+  const got = (await rulePath(run, setAside.taxkey, "current"))!;
+  assert.equal(got.lot.lotArea, null);
+  assert.equal(got.lot.areaSetAside, true);
+  assert.equal((await rulePath(run, KNOWN[0].taxkey, "current"))!.lot.areaSetAside, false);
+  const n = await run("MATCH (p:Parcel) WHERE p.lot_area_unreliable = true RETURN count(p) AS n");
+  assert.equal(Number(n[0].n), REPORT.lot_area_unreliable);
+});
+
+test("lots that sit on the same map point are listed, so each can be reached", async () => {
+  const got = (await rulePath(run, "0000005250", "current"))!;
+  assert.ok(got.samePoint.lots.some((l) => l.taxkey === "4000943000"));
+  assert.ok(!got.samePoint.lots.some((l) => l.taxkey === "0000005250"));
+  assert.equal(got.samePoint.total, got.samePoint.lots.length);
+  const [big] = await run("MATCH (p:Parcel) WITH p.lat AS lat, p.lon AS lon, count(p) AS n, collect(p.taxkey)[0] AS k ORDER BY n DESC LIMIT 1 RETURN n, k");
+  const stack = (await rulePath(run, String(big.k), "current"))!.samePoint;
+  assert.equal(stack.total, Number(big.n) - 1);
+  assert.equal(stack.lots.length, 50);
+});
