@@ -15,6 +15,8 @@ export const METRIC_LABEL: Record<string, string> = {
 };
 export const CLASS_LABEL = { 1: "Single-family", 2: "Two-family", 3: "Multi-family" } as const;
 export const CLASS_COLOR = { 1: "#A9B1B9", 2: "#6C9FE6", 3: "#1B58B8" } as const;
+export const NOT_LOADED_COLOR = "#CDB892"; // lots in zones whose rules this explainer has not loaded
+export const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 export function longDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);

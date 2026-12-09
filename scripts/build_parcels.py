@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# The zones whose rules are loaded. Lots in every other zone are kept too, under the code MPROP gives.
 DISTRICTS = "RS1 RS2 RS3 RS4 RS5 RS6 RT1 RT2 RT3 RT4 RM1 RM2 RM3 RM4 RM5 RM6 RM7 RO1 RO2".split()
 # MPROP documentation (fall 2024), exemption table, group "MUNICIPAL PROPERTY", pages 18-19.
 MUNICIPAL_CODES = frozenset("480 490 500 510 520 530 540 550 570 571 660 720 750".split())
@@ -23,7 +24,9 @@ OUTLINE_FACTOR = 10  # a recorded lot area more than this many times the mapped 
 MPROP_DOWNLOADED = "2026-12-08"
 MPROP_SHA256 = "5f9fe31278ef3f07f4d04c7cee67dee2f90f8fbbd2991d665ef66df766b32a33"
 MPROP_COLUMNS = ["TAXKEY", "ZONING", "HOUSE_NR_LO", "SDIR", "STREET", "STTYPE", "LOT_AREA", "LAND_USE",
-                 "C_A_EXM_TYPE", "NR_UNITS"]
+                 "C_A_EXM_TYPE", "NR_UNITS",
+                 # MPROP documentation pages 6-7: the City Assessor's current values and the year they refer to.
+                 "C_A_LAND", "C_A_IMPRV", "C_A_TOTAL", "C_A_EXM_TOTAL", "YR_ASSMT"]
 RAW, OUT = Path("data/raw/city"), Path("data/build")
 
 
@@ -44,7 +47,7 @@ def check_source(path: Path, expected_sha256: str, constants: str = "MPROP_DOWNL
 def parcel_rows(mprop: pd.DataFrame, centroids: pd.DataFrame) -> pd.DataFrame:
     m = mprop[MPROP_COLUMNS].fillna("").astype(str)
     district = m.ZONING.str.strip().str.upper()
-    m = m[district.isin(DISTRICTS)]
+    m = m[district != ""]  # a lot with no zoning code cannot be placed in a zone
     taxkey = m.TAXKEY.str.strip()
     if not taxkey.str.fullmatch(r"\d{10}").all() or taxkey.duplicated().any():
         raise ValueError("tax keys must be 10 digits and unique")
@@ -63,6 +66,11 @@ def parcel_rows(mprop: pd.DataFrame, centroids: pd.DataFrame) -> pd.DataFrame:
         "city_owned": code.isin(MUNICIPAL_CODES),
         "exempt_code": code,
         "units_existing": _whole(m.NR_UNITS),
+        "assessed_land": _whole(m.C_A_LAND),
+        "assessed_improvements": _whole(m.C_A_IMPRV),
+        "assessed_total": _whole(m.C_A_TOTAL),
+        "exempt_total": _whole(m.C_A_EXM_TOTAL),
+        "assessment_year": _whole(m.YR_ASSMT),
     })
     cols = ["taxkey", "lat", "lon"] + (["outline_sf"] if "outline_sf" in centroids.columns else [])
     out = out.merge(centroids[cols], on="taxkey", how="left", validate="one_to_one").reset_index(drop=True)
@@ -106,6 +114,8 @@ def main() -> None:
         "land_use": "land_use:string", "vacant": "vacant:boolean", "city_owned": "city_owned:boolean", "condo": "condo:boolean",
         "exempt_code": "exempt_code:string", "units_existing": "units_existing:int", "lat": "lat:float", "lon": "lon:float",
         "lot_area_unreliable": "lot_area_unreliable:boolean",
+        "assessed_land": "assessed_land:int", "assessed_improvements": "assessed_improvements:int", "assessed_total": "assessed_total:int",
+        "exempt_total": "exempt_total:int", "assessment_year": "assessment_year:int",
     }).assign(**{"vacant:boolean": rows.vacant.map({True: "true", False: "false"}),
                  "city_owned:boolean": rows.city_owned.map({True: "true", False: "false"}),
                  "condo:boolean": rows.condo.map({True: "true", False: "false"}),

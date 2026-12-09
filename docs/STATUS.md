@@ -1,6 +1,6 @@
 # By Right: Status
 
-Last updated: Wed Dec 9, 2026. **Milestone 3 (map and rule path) is built: the app shows every covered lot on a map, and a click or a search shows the lot's rule path with section numbers; measured 19 to 184 ms in the browser. Independent review done Dec 9: no Critical findings, six Important fixed, one left for Tarik to rule on.** **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; independent review done and its six important findings fixed. Building permits added at Tarik's request (decision 009); 97 tests pass.** Plans at `docs/plans/`.
+Last updated: Wed Dec 9, 2026. **The store now holds all 159,940 lots with a zoning code (52 zone codes); rules are loaded for the 19 residential zones (138,013 lots) and marked "not loaded" for the rest (decision 011). Each lot carries MPROP's assessed value.** **Milestone 3 (map and rule path) is built: the app shows every covered lot on a map, and a click or a search shows the lot's rule path with section numbers; measured 19 to 184 ms in the browser. Independent review done Dec 9: no Critical findings, six Important fixed, one left for Tarik to rule on.** **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; independent review done and its six important findings fixed. Building permits added at Tarik's request (decision 009); 97 tests pass.** Plans at `docs/plans/`.
 
 **Decided by Tarik on Dec 8:** links are written as lists (decision 001); the app keeps one handle and reopens when the store changes (002); RS6 is in scope (003); lot width is shown but not tested against parcels (004). **Still open:** what defines "city-owned", whether RB1, RB2 or RED are in scope, and the deadline weekday.
 
@@ -397,3 +397,33 @@ The three screen fixes (map jump, error banner, stale list) have no automated te
 - The for-sale tests compare the store with its own report; only one test reads the raw page, and CI skips it because the page is not in git.
 - No tests call the routes over HTTP, and 14 of 19 districts have no known lot in the fixtures (the reviewer checked all 19 against the sheet by hand: 0 mismatches).
 - An unknown zone class would be drawn in the single-family grey. No district hits this today.
+
+## Added Dec 9 evening: every zone's lots, assessed value, limited arithmetic line
+
+**What changed.** `scripts/build_parcels.py` keeps every lot that has a zoning code instead of only the 19 residential zones, and carries five MPROP columns (documentation pages 6 and 7): the City Assessor's current land value, improvements value, total, exempt total, and the assessment year. `scripts/build_store.py` adds a zone record for each code that has no checked rules, marked `rules_loaded = false`, with no rules attached. The app draws those lots in tan with the legend "Zone rules not loaded"; the lot panel shows the lot's facts and says the rules for that zone are not loaded. The unit arithmetic line now appears only where multi-family is permitted outright (Tarik, Dec 9).
+
+**Measured (`docs/store-report.json`, Dec 9).**
+
+| What | Before | Now |
+| --- | --- | --- |
+| Lots in the store | 138,013 | 159,940 |
+| Zone codes | 19 | 52 (19 with rules, 33 without) |
+| Lots in zones without loaded rules | 0 | 21,927 |
+| Lots with no zoning code, left out | | 10 |
+| Permits matched to one lot | 8,487 | 12,900 |
+| Permits whose address is shared by several lots | 148 | 933 |
+| Permits with no matching lot | 7,749 | 2,551 |
+| Vacant lots / city-owned / both | (residential only) | 6,222 / 5,076 / 3,426 |
+| Vacant, city-owned lots where two-family is permitted | 2,435 | 2,435 (unchanged) |
+| Lots on the city's for-sale list flagged | 93 | 93 |
+| Store size | 9.9 MB | 14.0 MB |
+| All lot positions, first request | 0.23 s, 1.1 MB | 0.26 s, 1.3 MB |
+| Dots drawable in the browser | 2.4 to 6.9 s | 3.2 s (one load) |
+
+**The counts for vacant, city-owned and permits now cover all lots, not only residential ones.** Anything quoting the old figures needs the word "residential" or the new number.
+
+**Assessed value.** All 159,940 lots hold a value. 7,996 lots have a total of $0; 7,546 of those have an exempt value instead. 385 lots carry assessment year 2025 and are all $0; the rest are 2026. The panel shows a $0 total as MPROP gives it, without interpreting it. Owner names are still not loaded.
+
+**Tests.** `pytest` 106 pass, including a recount of the assessed total straight from the city file. App tests 21 pass. Lint, types and build clean. Seen in a browser: an LB2 lot (6863 N 76TH ST) with its assessed value and the "rules not loaded" statement, tan dots, legend with 159,940 lots.
+
+**Not checked.** What the $0 and 2025 rows mean (MPROP's documentation does not say). Whether "X" and other rare codes are real zones. Map load with 159,940 dots was measured once, on a busy machine. The selected-lot marker is blue even on a lot whose rules are not loaded.

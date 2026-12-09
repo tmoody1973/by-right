@@ -10,8 +10,9 @@ export type Standard = { metric: string; value: number; unit: string; page: numb
 export type Permit = { recordId: string; type: string; issued: string; newConstruction: boolean; commercial: boolean };
 export type RulePath = {
   scenario: string;
-  lot: { taxkey: string; address: string; lotArea: number | null; condo: boolean; vacant: boolean; cityOwned: boolean; unitsExisting: number | null; lat: number; lon: number; areaSetAside: boolean; forSale: { listed: string; pending: boolean } | null };
-  district: { name: string; family: string };
+  lot: { taxkey: string; address: string; lotArea: number | null; condo: boolean; vacant: boolean; cityOwned: boolean; unitsExisting: number | null; lat: number; lon: number; areaSetAside: boolean;
+         assessed: { land: number | null; improvements: number | null; total: number; exemptTotal: number | null; year: number | null } | null; forSale: { listed: string; pending: boolean } | null };
+  district: { name: string; family: string; rulesLoaded: boolean };
   uses: UseRule[];
   standards: Standard[];
   sections: { name: string; title: string; page: number }[];
@@ -75,6 +76,8 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
     `MATCH (p:Parcel {taxkey: $taxkey})-[:IN_DISTRICT]->(d:District), (s:Scenario {name: $scenario})
      RETURN p.taxkey AS taxkey, p.address AS address, p.lot_area_sf AS area, p.condo AS condo, p.vacant AS vacant,
             p.city_owned AS city, p.units_existing AS units, p.lat AS lat, p.lon AS lon, p.for_sale AS sale, p.for_sale_listed AS listed, p.for_sale_pending AS pending, p.lot_area_unreliable AS setAside,
+            p.assessed_land AS aLand, p.assessed_improvements AS aImp, p.assessed_total AS aTotal, p.exempt_total AS aExempt, p.assessment_year AS aYear,
+            d.rules_loaded AS loaded,
             d.name AS district, d.family AS family`,
     { taxkey, scenario },
   );
@@ -115,17 +118,22 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
 
   const lotArea = num(lot.area);
   const perUnit = standards.find((s) => s.metric === PER_UNIT)?.value ?? null;
+  const rulesLoaded = lot.loaded === true;
+  // The division is shown only where multi-family is a permitted use: elsewhere it reads as an allowance the use table does not give.
+  const multiFamily = uses.some((u) => u.use === "Multi-family dwelling" && u.status === "permitted");
   return {
     scenario,
     lot: { taxkey: str(lot.taxkey), address: str(lot.address), lotArea, condo: lot.condo === true, vacant: lot.vacant === true,
            cityOwned: lot.city === true, unitsExisting: num(lot.units), lat: Number(lot.lat), lon: Number(lot.lon), areaSetAside: lot.setAside === true,
+           assessed: num(lot.aTotal) === null ? null
+             : { land: num(lot.aLand), improvements: num(lot.aImp), total: Number(lot.aTotal), exemptTotal: num(lot.aExempt), year: num(lot.aYear) },
            forSale: lot.sale === true ? { listed: str(lot.listed), pending: lot.pending === true } : null },
-    district: { name: str(lot.district), family: str(lot.family) },
+    district: { name: str(lot.district), family: str(lot.family), rulesLoaded },
     uses, standards, sections, perUnit,
-    notHeld: LOT_METRICS.filter((m) => !standards.some((s) => s.metric === m)).sort(),
+    notHeld: !rulesLoaded ? [] : LOT_METRICS.filter((m) => !standards.some((s) => s.metric === m)).sort(),
     samePoint: { total: Number(stack?.n ?? 0), lots: stacked.map((r) => ({ taxkey: str(r.taxkey), address: str(r.address) })) },
     // Arithmetic only: lot area divided by the per-unit rule. Other rules are not modeled.
-    unitsByArea: lotArea !== null && perUnit ? Math.floor(lotArea / perUnit) : null,
+    unitsByArea: multiFamily && lotArea !== null && perUnit ? Math.floor(lotArea / perUnit) : null,
     permits,
   };
 }

@@ -20,6 +20,8 @@ The product requirements say the map is "colored by allowed units under the sele
 
 Option 1, Claude's call. Every color traces to a row Tarik marked checked, so nothing on the map is derived. The lot panel still shows the division (for example "7,380 sf ÷ 1,200 sf per unit = 6") but labels it "arithmetic only" and lists what is not modeled. Where the lot area or the per-unit rule is missing, it says which one.
 
+**Update, Dec 9, 2026 (Tarik's call after the independent review):** the division is now shown only where multi-family is a permitted use outright. The reviewer found an RS6 lot showing "8,580 sf ÷ 3,600 sf per unit = 2" while two-family there is only "limited", and RM7 lots showing counts in the hundreds. Elsewhere the line is gone.
+
 ## What we gave up
 
 The headline number. A visitor cannot read "this lot allows 3 homes" off the map, and the legend no longer matches the mockup's wording. The proposed-changes comparison (a later milestone) will need a definition of "allowed units" before it can count lots whose number changes.

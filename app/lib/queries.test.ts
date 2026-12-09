@@ -59,15 +59,20 @@ for (const lot of KNOWN) {
   });
 }
 
-test("units arithmetic is lot area divided by the per-unit rule, and absent when either is missing", async () => {
+test("units arithmetic is shown only where multi-family is permitted outright, and absent when a value is missing", async () => {
   const withBoth = (await run(
-    `MATCH (p:Parcel {condo: false})-[:IN_DISTRICT]->(:District {name: 'RT4'}) WHERE p.lot_area_sf >= 4800 RETURN p.taxkey AS k, p.lot_area_sf AS a LIMIT 1`))[0];
-  const perUnit = Number(SHEET.find((r) => r.district === "RT4" && r.metric === "min_lot_area_per_unit_sf")!.value);
+    `MATCH (p:Parcel {condo: false})-[:IN_DISTRICT]->(:District {name: 'RM4'}) WHERE p.lot_area_sf >= 4800 RETURN p.taxkey AS k, p.lot_area_sf AS a LIMIT 1`))[0];
+  const perUnit = Number(SHEET.find((r) => r.district === "RM4" && r.metric === "min_lot_area_per_unit_sf")!.value);
+  // RT4 has a per-unit value and a lot area, but multi-family is not a permitted use there: no arithmetic (Tarik, Dec 9).
+  const rt4 = (await run(`MATCH (p:Parcel {condo: false})-[:IN_DISTRICT]->(:District {name: 'RT4'}) WHERE p.lot_area_sf >= 4800 RETURN p.taxkey AS k LIMIT 1`))[0];
+  const rt4Path = (await rulePath(run, String(rt4.k), "current"))!;
+  assert.ok(rt4Path.perUnit !== null && rt4Path.lot.lotArea !== null);
+  assert.equal(rt4Path.unitsByArea, null);
   const got = await rulePath(run, String(withBoth.k), "current");
   assert.equal(got!.perUnit, perUnit);
   assert.equal(got!.unitsByArea, Math.floor(Number(withBoth.a) / perUnit));
 
-  const condo = (await run(`MATCH (p:Parcel {condo: true}) RETURN p.taxkey AS k LIMIT 1`))[0];
+  const condo = (await run(`MATCH (p:Parcel {condo: true})-[:IN_DISTRICT]->(:District {rules_loaded: true}) RETURN p.taxkey AS k LIMIT 1`))[0];
   const condoPath = await rulePath(run, String(condo.k), "current");
   assert.equal(condoPath!.lot.lotArea, null);
   assert.equal(condoPath!.lot.condo, true);
@@ -103,6 +108,10 @@ test("lot points cover every parcel and classes follow the checked use rules", a
   }
   assert.deepEqual(got.classes, want);
   assert.ok(Object.values(got.classes).every((c) => [1, 2, 3].includes(c)));
+  // Zones whose rules are not loaded have lots on the map and no class.
+  const lb2 = got.rows.filter((r) => r[3] === "LB2");
+  assert.equal(lb2.length, REPORT.per_district.LB2);
+  assert.equal(got.classes.LB2, undefined);
   // Each lot carries its own zone and position, checked against a direct lookup.
   for (const lot of KNOWN) {
     const [direct] = await run("MATCH (p:Parcel {taxkey: $k})-[:IN_DISTRICT]->(d:District) RETURN p.lon AS x, p.lat AS y, d.name AS d", { k: lot.taxkey });
@@ -192,4 +201,21 @@ test("lots that sit on the same map point are listed, so each can be reached", a
   const stack = (await rulePath(run, String(big.k), "current"))!.samePoint;
   assert.equal(stack.total, Number(big.n) - 1);
   assert.equal(stack.lots.length, 50);
+});
+
+test("a lot in a zone whose rules are not loaded answers with the lot and says the rules are not loaded", async () => {
+  const [lot] = await run("MATCH (p:Parcel)-[:IN_DISTRICT]->(:District {name: 'LB2'}) RETURN p.taxkey AS k, p.address AS address ORDER BY k LIMIT 1");
+  const got = (await rulePath(run, String(lot.k), "current"))!;
+  assert.equal(got.district.name, "LB2");
+  assert.equal(got.district.rulesLoaded, false);
+  assert.deepEqual([got.uses, got.standards, got.sections, got.notHeld, got.unitsByArea], [[], [], [], [], null]);
+  assert.equal((await rulePath(run, KNOWN[0].taxkey, "current"))!.district.rulesLoaded, true);
+  assert.ok((await searchLots(run, String(lot.address))).some((h) => h.taxkey === lot.k));
+});
+
+test("assessed value comes with its year, and a lot without one says so with null", async () => {
+  const [row] = await run("MATCH (p:Parcel) WHERE p.assessed_total > 0 AND p.exempt_total = 0 RETURN p.taxkey AS k, p.assessed_land AS land, p.assessed_improvements AS imp, p.assessed_total AS total, p.assessment_year AS year ORDER BY k LIMIT 1");
+  const got = (await rulePath(run, String(row.k), "current"))!.lot.assessed;
+  assert.deepEqual(got, { land: Number(row.land), improvements: Number(row.imp), total: Number(row.total), exemptTotal: 0, year: Number(row.year) });
+  assert.equal(got!.land + got!.improvements, got!.total);
 });

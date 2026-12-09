@@ -2,7 +2,7 @@
 // The details panel: lot, zone, the rules that apply and where the code says so. Follows Main.dc.html.
 import { useState, type ReactNode } from "react";
 import GraphPeek from "./GraphPeek";
-import { METRIC_LABEL, longDate, scenarioLabel, sf, taxkeyDashed } from "@/lib/format";
+import { METRIC_LABEL, dollars, longDate, scenarioLabel, sf, taxkeyDashed } from "@/lib/format";
 import type { RulePath } from "@/lib/queries";
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
@@ -63,11 +63,23 @@ export default function LotPanel({ path, permitsThrough, forSaleRead, onPick }: 
             {lot.lotArea !== null ? `Lot area ${sf(lot.lotArea)}` : lot.condo ? "Lot area not held: this is a condominium unit, and MPROP does not give its land in square feet" : lot.areaSetAside ? "Lot area not shown: MPROP's figure is more than 10 times the mapped outline of this lot, so this explainer sets it aside" : "Lot area not held in MPROP"}
             {" · Width not held"}
           </div>
+          {lot.assessed && (
+            <div className="text-[14px] text-muted">
+              Assessed value{lot.assessed.year ? ` for ${lot.assessed.year}` : ""}: {dollars(lot.assessed.total)}
+              {lot.assessed.total > 0 && lot.assessed.land !== null && lot.assessed.improvements !== null ? ` (land ${dollars(lot.assessed.land)}, improvements ${dollars(lot.assessed.improvements)})` : ""}
+              {lot.assessed.exemptTotal ? ` · exempt value ${dollars(lot.assessed.exemptTotal)}` : ""} · City Assessor, from MPROP
+            </div>
+          )}
           {lot.unitsExisting !== null && <div className="text-[14px] text-muted">MPROP lists {lot.unitsExisting} dwelling {lot.unitsExisting === 1 ? "unit" : "units"} here now</div>}
         </Step>
         <Step n={2} title={`District ${district.name}`}>
-          <div className="text-[14px] text-muted">{district.family} family of residential districts · {scenarioLabel(path.scenario)}</div>
+          <div className="text-[14px] text-muted">
+            {district.rulesLoaded
+              ? `${district.family} family of residential districts · ${scenarioLabel(path.scenario)}`
+              : `This explainer has not loaded the rules for ${district.name}. The code is shown as MPROP records it; see the city zoning code for what applies here.`}
+          </div>
         </Step>
+        {district.rulesLoaded && <>
         <Step n={3} title="Rules that apply">
           {path.uses.map((u) => (
             <div key={u.use} className="flex flex-wrap justify-between gap-x-3 gap-y-1 border-b border-hair py-1.5 text-[14px]">
@@ -92,9 +104,7 @@ export default function LotPanel({ path, permitsThrough, forSaleRead, onPick }: 
           <div className="text-[14px] text-muted">
             {path.unitsByArea !== null && lot.lotArea !== null && path.perUnit !== null
               ? `Arithmetic only: ${sf(lot.lotArea)} ÷ ${sf(path.perUnit)} per unit = ${path.unitsByArea}. `
-              : path.perUnit === null
-                ? `The checked rules hold no lot-area-per-unit value for ${district.name}, so no unit arithmetic is shown. `
-                : "No unit arithmetic is shown because the lot area is not held. "}
+              : ""}
             Setbacks, height, lot coverage, parking and overlay zones are not modeled, and a lot inside an overlay may have different rules.
           </div>
         </Step>
@@ -107,6 +117,7 @@ export default function LotPanel({ path, permitsThrough, forSaleRead, onPick }: 
             ))}
           </ul>
         </Step>
+        </>}
       </ol>
       <section aria-label="Permits" className="flex flex-col gap-1.5 border-t border-line pt-4">
         <div className="text-[15px] font-semibold">Permits issued at this address</div>

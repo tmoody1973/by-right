@@ -52,7 +52,7 @@ The graph has two halves joined at `District`: the law (about 300 small nodes, a
 
 | Node | Key properties | Source |
 | --- | --- | --- |
-| `Parcel` | `taxkey` (text, 10 characters), `address`, `lot_area_sf` (absent for condo units and blanks), `land_use`, `vacant`, `city_owned`, `condo`, `exempt_code`, `units_existing`, `lat`, `lon`, `for_sale` / `for_sale_pending` / `for_sale_listed` (only on lots matched to the city's Home Building Sites list), `location` (map point); `for_sale` comes later; lot width is not computed (decision 004) | MPROP + parcel polygons + listings |
+| `Parcel` | `taxkey` (text, 10 characters), `address`, `lot_area_sf` (absent for condo units and blanks), `land_use`, `vacant`, `city_owned`, `condo`, `exempt_code`, `units_existing`, `lat`, `lon`, `lot_area_unreliable`, `assessed_land` / `assessed_improvements` / `assessed_total` / `exempt_total` / `assessment_year` (MPROP, City Assessor), `for_sale` / `for_sale_pending` / `for_sale_listed` (only on lots matched to the city's Home Building Sites list), `location` (map point); `for_sale` comes later; lot width is not computed (decision 004) | MPROP + parcel polygons + listings |
 | `Permit` | `record_id`, `permit_type`, `new_construction`, `commercial`, `use_of_building` (the city's free text), `units_impact`, `opened`, `issued`, `cost` (absent when zero or blank) | City permit file (decision 009) |
 | `Source` | `name` (`mprop`, `permits`, `for_sale`), `downloaded` (date the file or page was fetched), `through` (last date covered, permits only) | Written by `scripts/build_store.py`; the app reads its data dates from here |
 | `District` | `name` (RS1 to RS6, RT1 to RT4, RM1 to RM7, RO1, RO2), `family` | Vault |

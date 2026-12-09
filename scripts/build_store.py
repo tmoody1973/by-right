@@ -32,11 +32,24 @@ def write_sources(build: Path) -> None:
                                  ["for_sale", json.loads((build / "for_sale_report.json").read_text())["read"], ""]])
 
 
+def write_districts(build: Path) -> Path:
+    """The zones from the vault (rules loaded) plus every other zone code a lot carries (rules not loaded, no rules attached)."""
+    with (build / "law" / "District.csv").open(newline="") as f:
+        head, *law = list(csv.reader(f))
+    loaded = {row[0] for row in law}
+    others = sorted(set(pd.read_csv(build / "parcels_check.csv", usecols=["district"]).district) - loaded)
+    out = build / "districts_all.csv"
+    with out.open("w", newline="") as f:
+        csv.writer(f).writerows([head + ["rules_loaded:boolean"]] + [row + ["true"] for row in law]
+                                + [[name, "", f"Zoning code {name}, as MPROP records it. Rules not loaded.", "false"] for name in others])
+    return out
+
+
 def import_csvs(build: Path, target: Path) -> dict:
     write_sources(build)
     args = ["relate", "import", "--database", str(target), "--json", "--nodes", f"Parcel={build / 'parcels.csv'}"]
     for label in NODES:
-        args += ["--nodes", f"{label}={build / 'law' / (label + '.csv')}"]
+        args += ["--nodes", f"{label}={write_districts(build) if label == 'District' else build / 'law' / (label + '.csv')}"]
     args += ["--nodes", f"Permit={build / 'permits.csv'}", "--nodes", f"Source={build / 'sources.csv'}"]
     args += ["--relationships", f"IN_DISTRICT={build / 'in_district.csv'}"]
     args += ["--relationships", f"ON_PARCEL={build / 'permit_on_parcel.csv'}"]
@@ -77,12 +90,19 @@ def report(build: Path) -> dict:
     """Counts made with pandas from the build CSVs, for the tests to compare the graph against."""
     p = pd.read_csv(build / "parcels_check.csv", dtype={"taxkey": str})
     locations = pd.read_csv(build / "parcels.csv", usecols=["lat:float"])
+    money = pd.read_csv(build / "parcels.csv", usecols=["assessed_total:int", "exempt_total:int", "assessment_year:int"])
+    loaded = pd.read_csv(build / "law" / "District.csv").iloc[:, 0]
     with open("data/review/rules-current.csv", newline="") as f:
         two_family_ok = {r["district"] for r in csv.DictReader(f)
                          if r["use"] == "Two-family dwelling" and r["status"] == "permitted" and r["checked"].strip().lower() in ("y", "yes")}
     return {
         "mprop_downloaded": MPROP_DOWNLOADED,
         "parcels": len(p),
+        "parcels_rules_loaded": int(p.district.isin(loaded).sum()),
+        "parcels_rules_not_loaded": int((~p.district.isin(loaded)).sum()),
+        "assessed": {"total": int(money["assessed_total:int"].sum()), "exempt": int(money["exempt_total:int"].sum()),
+                     "held": int(money["assessed_total:int"].notna().sum()),
+                     "first": int(money["assessment_year:int"].min()), "last": int(money["assessment_year:int"].max())},
         "per_district": {k: int(v) for k, v in p.district.value_counts().sort_index().items()},
         "vacant": int(p.vacant.sum()),
         "city_owned": int(p.city_owned.sum()),

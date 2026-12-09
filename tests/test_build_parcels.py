@@ -10,7 +10,8 @@ from build_parcels import parcel_rows  # noqa: E402
 
 def mprop(**overrides) -> pd.DataFrame:
     base = dict(TAXKEY="0000000042", ZONING="RT4", HOUSE_NR_LO="123", SDIR="N", STREET="FAKE", STTYPE="ST",
-                LOT_AREA="4800", LAND_USE="1110", C_A_EXM_TYPE="", NR_UNITS="2", OWNER_NAME_1="SOMEONE PRIVATE")
+                LOT_AREA="4800", LAND_USE="1110", C_A_EXM_TYPE="", NR_UNITS="2", OWNER_NAME_1="SOMEONE PRIVATE",
+                C_A_LAND="19400", C_A_IMPRV="178600", C_A_TOTAL="198000", C_A_EXM_TOTAL="0", YR_ASSMT="2026")
     rows = [dict(base), {**base, "TAXKEY": "1234567890", **overrides}]
     return pd.DataFrame(rows)
 
@@ -33,9 +34,20 @@ def test_zoning_is_matched_ignoring_spaces_and_case():
     assert second(ZONING=" rt4 ").district == "RT4"
 
 
-def test_out_of_scope_zoning_is_dropped():
-    assert list(parcel_rows(mprop(ZONING="RB1"), CENTROIDS).taxkey) == ["0000000042"]
-    assert list(parcel_rows(mprop(ZONING="RT5"), CENTROIDS).taxkey) == ["0000000042"]
+def test_lots_in_every_zone_are_kept_under_the_code_mprop_gives():
+    # Zones whose rules are not loaded are still lots people look up; their code is carried as written.
+    assert second(ZONING="RB1").district == "RB1"
+    assert second(ZONING=" c9f(a) ").district == "C9F(A)"
+
+
+def test_a_lot_with_no_zoning_code_is_dropped():
+    assert list(parcel_rows(mprop(ZONING="  "), CENTROIDS).taxkey) == ["0000000042"]
+
+
+def test_assessed_values_are_carried_as_mprop_gives_them():
+    lot = second(C_A_LAND="5000", C_A_IMPRV="0", C_A_TOTAL="5000", C_A_EXM_TOTAL="12000", YR_ASSMT="2025")
+    assert (lot.assessed_land, lot.assessed_improvements, lot.assessed_total, lot.exempt_total, lot.assessment_year) == (5000, 0, 5000, 12000, 2025)
+    assert pd.isna(second(C_A_TOTAL="").assessed_total)  # blank stays blank, never zero
 
 
 def test_blank_or_zero_lot_area_is_missing_not_zero():

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LotPanel from "./LotPanel";
 import MapView, { type Points } from "./MapView";
-import { CLASS_COLOR, CLASS_LABEL, longDate, scenarioLabel } from "@/lib/format";
+import { CLASS_COLOR, CLASS_LABEL, NOT_LOADED_COLOR, longDate, scenarioLabel } from "@/lib/format";
 import type { LotHit, RulePath } from "@/lib/queries";
 
 type Meta = { scenarios: string[]; sources: Record<string, { downloaded: string; through?: string }> };
@@ -109,7 +109,7 @@ export default function Explorer() {
             className="box-border h-11 w-full rounded-md border border-field px-3 text-[15px]" />
           {shown && (
             <ul aria-label="Matching lots" className="absolute left-0 right-0 top-full z-10 m-0 mt-1 list-none rounded-md border border-line bg-white p-1 shadow-sm">
-              {shown.length === 0 && <li className="px-3 py-2 text-[14px] text-muted">No covered residential lot starts with that. Try the house number and street, such as 2515 W Michigan.</li>}
+              {shown.length === 0 && <li className="px-3 py-2 text-[14px] text-muted">No lot starts with that. Try the house number and street, such as 2515 W Michigan.</li>}
               {shown.map((h) => (
                 <li key={h.taxkey}>
                   <button type="button" onClick={() => { setQ(h.address); select(h.taxkey); }} className="flex w-full cursor-pointer justify-between gap-3 rounded px-3 py-2 text-left text-[14px] hover:bg-hair">
@@ -138,6 +138,10 @@ export default function Explorer() {
                 <span>{CLASS_LABEL[c]}</span>
               </div>
             ))}
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-[11px] w-[11px] rounded-full" style={{ background: NOT_LOADED_COLOR }} />
+              <span>Zone rules not loaded</span>
+            </div>
             <div className="text-muted">{points ? `${points.rows.length.toLocaleString("en-US")} lots` : "Loading lots…"}</div>
           </div>
         </section>
@@ -146,7 +150,7 @@ export default function Explorer() {
           {path ? (
             <LotPanel path={path} permitsThrough={meta?.sources.permits?.through} forSaleRead={meta?.sources.for_sale?.downloaded} onPick={pickOnMap} />
           ) : notFound ? (
-            <div className="text-[14px]">No covered residential lot has tax key {taxkey}. Lots outside the residential districts are not in this explainer.</div>
+            <div className="text-[14px]">No lot has tax key {taxkey} in the MPROP file this explainer uses.</div>
           ) : (
             <div className="flex flex-col gap-2">
               <h1 className="m-0 font-head text-[24px] font-semibold leading-[1.2]">Pick a lot</h1>

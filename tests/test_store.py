@@ -73,6 +73,7 @@ def test_store_matches_a_recount_from_the_city_file(q):
     districts = {r["name"] for r in q("MATCH (d:District) RETURN d.name AS name")}
     municipal = {"480", "490", "500", "510", "520", "530", "540", "550", "570", "571", "660", "720", "750"}
     want = {"parcels": 0, "vacant": 0, "city_owned": 0, "condo": 0}
+    assessed = 0
     with MPROP.open(newline="", encoding="latin-1") as f:
         for row in csv.DictReader(f):
             if row["ZONING"].strip().upper() in districts:
@@ -80,6 +81,8 @@ def test_store_matches_a_recount_from_the_city_file(q):
                 want["vacant"] += row["LAND_USE"].strip() in ("8880", "8885")
                 want["city_owned"] += row["C_A_EXM_TYPE"].strip() in municipal
                 want["condo"] += row["LAND_USE"].strip() == "8811"
+                assessed += int(row["C_A_TOTAL"].strip() or 0)
+    assert assessed == REPORT["assessed"]["total"]
     got = q("""MATCH (p:Parcel) RETURN count(p) AS parcels, sum(CASE WHEN p.vacant THEN 1 ELSE 0 END) AS vacant,
                sum(CASE WHEN p.city_owned THEN 1 ELSE 0 END) AS city_owned,
                sum(CASE WHEN p.condo THEN 1 ELSE 0 END) AS condo""")[0]
@@ -88,7 +91,25 @@ def test_store_matches_a_recount_from_the_city_file(q):
 
 def test_law_counts_match_the_vault(q):
     got = {r["label"]: r["n"] for r in q("MATCH (n) WHERE NOT n:Parcel AND NOT n:Permit AND NOT n:Source RETURN labels(n)[0] AS label, count(n) AS n")}
-    assert got == {"District": 19, "Use": 5, "Section": 3, "Scenario": 1, "Rule": len(checked_rules())}
+    others = len(REPORT["per_district"]) - 19
+    assert got == {"District": 19 + others, "Use": 5, "Section": 3, "Scenario": 1, "Rule": len(checked_rules())}
+    assert q("MATCH (d:District) WHERE d.rules_loaded = true RETURN count(d) AS n") == [{"n": 19}]
+
+
+def test_zones_without_loaded_rules_hold_lots_and_no_rules(q):
+    got = q("""MATCH (d:District) WHERE d.rules_loaded = false
+               OPTIONAL MATCH (r:Rule)-[:FOR_DISTRICT]->(d)
+               RETURN count(DISTINCT d) AS zones, count(r) AS rules""")[0]
+    assert got == {"zones": len(REPORT["per_district"]) - 19, "rules": 0} and got["zones"] > 0
+    loaded = q("MATCH (p:Parcel)-[:IN_DISTRICT]->(d:District) WHERE d.rules_loaded = true RETURN count(p) AS n")[0]["n"]
+    assert loaded == REPORT["parcels_rules_loaded"] == 138013
+    assert REPORT["parcels"] - loaded == REPORT["parcels_rules_not_loaded"] > 20000
+
+
+def test_assessed_values_match_the_build_report(q):
+    got = q("""MATCH (p:Parcel) RETURN sum(p.assessed_total) AS total, sum(p.exempt_total) AS exempt,
+               count(p.assessed_total) AS held, min(p.assessment_year) AS first, max(p.assessment_year) AS last""")[0]
+    assert got == REPORT["assessed"]
 
 
 @pytest.mark.parametrize("lot", known_lots(), ids=lambda lot: f"{lot['district']}-{lot['taxkey']}")

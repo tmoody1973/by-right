@@ -1,9 +1,9 @@
 "use client";
-// The map: every covered lot as a dot, colored by the most housing its zone permits outright.
+// The map: every lot as a dot, colored by the most housing its zone permits outright (or "rules not loaded").
 import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
-import { CLASS_COLOR } from "@/lib/format";
+import { CLASS_COLOR, NOT_LOADED_COLOR } from "@/lib/format";
 
 export type Points = { classes: Record<string, 1 | 2 | 3>; rows: [string, number, number, string][] };
 export type Selected = { taxkey: string; lon: number; lat: number; label: string } | null;
@@ -35,7 +35,7 @@ export default function MapView({ points, selected, onPick }: { points: Points |
       m.addLayer({
         id: "lots", type: "circle", source: "lots",
         paint: {
-          "circle-color": ["match", ["get", "c"], 3, CLASS_COLOR[3], 2, CLASS_COLOR[2], CLASS_COLOR[1]],
+          "circle-color": ["match", ["get", "c"], 3, CLASS_COLOR[3], 2, CLASS_COLOR[2], 1, CLASS_COLOR[1], NOT_LOADED_COLOR],
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 13, 2.5, 16, 6, 18, 10],
           "circle-opacity": 0.85,
         },
