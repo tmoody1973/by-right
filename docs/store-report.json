@@ -25,9 +25,10 @@
   "vacant": 4599,
   "city_owned": 3796,
   "condo": 3905,
+  "lot_area_unreliable": 58,
   "vacant_and_city_owned": 2718,
-  "no_lot_area": 8772,
+  "no_lot_area": 8830,
   "no_location": 0,
   "reverse_search_two_family_permitted_vacant_city_owned": 2435,
-  "store_bytes": 9838784
+  "store_bytes": 9845291
 }

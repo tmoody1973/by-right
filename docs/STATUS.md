@@ -1,6 +1,6 @@
 # By Right: Status
 
-Last updated: Wed Dec 9, 2026. **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; 75 tests pass; final review pending.** Plans at `docs/plans/`.
+Last updated: Wed Dec 9, 2026. **Milestone 0 complete. Milestone 1 (law vault) complete: 172 rules from rows Tarik confirmed. Milestone 2 (parcel build) is built: `make build` makes `store/` with 138,013 parcels joined to their zone and rules; 86 tests pass; independent review done and its six important findings fixed.** Plans at `docs/plans/`.
 
 **Decided by Tarik on Dec 8:** links are written as lists (decision 001); the app keeps one handle and reopens when the store changes (002); RS6 is in scope (003); lot width is shown but not tested against parcels (004). **Still open:** what defines "city-owned", whether RB1, RB2 or RED are in scope, and the deadline weekday.
 
@@ -225,7 +225,7 @@ The temporary route `app/app/api/smoke/route.ts` was removed after this run. `sc
 - The summary for s. 295-503-2 in `sections.csv` is wrong in part: it says the section states for each use what happens when a standard is not met, and it does not for every use. Proposed: "Standards a use marked limited must meet in a residential district. Some standards state that the use is prohibited when the standard is not met."
 - The accessory dwelling unit definition was shown to Tarik cut short, and has a copy artifact ("newly- constructed" for "newly-constructed"). The reviewer asks that Tarik read the full row and the three summaries and set those eight marks himself.
 
-## Milestone 2: parcel build (built Dec 9)
+## Milestone 2: parcel build (built and reviewed Dec 9)
 
 Plan: `docs/plans/02-parcel-build.md`. Written and run on Tarik's Dec 9 go-ahead ("I just want to proceed"); he has not read the plan.
 
@@ -240,17 +240,19 @@ All parcel counts below are from MPROP downloaded 2026-12-08 and parcel outlines
 | Vacant (land use 8880 or 8885) | 4,599 |
 | City-owned (municipal exemption codes, decision 006) | 3,796; vacant and city-owned 2,718 |
 | Condo units (decision 008) | 3,905 |
-| No lot area | 8,772 (condo units, blanks, zeros, under 1 sq ft) |
+| No lot area | 8,830: 3,905 condo units, 252 blank, 4,614 zero, 1 under 1 sq ft, 58 impossible (more than 10 times the mapped outline) |
 | No map location | 0 |
 | Limited rules | 33; all cite 295-503-2; 14 carry the quoted condition, 19 (accessory dwelling units) carry the reference only |
 | Reverse search: vacant city-owned lots where a two-family dwelling is permitted | 2,435 in the graph, same number counted separately in pandas |
-| Tests | 75 pass |
+| Map points | all 138,013 placed inside their own outline, converted with the US national grid (stated accuracy about 2 m) |
+| Largest lot area kept | 1,568,765 sq ft (36 acres) |
+| Tests | 86 pass locally (85 on GitHub, where the recount from the city file is skipped because that file is not in git) |
 
 Query timings on the real store: rule path for one lot 0.1 s; reverse search 0.02 s; scenario comparison 1.8 s; 400 m radius under 1 s (test).
 
 **Found while building**
 
-- Condo units' "lot area" is a share of the building, not square feet. A test caught 635 lots rounded to 0. See decision 008.
+- Condo units' "lot area" is not square feet (four in five hold exactly 1). A test caught 635 lots rounded to 0. What the number means is undocumented. See decision 008.
 - Relate recognises a store by small marker files (`.relate.lock` in the store and in `wal/`). Deleting them makes the store unreadable. They are committed.
 - A Python embedding read back from Relate is a `Vector` object; its numbers are in `.values`.
 
@@ -258,9 +260,9 @@ Query timings on the real store: rule path for one lot 0.1 s; reverse search 0.0
 
 - Query 3 (scenario comparison) has only been run comparing `current` with itself; there is no second scenario yet.
 - The city-owned flag has not been spot-checked against the city's property pages (decision 006 says how).
-- The centre point of each lot is the centre of its largest outline; nobody has looked at these on a map.
+- Nobody has looked at the lot points on a map. The 2 m accuracy is the grid's published figure, not something measured here.
 - Lot standards footnotes, "none" / "not applicable" cells, the RM3 three-part rule and the special-use fallback are still absent.
-- The store tests need `store/` and `docs/store-report.json` in git; the report is written by the build, so a hand-edited store would not be caught by them.
+- Most store tests compare the store with the build's own report, so they prove the import lost nothing, not that the build's filters are right. One test recounts parcels, vacant, city-owned and condo straight from the city file with separate logic; it runs only where that file exists (not on GitHub).
 - `for_sale`, transit, neighborhoods, overlays and adjacency are later milestones.
 
 **Open for Tarik**
@@ -268,3 +270,27 @@ Query timings on the real store: rule path for one lot 0.1 s; reverse search 0.0
 - Read decisions 006, 007 and 008 and say if any should change.
 - Adoption date of the 27th Street amendment (2017 or 2018).
 - GitHub branch protection on `main`.
+
+**Independent review (Dec 9, a fresh reviewer who did not see the build)**
+
+No critical findings. The reviewer recounted every headline number from the raw city file and all matched; confirmed the store equals the build files field for field; confirmed no owner data in the store; confirmed the municipal code list equals the documentation's group exactly. Six important findings, all fixed with a test that failed first:
+
+| Finding | Fix |
+| --- | --- |
+| 58 lots had impossible areas (one at 13 billion sq ft, larger than the city); 17 were vacant and city-owned | Lot area more than 10 times the mapped outline is stored as missing |
+| Map points were about 8 m off (measured), a lot's width, because the accurate conversion grid was not loaded | The build fetches the US national grid and stops if any lot cannot be converted. PROJ's first choice was a Canadian grid that ends partway across the city; the US one is named explicitly |
+| Replacing the store was not safe against a failure midway | Old store is moved aside, new one moved in, old one deleted last; the report is computed before the swap. This fix proved itself during the work: a failed build left the old store intact |
+| Tests compared the store with the build's own numbers | Added a recount from the city file, an index check, an owner check on every node, and a ceiling on lot area |
+| "A share of the building" was stated as fact | Reworded everywhere to "not square feet; meaning unknown" |
+| The MPROP date was a fixed line in the code | The build refuses a property file whose fingerprint differs until the date is updated; parcel outline source recorded in `SOURCES.md` |
+
+**Deferred (minor, for Tarik to weigh)**
+
+- Lot areas are rounded to whole square feet; in 13 parcel-and-rule pairs rounding decides a minimum-lot-area comparison (for example 4,799.88 against 4,800).
+- 11 non-condo parcels hold 1 to 79 sq ft (parking and similar land uses); kept as given.
+- Exemption codes 575 (15 parcels), 560 (1) and 999 (6) are not in the city's documentation; treated as not municipal.
+- The documentation's two land-use tables disagree about code 8885; the build follows page 40 (vacant lot with improvements).
+- 373 vacant-coded parcels list existing units; 252 parcels have land use "0".
+- Build libraries (geopandas, pyproj, fastembed) are not pinned; the build needs the internet for the conversion grid and the embedding model.
+- A rebuild does not check whether the app has the store open.
+- The 10-times-outline threshold is Claude's choice: the reviewer found recorded and mapped areas agree within 10% for 126,346 of 129,241 parcels, and 56 of the 58 dropped are more than 100 times their outline.

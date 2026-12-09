@@ -8,7 +8,7 @@ A parcel the city codes as a condominium unit (land use 8811) is stored with no 
 
 ## Why this came up
 
-A test comparing the graph with the source file found 635 lots with an area of exactly 0. The file gives them values like 0.0316 and 0.5; the build had rounded those down. All but one are condo units, and across the 3,905 condo units the column holds 0.03, 1, 25 and similar: a share of the building, not square feet. Left alone, a condo in a tower at 1660 N Prospect would appear as a one-square-foot lot that fails every minimum lot size.
+A test comparing the graph with the source file found 635 lots with an area of exactly 0. The file gives them values like 0.0316 and 0.5; the build had rounded those down. All but one are condo units, and across the 3,905 condo units the column is not square feet: 3,164 units hold exactly 1, 647 hold a fraction below 1, 47 hold 0 and 47 hold 100 or more. What the number means is not documented; a share of the building is one guess, a placeholder is another. Left alone, a condo in a tower at 1660 N Prospect would appear as a one-square-foot lot that fails every minimum lot size.
 
 ## Options
 
@@ -26,7 +26,7 @@ Coverage. With blanks and zeros, 8,772 of 138,013 parcels (6.4%) now have no lot
 
 ## How we'll know if this was right
 
-Ask the Assessor's office, or find in the city's documentation, what the lot area column holds for condominium units. If it is a share, this stands.
+Ask the Assessor's office, or find in the city's documentation, what the lot area column holds for condominium units. If it is anything other than the unit's land in square feet, this stands.
 
 ## What actually happened
 

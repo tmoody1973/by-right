@@ -50,7 +50,7 @@ Now believe: try the machine-readable route (the API) before assuming a site is 
 ## 2026-12-09: A column can mean two things in one file
 
 **Expected:** the property file's lot area column is square feet for every parcel.
-**What happened:** a test that compares the graph with the source found 635 lots with an area of 0. They were condo units whose "lot area" is a share of the building (0.03, 0.5, 1). All 3,905 condo units are affected.
+**What happened:** a test that compares the graph with the source found 635 lots with an area of 0. They were condo units whose "lot area" is plainly not square feet (0.03, 0.5, and for four units in five exactly 1). What it does mean is undocumented. All 3,905 condo units are affected.
 **Now believe:** check a column's meaning per kind of record, not once per file. A test that recounts from the source, outside the system being tested, is what found this; a test of the code's own logic would have passed.
 
 ## 2026-12-09: Tidying up a database folder broke it
@@ -58,3 +58,9 @@ Now believe: try the machine-readable route (the API) before assuming a site is 
 **Expected:** files named `.relate.lock` are leftovers from a running process and safe to delete before committing.
 **What happened:** Relate refused to open the store: "read-only open requires an existing database". Removing each file in turn on a copy showed the lock files are how Relate recognises a store.
 **Now believe:** do not delete files a tool wrote into its own folder without testing on a copy first. The name suggested "temporary"; the tool disagreed.
+
+## 2026-12-09: "Best available" was the wrong map conversion
+
+**Expected:** asking the mapping library for its best conversion from the city's 1927 survey grid would give the most accurate one.
+**What happened:** its first choice was a Canadian grid that stops partway across Milwaukee; 32,396 outlines west of that line came back as "infinity". The default before that was a rough formula about 8 metres off, a lot's width, and it gave no warning in normal use.
+**Now believe:** name the conversion on purpose and make the build stop when any point fails. A reviewer who had not seen the work found the 8 metres; the tests I wrote had only checked that points landed somewhere inside the city.

@@ -79,7 +79,7 @@ def test_units_blank_is_missing():
 
 
 def test_condo_units_get_a_flag_and_no_lot_area():
-    # MPROP land use 8811 is CONDOMINIUMS; its LOT_AREA holds a share of the building, not square feet.
+    # MPROP land use 8811 is CONDOMINIUMS; its LOT_AREA is not square feet (mostly 1 or a fraction); what it means is not documented.
     for share in ("0.03160", "1.00000", "1413.5"):
         row = second(LAND_USE="8811", LOT_AREA=share)
         assert row.condo and pd.isna(row.lot_area_sf)
@@ -89,3 +89,22 @@ def test_condo_units_get_a_flag_and_no_lot_area():
 def test_lot_area_under_one_square_foot_is_missing_not_rounded_to_zero():
     assert pd.isna(second(LOT_AREA="0.40000").lot_area_sf)
     assert second(LOT_AREA="4800.4").lot_area_sf == 4800
+
+
+def both(lot_area: str, outline_sf: float | None) -> pd.Series:
+    cents = pd.DataFrame([dict(taxkey="0000000042", lat=43.01, lon=-87.95, outline_sf=4800.0),
+                          dict(taxkey="1234567890", lat=43.02, lon=-87.96, outline_sf=outline_sf)])
+    out = parcel_rows(mprop(LOT_AREA=lot_area), cents)
+    return out[out.taxkey == "1234567890"].iloc[0]
+
+
+def test_lot_area_far_larger_than_the_mapped_outline_is_missing():
+    # MPROP holds a few impossible areas (one RS6 lot is listed at 13 billion sq ft, larger than the city).
+    assert pd.isna(both("13255743600", 5000.0).lot_area_sf)
+    assert both("13255743600", 5000.0).lot_area_unreliable
+    assert both("5400", 5000.0).lot_area_sf == 5400 and not both("5400", 5000.0).lot_area_unreliable
+    assert both("49999", 5000.0).lot_area_sf == 49999  # under ten times the outline is kept
+
+
+def test_lot_area_is_kept_when_there_is_no_outline_to_compare():
+    assert both("13255743600", None).lot_area_sf == 13255743600

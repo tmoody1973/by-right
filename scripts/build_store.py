@@ -15,8 +15,9 @@ from pathlib import Path
 import pandas as pd
 import relate
 
+from build_parcels import MPROP_DOWNLOADED
+
 BUILD, STORE, TMP, REPORT = Path("data/build"), Path("store"), Path("store.tmp"), Path("docs/store-report.json")
-MPROP_DOWNLOADED = "2026-12-08"
 NODES = ["District", "Scenario", "Use", "Section", "Rule"]
 RELS = ["FOR_DISTRICT", "FOR_USE", "IN_SCENARIO", "CITES"]
 VECTOR_OPTIONS = "OPTIONS {indexConfig: {`vector.dimensions`: 384, `vector.similarity_function`: 'cosine'}}"
@@ -69,6 +70,7 @@ def report(build: Path) -> dict:
         "vacant": int(p.vacant.sum()),
         "city_owned": int(p.city_owned.sum()),
         "condo": int(p.condo.sum()),
+        "lot_area_unreliable": int(p.lot_area_unreliable.sum()),
         "vacant_and_city_owned": int((p.vacant & p.city_owned).sum()),
         "no_lot_area": int(p.lot_area_sf.isna().sum()),
         "no_location": int(locations["lat:float"].isna().sum()),
@@ -76,23 +78,37 @@ def report(build: Path) -> dict:
     }
 
 
+def swap(new: Path, store: Path) -> None:
+    """Put `new` in place of `store`. The old store is moved aside first and deleted only once the new one is in place."""
+    old = store.with_name(store.name + ".old")
+    if old.exists():
+        shutil.rmtree(old)
+    if store.exists():
+        store.rename(old)
+    try:
+        new.rename(store)
+    except Exception:
+        if old.exists():
+            old.rename(store)
+        raise
+    shutil.rmtree(old, ignore_errors=True)
+
+
 def main() -> None:
     if TMP.exists():
         shutil.rmtree(TMP)
     try:
         start = time.perf_counter()
-        imported = import_csvs(BUILD, TMP)
+        imported = import_csvs(BUILD, TMP) or {}
         import_seconds = time.perf_counter() - start
         add_points_and_indexes(TMP)
         seconds = time.perf_counter() - start
+        out = report(BUILD)  # before the swap: if this fails, the old store and old report stay as a matching pair
     except Exception:
         shutil.rmtree(TMP, ignore_errors=True)
         raise
     # Keep every file import wrote: Relate recognises a store by its .relate.lock markers (root and wal/).
-    if STORE.exists():
-        shutil.rmtree(STORE)
-    TMP.rename(STORE)
-    out = report(BUILD)
+    swap(TMP, STORE)
     out["store_bytes"] = sum(f.stat().st_size for f in STORE.rglob("*") if f.is_file())
     REPORT.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({"import_seconds": round(import_seconds, 2), "total_seconds": round(seconds, 2),

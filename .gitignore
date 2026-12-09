@@ -19,3 +19,4 @@ data/build/
 !store/wal/.relate.lock
 !store/wal/.relate.writer
 store.tmp/
+store.old/

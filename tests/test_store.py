@@ -47,9 +47,43 @@ def test_flags_and_missing_values_match_the_build_report(q):
                    "zero_lot_area": 0, "no_location": REPORT["no_location"]}
 
 
-def test_no_owner_property_on_parcels(q):
-    keys = q("MATCH (p:Parcel) WITH p LIMIT 1 RETURN keys(p) AS k")[0]["k"]
-    assert not [k for k in keys if "owner" in k.lower()]
+def test_no_owner_property_on_any_node(q):
+    keys = {k for row in q("MATCH (n) UNWIND keys(n) AS k RETURN DISTINCT k") for k in [row["k"]]}
+    assert keys and not [k for k in keys if "owner" in k.lower()]
+
+
+def test_the_indexes_the_app_relies_on_exist(q):
+    names = {row["name"] for row in q("SHOW INDEXES")}
+    assert {"parcel_location", "parcel_taxkey", "section_embedding", "use_embedding"} <= names
+
+
+def test_no_lot_is_larger_than_a_square_mile(q):
+    # 27,878,400 sq ft is one square mile; the largest believable residential parcel is far smaller.
+    assert q("MATCH (p:Parcel) WHERE p.lot_area_sf > 27878400 RETURN count(p) AS n") == [{"n": 0}]
+
+
+MPROP = ROOT / "data/raw/city/mprop.csv"
+
+
+@pytest.mark.skipif(not MPROP.exists(), reason="the city's property file is not in git; runs on the build machine only")
+def test_store_matches_a_recount_from_the_city_file(q):
+    """Recounts with its own logic, not the build's, so a wrong filter or code list in the build shows up here."""
+    import csv
+
+    districts = {r["name"] for r in q("MATCH (d:District) RETURN d.name AS name")}
+    municipal = {"480", "490", "500", "510", "520", "530", "540", "550", "570", "571", "660", "720", "750"}
+    want = {"parcels": 0, "vacant": 0, "city_owned": 0, "condo": 0}
+    with MPROP.open(newline="", encoding="latin-1") as f:
+        for row in csv.DictReader(f):
+            if row["ZONING"].strip().upper() in districts:
+                want["parcels"] += 1
+                want["vacant"] += row["LAND_USE"].strip() in ("8880", "8885")
+                want["city_owned"] += row["C_A_EXM_TYPE"].strip() in municipal
+                want["condo"] += row["LAND_USE"].strip() == "8811"
+    got = q("""MATCH (p:Parcel) RETURN count(p) AS parcels, sum(CASE WHEN p.vacant THEN 1 ELSE 0 END) AS vacant,
+               sum(CASE WHEN p.city_owned THEN 1 ELSE 0 END) AS city_owned,
+               sum(CASE WHEN p.condo THEN 1 ELSE 0 END) AS condo""")[0]
+    assert got == want
 
 
 def test_law_counts_match_the_vault(q):
