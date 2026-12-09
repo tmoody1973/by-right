@@ -23,11 +23,20 @@ RELS = ["FOR_DISTRICT", "FOR_USE", "IN_SCENARIO", "CITES"]
 VECTOR_OPTIONS = "OPTIONS {indexConfig: {`vector.dimensions`: 384, `vector.similarity_function`: 'cosine'}}"
 
 
+def write_sources(build: Path) -> None:
+    """The dates the app shows with every answer, stored in the graph beside the data they describe."""
+    permits = json.loads((build / "permits_report.json").read_text())
+    with (build / "sources.csv").open("w", newline="") as f:
+        csv.writer(f).writerows([["name:ID(Source)", "downloaded:date", "through:date"],
+                                 ["mprop", MPROP_DOWNLOADED, ""], ["permits", permits["downloaded"], permits["through"]]])
+
+
 def import_csvs(build: Path, target: Path) -> dict:
+    write_sources(build)
     args = ["relate", "import", "--database", str(target), "--json", "--nodes", f"Parcel={build / 'parcels.csv'}"]
     for label in NODES:
         args += ["--nodes", f"{label}={build / 'law' / (label + '.csv')}"]
-    args += ["--nodes", f"Permit={build / 'permits.csv'}"]
+    args += ["--nodes", f"Permit={build / 'permits.csv'}", "--nodes", f"Source={build / 'sources.csv'}"]
     args += ["--relationships", f"IN_DISTRICT={build / 'in_district.csv'}"]
     args += ["--relationships", f"ON_PARCEL={build / 'permit_on_parcel.csv'}"]
     for rel in RELS:

@@ -87,7 +87,7 @@ def test_store_matches_a_recount_from_the_city_file(q):
 
 
 def test_law_counts_match_the_vault(q):
-    got = {r["label"]: r["n"] for r in q("MATCH (n) WHERE NOT n:Parcel AND NOT n:Permit RETURN labels(n)[0] AS label, count(n) AS n")}
+    got = {r["label"]: r["n"] for r in q("MATCH (n) WHERE NOT n:Parcel AND NOT n:Permit AND NOT n:Source RETURN labels(n)[0] AS label, count(n) AS n")}
     assert got == {"District": 19, "Use": 5, "Section": 3, "Scenario": 1, "Rule": len(checked_rules())}
 
 
@@ -180,3 +180,9 @@ def test_permits_match_a_recount_from_the_city_file(q):
             if per_address.get(address) == 1:
                 want.add(row["Record ID"].strip())
     assert {r["id"] for r in q("MATCH (p:Permit) RETURN p.record_id AS id")} == want
+
+
+def test_data_dates_are_in_the_store(q):
+    got = {r["name"]: r for r in q("MATCH (s:Source) RETURN s.name AS name, toString(s.downloaded) AS downloaded, toString(s.through) AS through")}
+    assert got["mprop"]["downloaded"] == REPORT["mprop_downloaded"] == "2026-12-08"
+    assert (got["permits"]["downloaded"], got["permits"]["through"]) == (REPORT["permits"]["downloaded"], REPORT["permits"]["through"])
