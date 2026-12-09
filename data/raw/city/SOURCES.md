@@ -43,3 +43,16 @@ Supplied by Tarik on 2026-12-09, quoted as given (where the sentence comes from 
 **Date to confirm before it is shown anywhere:** the strategy's own cover is dated January 2018, and its page 12 speaks of adoption in the future ("Upon adoption by the Common Council, this North 27th Street Corridor Strategy will become an amendment"). A document dated January 2018 cannot have been adopted on January 29, 2017. Either the year in the sentence is 2018, or the file is a later printing. No date has been changed here.
 
 Not collected: the March 3, 2009 amendment.
+
+## City lots for sale (pages read 2026-12-09)
+
+Tarik supplied these links on 2026-12-09 and said to read them with TinyFish (a page-reading service), because city.milwaukee.gov refuses plain scripted requests. Saved as text plus the page's links in `for-sale/` (not in git).
+
+| Page | Saved as | What it holds |
+| --- | --- | --- |
+| https://city.milwaukee.gov/dcd/city-real-estate | `for-sale/real-estate.md` | Index page |
+| https://city.milwaukee.gov/dcd/city-real-estate/homebuildingsites | `for-sale/home-building-sites.md` | 95 street addresses of lots offered for new homes, grouped by neighborhood, 9 marked "Pending"; 130 links to listing-sheet PDFs (not opened) |
+| https://city.milwaukee.gov/dcd/city-real-estate/cre | `for-sale/commercial.md` | Commercial buildings for sale; no residential lot list |
+
+First look, not yet built into anything: 94 of the 95 addresses match a residential parcel in the store by address; 90 of those are coded vacant and 92 carry the city-owned flag. The one with no match is 2477 N 35th St. The page gives addresses only, no tax keys and no prices.
+
