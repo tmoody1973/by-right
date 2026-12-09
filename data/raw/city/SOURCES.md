@@ -33,3 +33,13 @@ Record the download date and exact URL for each file. "Locate" means the page is
 | `area-plan-near-west-n27th-amendment.pdf` | 51,663,731 | `d7b7d03bea69da6c97452d748c72470ae6d7ba3d75bc16292641372891362d19` | 76 pages. Cover reads "North 27th Street Corridor Strategy, A Part of the Near West Side Area Plan", Department of City Development, January 2018. Page 12 says the strategy "will become an amendment to the Near West Side Area Plan". Supplied by Tarik on 2026-12-09 as the plan's amendment; downloaded as `North27thStreetPlan_FINAL.pdf`. Not one of the 13 inputs in the handoff. Link not recorded. |
 
 Links were found through the portal's catalog API, `https://data.milwaukee.gov/api/3/action/package_show?id=mprop`.
+
+## Near West Side Area Plan: adoption history
+
+Supplied by Tarik on 2026-12-09, quoted as given (where the sentence comes from is not recorded yet):
+
+> The Near West Side Area Plan was adopted by the Common Council on March 19, 2004; amended on March 3, 2009; and amended again on January 29, 2017 to include the North 27th Street Corridor Strategy.
+
+**Date to confirm before it is shown anywhere:** the strategy's own cover is dated January 2018, and its page 12 speaks of adoption in the future ("Upon adoption by the Common Council, this North 27th Street Corridor Strategy will become an amendment"). A document dated January 2018 cannot have been adopted on January 29, 2017. Either the year in the sentence is 2018, or the file is a later printing. No date has been changed here.
+
+Not collected: the March 3, 2009 amendment.
