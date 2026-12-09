@@ -6,9 +6,11 @@ import { Database } from "@relate/relate";
 import type { Run } from "./queries.ts";
 
 export const STORE_MARKER = "manifest.json";
-export type Handle = { run: Run; openedAt: number };
+export type Handle = { run: Run; openedAt: number; once: Map<string, Promise<unknown>> };
 
-const open = new Map<string, { stamp: number; handle: Handle }>();
+// Kept on globalThis so every bundle in the server shares one handle: the graph is held in memory once.
+const shared = globalThis as { __byRightStores?: Map<string, { stamp: number; handle: Handle }> };
+const open = (shared.__byRightStores ??= new Map());
 
 export function handleFor(storePath: string): Handle {
   // ponytail: watches the manifest only, which a rebuild always rewrites. The draft-scenario writer
@@ -20,6 +22,7 @@ export function handleFor(storePath: string): Handle {
   // The previous handle is left for the garbage collector: a request may still be reading from it.
   const handle: Handle = {
     openedAt: Date.now(),
+    once: new Map(),
     run: async (cypher, params) => (await conn.queryAsync(cypher, params ?? {})).rows as unknown as Record<string, unknown>[],
   };
   open.set(storePath, { stamp, handle });
@@ -27,3 +30,15 @@ export function handleFor(storePath: string): Handle {
 }
 
 export const store = (): Handle => handleFor(process.env.BYRIGHT_STORE ?? path.resolve(process.cwd(), "../store"));
+
+// Every lot's position is the same for every visitor, so it is read once per opened store.
+// Kept on the handle, so start-up code and route handlers share it and a reopened store starts fresh.
+export function oncePerStore<T>(handle: Handle, key: string, read: () => Promise<T>): Promise<T> {
+  const perStore = handle.once;
+  if (!perStore.has(key)) {
+    const pending = read();
+    pending.catch(() => perStore.delete(key)); // a failed read is not remembered
+    perStore.set(key, pending);
+  }
+  return perStore.get(key) as Promise<T>;
+}
