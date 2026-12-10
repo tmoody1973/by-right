@@ -6,7 +6,9 @@ import { Database } from "@relate/relate";
 import type { Run } from "./queries.ts";
 
 export const STORE_MARKER = "manifest.json";
-export type Handle = { run: Run; openedAt: number; once: Map<string, Promise<unknown>> };
+// runLimited is for questions a visitor types on the Graph screen: same store, its own connection, stopped after a few seconds.
+export type Handle = { run: Run; runLimited: Run; openedAt: number; once: Map<string, Promise<unknown>> };
+const TYPED_QUESTION_MS = 5000;
 
 // Kept on globalThis so every bundle in the server shares one handle: the graph is held in memory once.
 const shared = globalThis as { __byRightStores?: Map<string, { stamp: number; handle: Handle; close: (afterMs: number) => void }> };
@@ -25,16 +27,20 @@ export function handleFor(storePath: string, graceMs = GRACE_MS): Handle {
   held?.close(graceMs);
   const db = Database.open(storePath, { readOnly: true });
   const conn = db.connect();
+  const typed = db.connect();
+  typed.setStatementTimeout(TYPED_QUESTION_MS);
   const handle: Handle = {
     openedAt: Date.now(),
     once: new Map(),
     run: async (cypher, params) => (await conn.queryAsync(cypher, params ?? {})).rows as unknown as Record<string, unknown>[],
+    runLimited: async (cypher, params) => (await typed.queryAsync(cypher, params ?? {})).rows as unknown as Record<string, unknown>[],
   };
   // Relate refuses to close while a query is still running on the connection, so a refused close is tried again.
   const close = (afterMs: number, triesLeft = 20) => {
     setTimeout(() => {
       try {
         conn.close();
+        typed.close();
         db.close();
       } catch (e) {
         if (triesLeft > 0) close(Math.max(afterMs, 50), triesLeft - 1);

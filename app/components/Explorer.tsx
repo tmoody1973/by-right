@@ -1,10 +1,11 @@
 "use client";
 // The whole screen: header (search, scenario), map, details panel, footer. Follows Main.dc.html.
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LotPanel from "./LotPanel";
 import MapView, { type Points } from "./MapView";
-import { CLASS_COLOR, CLASS_LABEL, NOT_LOADED_COLOR, longDate, scenarioLabel } from "@/lib/format";
+import Nav from "./Nav";
+import SiteFooter from "./SiteFooter";
+import { CLASS_COLOR, CLASS_LABEL, NOT_LOADED_COLOR, scenarioLabel } from "@/lib/format";
 import type { LotHit, RulePath } from "@/lib/queries";
 
 type Meta = { scenarios: string[]; sources: Record<string, { downloaded: string; through?: string }> };
@@ -94,15 +95,12 @@ export default function Explorer() {
     () => (path ? { taxkey: path.lot.taxkey, lon: path.lot.lon, lat: path.lot.lat, label: `${path.lot.address} · ${path.district.name}` } : null),
     [path],
   );
-  const nav = "inline-flex h-11 items-center rounded-md px-4 text-[15px] no-underline";
 
   return (
     <div className="flex min-h-screen flex-col bg-ground lg:h-screen">
       <header className="flex flex-wrap items-center gap-x-7 gap-y-4 border-b border-line bg-white px-6 py-3.5">
         <div className="font-head text-[22px] font-semibold">By Right</div>
-        <nav aria-label="Views" className="flex gap-1.5">
-          <Link href="/" aria-current="page" className={`${nav} bg-ink font-semibold text-white hover:text-white`}>Lot</Link>
-        </nav>
+        <Nav current="lot" />
         <form className="relative flex flex-[1_1_260px] flex-col gap-1" onSubmit={(e) => { e.preventDefault(); if (shown?.[0]) select(shown[0].taxkey); }}>
           <label htmlFor="q" className="text-[12px] text-muted">Address or tax key</label>
           <input id="q" type="text" autoComplete="off" placeholder="Search an address" value={q} onChange={(e) => { setQ(e.target.value); setHits(null); setListOpen(true); }}
@@ -159,12 +157,7 @@ export default function Explorer() {
           )}
         </aside>
       </main>
-      <footer className="flex flex-wrap gap-x-5 gap-y-1.5 border-t border-line bg-white px-6 py-2.5 text-[13px] text-muted">
-        <span>Scenario: {scenarioLabel(scenario).toLowerCase()}</span>
-        <span>Parcel data: MPROP, {meta?.sources.mprop ? `downloaded ${longDate(meta.sources.mprop.downloaded)}` : "date loading"}</span>
-        <span>An explainer, not an official zoning determination.</span>
-        <a href="https://city.milwaukee.gov/zoningcode">City zoning code</a>
-      </footer>
+      <SiteFooter scenario={scenario} mpropDownloaded={meta?.sources.mprop?.downloaded} />
     </div>
   );
 }

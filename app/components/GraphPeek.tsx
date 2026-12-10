@@ -7,6 +7,8 @@ export default function GraphPeek({ path }: { path: RulePath }) {
     ...path.uses.map((u) => ({ label: `${u.use}: ${u.status}`, sections: u.sections })),
     ...path.standards.map((s) => ({ label: `${(METRIC_LABEL[s.metric] ?? s.metric).replace("Minimum", "Min.")}: ${s.value.toLocaleString("en-US")} ${s.unit}`, sections: s.sections })),
   ];
+  // The same walk, as a question the Graph screen can run for this lot.
+  const bigger = `MATCH (p:Parcel {taxkey: '${path.lot.taxkey}'})-[a:IN_DISTRICT]->(d:District)\nMATCH (r:Rule)-[b:FOR_DISTRICT]->(d)\nMATCH (r)-[c:CITES]->(s:Section)\nRETURN p, a, d, b, r, c, s`;
   const row = 22, top = 34, height = top + Math.max(rules.length, path.sections.length, 1) * row + 8;
   const mid = top + ((rules.length - 1) * row) / 2;
   const x = { lot: 4, zone: 104, rule: 150, section: 425 };
@@ -35,7 +37,7 @@ export default function GraphPeek({ path }: { path: RulePath }) {
           <text key={s.name} x={x.section} y={sy(s.name) + 4} className="fill-allow">s. {s.name}</text>
         ))}
       </svg>
-      <figcaption className="pt-1 text-[12px] text-muted">Lines to the right of each rule are its CITES links. This is what the rule-path query walks.</figcaption>
+      <figcaption className="pt-1 text-[12px] text-muted">Lines to the right of each rule are its CITES links. This is what the rule-path query walks. <a href={`/graph?q=${encodeURIComponent(bigger)}`}>See it bigger on the Graph screen</a></figcaption>
     </figure>
   );
 }

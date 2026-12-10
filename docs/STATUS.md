@@ -427,3 +427,23 @@ The three screen fixes (map jump, error banner, stale list) have no automated te
 **Tests.** `pytest` 106 pass, including a recount of the assessed total straight from the city file. App tests 21 pass. Lint, types and build clean. Seen in a browser: an LB2 lot (6863 N 76TH ST) with its assessed value and the "rules not loaded" statement, tan dots, legend with 159,940 lots.
 
 **Not checked.** What the $0 and 2025 rows mean (MPROP's documentation does not say). Whether "X" and other rare codes are real zones. Map load with 159,940 dots was measured once, on a busy machine. The selected-lot marker is blue even on a lot whose rules are not loaded.
+
+## Graph screen (added Dec 9, night)
+
+A second screen at `/graph`, modelled on the Relate Playground: what the graph holds, sample questions, a read-only query box, and the answer drawn as records and links or listed as a table.
+
+| Check | Result |
+| --- | --- |
+| App tests (`npm test`) | 29 pass, 0 fail (8 new in `app/lib/cypher.test.ts`) |
+| Lint, type check, build | clean |
+| Write attempts refused before reaching the store | 11 forms tested (CREATE, SET, DELETE, MERGE, REMOVE, DROP, LOAD CSV, FOREACH, IN TRANSACTIONS, second statement, hidden behind a comment) |
+| Write words inside quotes, comments, property names, labels | not mistaken for writes (5 forms) |
+| Row limit | added when missing, lowered when above 200, kept when smaller |
+| Runaway question (three-way parcel cross join) | stopped by the 5 second limit |
+| Node count before and after a write attempt | unchanged |
+| All 7 sample questions | run and return rows; graph samples return records and links |
+| Browser (ego-browser, production build) | first load draws 15 records and 24 links in 6 to 14 ms; picking a record shows its fields; table sample shows 43 rows; write and typo show messages; link from the Lot screen's small graph opens the same walk for that lot |
+
+How the guard works, in order: the typed text has quotes, comments, property names and labels blanked; any write keyword left is refused; a `LIMIT 200` is added or lowered; Relate checks it with `EXPLAIN`; it runs on a separate connection with a 5 second limit. The store is also opened read-only, so the guard is the first of two locks.
+
+Not checked: keyboard-only use of the drawing beyond Tab and Enter; a screen reader; phone widths; answers with more than 40 records of one kind (the drawing shows 40 and says how many more are in the table, by code only); questions that return very wide records. `EXPLAIN` accepts `CREATE` in Relate 1.6.0, so `EXPLAIN` alone is not a write check; the keyword guard and the read-only store are.
