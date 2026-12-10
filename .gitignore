@@ -18,6 +18,12 @@ data/build/
 !store/.relate.writer
 !store/wal/.relate.lock
 !store/wal/.relate.writer
+!cookbook/sample-store/.relate.lock
+!cookbook/sample-store/.relate.writer
+!cookbook/sample-store/wal/.relate.lock
+!cookbook/sample-store/wal/.relate.writer
+cookbook/sample-store.tmp/
+cookbook/sample-store.old/
 store.tmp/
 store.old/
 store.draft/
