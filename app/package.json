@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test lib/*.test.ts",
+    "verify": "node ../cookbook/verify.ts",
     "whatif": "node scripts/draft-watcher.ts",
     "start:whatif": "BYRIGHT_STORE=../store.draft BYRIGHT_VAULT=../vault next start -p 3311",
     "map-worker": "node -e \"require('fs').cpSync('node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs','public/maplibre-gl-worker.mjs')\"",

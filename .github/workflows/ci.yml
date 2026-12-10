@@ -38,4 +38,5 @@ jobs:
           npm ci
           npm run lint
           npm test
+          npm run verify
           npm run build

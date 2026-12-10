@@ -540,3 +540,31 @@ Known limits:
 - The agent panel (OpenUI plus a model with one read-only query tool) is not built: `app/.env.local` does not exist. Tarik adds the key.
 
 Not checked: production build locally (CI runs it); a first question with no network; two first questions at once during the download; phone widths; screen reader.
+
+## Milestone 6, part: Cookbook (Dec 10, evening)
+
+Nine recipe files in `cookbook/`, a 248 KB sample store, a checker, and two screens (`/cookbook`, `/cookbook/<recipe>`). Plan: `docs/plans/05-cookbook.md`. PRD item F9.
+
+| Check | Result |
+| --- | --- |
+| Sample store | 2,021 lots, 14 for sale, 121 permits, 232 rules; 5 Python tests pass, one proving its law graph equals the full store's |
+| Recipes passing the checker (`npm run verify`) | 6 of 6 marked checked: 1, 2, 3, 4, 5, 6 |
+| Recipes with no result, by design | 7 and 8 (waiting on data), 9 (planned) |
+| Recipe 1's 13 rows against the checked RT4 sheet rows | all agree |
+| Recipe 3 pasted into the `relate` command line | same ten rows |
+| A tampered recorded cell | checker fails, naming recipe, row and column |
+| A recipe containing a write | refused |
+| Recipe 5's edit | applied to a temporary copy; the vault file is byte-identical afterwards |
+| App tests | 48 pass (5 new) |
+| Production build | passes; nine recipe pages pre-rendered |
+| Real browser | index, level filter, search, an edit recipe, a waiting recipe |
+
+Rulings (decision 014): sample is a latitude and longitude box, not a named neighborhood; recipe 4 measures to a point, not a bus stop.
+
+Other rulings: recipes use literal values, not parameters, so each pastes into the command line as is. Recorded results are filled by `npm run verify -- --record`, an explicit command, and read before committing.
+
+Known flaws: an unknown recipe address shows the not-found page with status 200. Recipe 6's score is rounded to two places; a different processor could round a borderline score differently and fail the check (not seen). Only recipe 3 was pasted into the command line by hand; the others were run through the Node client only.
+
+Not checked: phone widths; screen reader; the Copy button's clipboard write (pressed in no test); whether the hosted copy will have `cookbook/` beside `app/` (the pages read `../cookbook`).
+
+Blocked recipes need: transit stops (4, full version), the Housing Element plus published proposed values (7), lot adjacency from parcel outlines (8).
