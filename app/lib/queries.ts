@@ -195,3 +195,45 @@ export async function scenarioDiff(run: Run, other = "draft"): Promise<Diff> {
                    lat: Number(r.lat), lon: Number(r.lon) }));
   return { hasDraft: true, changed, lots, unitsBefore: lots.reduce((n, l) => n + l.before, 0), unitsAfter: lots.reduce((n, l) => n + l.after, 0) };
 }
+
+export const FIND_LIST_LIMIT = 200;
+export type FindFilters = { use: string; vacant: boolean; cityOwned: boolean; forSale: boolean; minArea: number | null };
+export type FoundLot = { taxkey: string; address: string; district: string; area: number | null; vacant: boolean; cityOwned: boolean; forSale: boolean };
+export type Found = { total: number; noArea: number; lots: FoundLot[]; points: [string, number, number][]; zones: [string, number][] };
+
+export const housingTypes = async (run: Run): Promise<string[]> =>
+  (await run("MATCH (u:Use) RETURN u.name AS name ORDER BY name")).map((r) => str(r.name));
+
+/** Reverse search: start from a housing type, walk to the zones that permit it outright, then to the lots that pass the filters. */
+export async function findLots(run: Run, f: FindFilters, scenario = "current"): Promise<Found> {
+  if (!(await housingTypes(run)).includes(f.use)) throw new Error(`Unknown housing type: ${f.use}`);
+  // Each condition is added only when its filter is on; the values travel as parameters, never as text.
+  const where = [
+    f.vacant ? "p.vacant = true" : null,
+    f.cityOwned ? "p.city_owned = true" : null,
+    f.forSale ? "p.for_sale = true" : null,
+    // A minimum size cannot be judged where MPROP's lot area is set aside (condos, lots sharing one record).
+    f.minArea !== null ? "p.lot_area_unreliable = false AND p.lot_area_sf >= $minArea" : null,
+  ].filter(Boolean).join(" AND ");
+  const rows = await run(
+    `MATCH (:Use {name: $use})<-[:FOR_USE]-(r:Rule {kind: 'use', status: 'permitted'})-[:FOR_DISTRICT]->(d:District)<-[:IN_DISTRICT]-(p:Parcel)
+     MATCH (r)-[:IN_SCENARIO]->(:Scenario {name: $scenario})
+     ${where ? `WHERE ${where}` : ""}
+     RETURN p.taxkey AS taxkey, p.address AS address, d.name AS district, p.lot_area_sf AS area, p.lot_area_unreliable AS setAside,
+            p.vacant AS vacant, p.city_owned AS city, p.for_sale AS sale, p.lon AS lon, p.lat AS lat
+     ORDER BY address, taxkey`,
+    { use: f.use, scenario, minArea: f.minArea ?? 0 },
+  );
+  const zones = new Map<string, number>();
+  for (const r of rows) zones.set(str(r.district), (zones.get(str(r.district)) ?? 0) + 1);
+  return {
+    total: rows.length,
+    noArea: rows.filter((r) => r.setAside === true || num(r.area) === null).length, // MPROP often records no area, mostly on city lots
+    lots: rows.slice(0, FIND_LIST_LIMIT).map((r) => ({
+      taxkey: str(r.taxkey), address: str(r.address), district: str(r.district), area: r.setAside === true ? null : num(r.area),
+      vacant: r.vacant === true, cityOwned: r.city === true, forSale: r.sale === true,
+    })),
+    points: rows.map((r) => [str(r.taxkey), Number(r.lon), Number(r.lat)]),
+    zones: [...zones].sort((a, b) => b[1] - a[1]),
+  };
+}

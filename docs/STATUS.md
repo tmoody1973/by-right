@@ -499,3 +499,23 @@ Rulings made against the plan:
 - Lots are grouped by zone, not neighborhood, and there is no policy panel: both blocked on files (see plan).
 
 Not checked: two saves within 150 ms on a real editor; killing the watcher mid-write; a note added or deleted (not reported by design); what an editor's own temp files in `vault/Rule/` do; phone widths; a screen reader on the live region. The watcher prints a harmless Node warning about module type on start. An edited note left unsaved-back is a modified file in `vault/`: `make vault` or Reset puts it back, and nothing stops it being committed by hand.
+
+## Find lots, reverse search (Dec 10, evening)
+
+Pick a housing type, tick filters, see every lot whose zone permits that type outright. Screen at `/find`. PRD item F3.
+
+| Check | Result |
+| --- | --- |
+| App tests | 39 pass (3 new, written first and seen failing) |
+| Two-family, vacant, city-owned | 2,885 lots; equals the count the store build makes separately from the review sheets |
+| Ten sampled lots | each one's own rule path shows the type permitted, vacant, city-owned, same zone and area |
+| For-sale filter | equals a direct Cypher count |
+| Minimum size | narrows the list; no lot with a set-aside area gets through |
+| Unknown housing type | refused, not answered with zero |
+| Real browser (development copy, port 3312) | default search 2,885; multi-family 526; multi-family over 10,000 sf 7 |
+
+Found while checking: 2,475 of those 2,885 lots have no usable lot area in MPROP (across all vacant city-owned lots, 2,931 of 3,426 have none recorded). The screen now says how many, and that a minimum size leaves them out.
+
+F3 parts not built, both blocked on data: distance to transit (no stops loaded) and a scenario switch (only current law is in the committed store). The screen says transit is not offered.
+
+Not checked: the production build locally (not run, so as not to rebuild under a running what-if session; CI runs it); clicking through from a result to the Lot screen in the browser (my script's selector was ambiguous; the link is a plain `/?lot=` address the Lot screen already reads); the export file's contents; searches over 30,000 matches on the map (capped, with a note); phone widths; color-blind check of blue on grey. The list and the export hold the first 200 by address, not all matches.

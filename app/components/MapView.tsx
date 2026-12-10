@@ -15,7 +15,7 @@ const MILWAUKEE: [number, number] = [-87.955, 43.06];
 
 const BY_CLASS = ["match", ["get", "c"], 3, CLASS_COLOR[3], 2, CLASS_COLOR[2], 1, CLASS_COLOR[1], 0, CONDITIONS_ONLY_COLOR, NOT_LOADED_COLOR];
 
-export default function MapView({ points, selected, onPick, changed }: { points: Points | null; selected: Selected; onPick: (taxkey: string) => void; changed?: Changed }) {
+export default function MapView({ points, selected, onPick, changed, changedColor = CHANGED_COLOR }: { points: Points | null; selected: Selected; onPick: (taxkey: string) => void; changed?: Changed; changedColor?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const marker = useRef<Marker | null>(null);
@@ -84,6 +84,7 @@ export default function MapView({ points, selected, onPick, changed }: { points:
     const m = map.current;
     if (!m || !ready || changed === undefined) return;
     m.setPaintProperty("lots", "circle-color", UNCHANGED_COLOR);
+    m.setPaintProperty("changed", "circle-color", changedColor);
     (m.getSource("changed") as GeoJSONSource | undefined)?.setData({
       type: "FeatureCollection",
       features: changed.map((c) => ({ type: "Feature", properties: { k: c.taxkey }, geometry: { type: "Point", coordinates: [c.lon, c.lat] } })),
@@ -91,7 +92,7 @@ export default function MapView({ points, selected, onPick, changed }: { points:
     if (changed.length === 0) return;
     const [xs, ys] = [changed.map((c) => c.lon), changed.map((c) => c.lat)];
     m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 60, maxZoom: 15, duration: 600 });
-  }, [changed, ready]);
+  }, [changed, changedColor, ready]);
 
   useEffect(() => {
     const m = map.current;

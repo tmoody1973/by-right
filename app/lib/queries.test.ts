@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { after, test } from "node:test";
 import { Database } from "@relate/relate";
-import { lotPoints, rulePath, scenarios, searchLots, sources, type Run } from "./queries.ts";
+import { lotPoints, rulePath, scenarios, searchLots, sources, type Run, FIND_LIST_LIMIT, findLots, housingTypes } from "./queries.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const db = Database.open(path.join(ROOT, "store"), { readOnly: true });
@@ -240,4 +240,38 @@ test("assessed value comes with its year, and a lot without one says so with nul
   const got = (await rulePath(run, String(row.k), "current"))!.lot.assessed;
   assert.deepEqual(got, { land: Number(row.land), improvements: Number(row.imp), total: Number(row.total), exemptTotal: 0, year: Number(row.year) });
   assert.equal(got!.land + got!.improvements, got!.total);
+});
+
+test("find lots: the count equals a direct count, and sampled lots really meet every filter", async () => {
+  const got = await findLots(run, { use: "Two-family dwelling", vacant: true, cityOwned: true, forSale: false, minArea: null });
+  assert.equal(got.total, REPORT.reverse_search_two_family_permitted_vacant_city_owned);
+  assert.equal(got.points.length, got.total);
+  const [blank] = await run("MATCH (p:Parcel) WHERE p.taxkey IN $keys AND p.lot_area_sf IS NULL RETURN count(p) AS n", { keys: got.points.map((p) => p[0]) });
+  assert.equal(got.noArea, Number(blank.n));
+  assert.ok(got.noArea > 0);
+  assert.ok(got.lots.length > 0 && got.lots.length <= FIND_LIST_LIMIT);
+  for (const lot of got.lots.filter((_, i) => i % Math.ceil(got.lots.length / 10) === 0).slice(0, 10)) {
+    const path = (await rulePath(run, lot.taxkey, "current"))!;
+    assert.equal(path.uses.find((u) => u.use === "Two-family dwelling")!.status, "permitted", lot.taxkey);
+    assert.deepEqual([path.lot.vacant, path.lot.cityOwned, path.district.name, path.lot.lotArea], [true, true, lot.district, lot.area], lot.taxkey);
+  }
+});
+
+test("find lots: for-sale and minimum-size filters narrow the list, and a size filter leaves out lots whose area is set aside", async () => {
+  const sale = await findLots(run, { use: "Single-family dwelling", vacant: false, cityOwned: false, forSale: true, minArea: null });
+  const [direct] = await run(`MATCH (p:Parcel {for_sale: true})-[:IN_DISTRICT]->(d:District)<-[:FOR_DISTRICT]-(r:Rule {kind: 'use', status: 'permitted'})-[:FOR_USE]->(:Use {name: 'Single-family dwelling'}),
+                                    (r)-[:IN_SCENARIO]->(:Scenario {name: 'current'}) RETURN count(p) AS n`);
+  assert.equal(sale.total, Number(direct.n));
+  assert.ok(sale.total > 0 && sale.lots.every((l) => l.forSale));
+  const big = await findLots(run, { use: "Multi-family dwelling", vacant: true, cityOwned: false, forSale: false, minArea: 10000 });
+  const all = await findLots(run, { use: "Multi-family dwelling", vacant: true, cityOwned: false, forSale: false, minArea: null });
+  assert.ok(big.total > 0 && big.total < all.total);
+  assert.ok(big.lots.every((l) => l.area !== null && l.area >= 10000));
+  const [setAside] = await run("MATCH (p:Parcel {lot_area_unreliable: true}) WHERE p.taxkey IN $keys RETURN count(p) AS n", { keys: big.points.map((p) => p[0]) });
+  assert.equal(Number(setAside.n), 0);
+});
+
+test("find lots: a housing type the graph does not hold is refused, not answered with zero", async () => {
+  await assert.rejects(findLots(run, { use: "Castle", vacant: false, cityOwned: false, forSale: false, minArea: null }), /housing type/);
+  assert.deepEqual(await housingTypes(run), ["Accessory dwelling unit", "Attached single-family dwelling", "Multi-family dwelling", "Single-family dwelling", "Two-family dwelling"]);
 });
