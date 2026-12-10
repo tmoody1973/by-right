@@ -91,19 +91,19 @@ def test_store_matches_a_recount_from_the_city_file(q):
 
 def test_law_counts_match_the_vault(q):
     got = {r["label"]: r["n"] for r in q("MATCH (n) WHERE NOT n:Parcel AND NOT n:Permit AND NOT n:Source RETURN labels(n)[0] AS label, count(n) AS n")}
-    others = len(REPORT["per_district"]) - 19
-    assert got == {"District": 19 + others, "Use": 5, "Section": 3, "Scenario": 1, "Rule": len(checked_rules())}
-    assert q("MATCH (d:District) WHERE d.rules_loaded = true RETURN count(d) AS n") == [{"n": 19}]
+    others = len(REPORT["per_district"]) - 27
+    assert got == {"District": 27 + others, "Use": 5, "Section": 6, "Scenario": 1, "Rule": len(checked_rules())}
+    assert q("MATCH (d:District) WHERE d.rules_loaded = true RETURN count(d) AS n") == [{"n": 27}]  # 19 residential, 8 commercial
 
 
 def test_zones_without_loaded_rules_hold_lots_and_no_rules(q):
     got = q("""MATCH (d:District) WHERE d.rules_loaded = false
                OPTIONAL MATCH (r:Rule)-[:FOR_DISTRICT]->(d)
                RETURN count(DISTINCT d) AS zones, count(r) AS rules""")[0]
-    assert got == {"zones": len(REPORT["per_district"]) - 19, "rules": 0} and got["zones"] > 0
+    assert got == {"zones": len(REPORT["per_district"]) - 27, "rules": 0} and got["zones"] > 0
     loaded = q("MATCH (p:Parcel)-[:IN_DISTRICT]->(d:District) WHERE d.rules_loaded = true RETURN count(p) AS n")[0]["n"]
-    assert loaded == REPORT["parcels_rules_loaded"] == 138013
-    assert REPORT["parcels"] - loaded == REPORT["parcels_rules_not_loaded"] > 20000
+    assert loaded == REPORT["parcels_rules_loaded"] == 138013 + 7996  # residential lots plus the eight commercial zones
+    assert REPORT["parcels"] - loaded == REPORT["parcels_rules_not_loaded"] > 13000
 
 
 def test_assessed_values_match_the_build_report(q):

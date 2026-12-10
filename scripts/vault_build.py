@@ -112,10 +112,12 @@ def build(review_dir: Path, vault_dir: Path, scenario: str = "current") -> dict[
     if not (review_dir / f"rules-{scenario}.csv").exists():
         raise ValueError(f"{review_dir / f'rules-{scenario}.csv'} not found")
     rules = _checked(review_dir, f"rules-{scenario}.csv")
+    if scenario == "current":  # current law is drafted one subchapter per sheet
+        rules += _checked(review_dir, "rules-commercial.csv")
     if not rules:
         raise ValueError(f"rules-{scenario}.csv has no checked rows; refusing to empty the vault")
     use_rows = _checked(review_dir, "uses.csv")
-    section_rows = _checked(review_dir, "sections.csv")
+    section_rows = _checked(review_dir, "sections.csv") + _checked(review_dir, "sections-commercial.csv")
     notes: dict[str, str] = {f"Scenario/{scenario}.md": _note({}, f"Scenario: {scenario}.")}
     for r in use_rows:
         where = f"uses.csv row {r['use']!r}"

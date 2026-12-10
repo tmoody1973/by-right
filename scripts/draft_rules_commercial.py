@@ -2,6 +2,7 @@
 Every row is written with `checked` empty; nothing here reaches the vault until a person checks it.
 
 Run: .venv/bin/python -I scripts/draft_rules_commercial.py
+The section summaries in sections-commercial.csv were added by hand after this ran.
 Refuses to overwrite a sheet that already has a checked row, and refuses a PDF other than the one recorded.
 """
 import csv

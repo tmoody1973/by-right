@@ -62,8 +62,10 @@ def cited(row: dict) -> list[str]:
 
 
 def checked_rules() -> list[dict]:
-    with (ROOT / "data/review/rules-current.csv").open(newline="") as f:
-        rows = [{k: v.strip() for k, v in r.items()} for r in csv.DictReader(f)]
+    rows = []
+    for sheet in ("rules-current.csv", "rules-commercial.csv"):
+        with (ROOT / "data/review" / sheet).open(newline="") as f:
+            rows += [{k: v.strip() for k, v in r.items()} for r in csv.DictReader(f)]
     return [r for r in rows if r["checked"].lower() in ("y", "yes") and (r["kind"] == "use" or r["value"])]
 
 
