@@ -8,6 +8,8 @@ It is for residents, small builders, reporters and planners who want to know wha
 
 Built on [Relate](https://relatedb.ai), an embedded graph database, for the Relate by Neo4j Hackathon.
 
+![A selected lot with its rule path: parcel, zone, then each rule with its section and page](docs/img/lot-rule-path.png)
+
 ## Run it
 
 You need Node.js 24 or newer. No account, no API key, no database server.
@@ -45,6 +47,8 @@ npm run build && npm run start:whatif    # terminal 2: the app, reading the draf
 ```
 
 Open http://localhost:3311/whatif. In any editor, open `vault/Rule/RM4-min-lot-area-per-unit-sf.md`, change `value: 1200` to `value: 600` and save. About five seconds later the map shows the 362 lots whose unit arithmetic changes. Press Reset draft to put the note back.
+
+![The What-if screen after one edit: 362 lots in orange, the changed rule and its one-line diff](docs/img/what-if.png)
 
 The draft is written to a copy, `store.draft/`, which git ignores. The committed store is never changed. A number you type is an illustration, not a proposal by the City.
 

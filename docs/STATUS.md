@@ -568,3 +568,20 @@ Known flaws: an unknown recipe address shows the not-found page with status 200.
 Not checked: phone widths; screen reader; the Copy button's clipboard write (pressed in no test); whether the hosted copy will have `cookbook/` beside `app/` (the pages read `../cookbook`).
 
 Blocked recipes need: transit stops (4, full version), the Housing Element plus published proposed values (7), lot adjacency from parcel outlines (8).
+
+## Milestone 6, part: agent access, and Milestone 7, part: README and clean clone (Dec 10, evening)
+
+| Check | Result |
+| --- | --- |
+| `relate serve --mcp stdio --database ./store --read-only` | two tools, `read_cypher` and `get_schema`; a `CREATE` is refused; store files byte-identical afterwards |
+| F6 acceptance: a fresh Claude Code session, only those tools allowed, run in a fresh clone | answered the README's three questions with sections and pages; its numbers match direct queries (13 RT4 rules on pp. 773, 777, 784; 2,885 lots; 7 zones under 1,000 sf per unit) |
+| Fresh clone, README commands (`npm ci`, `npm run build`, `npm start`) | builds; 7 screens and 7 data routes return 200 |
+| First Ask question in a fresh clone | 37.8 s, the one-time model download; 1,691 bytes returned |
+
+Fixed while testing: `.mcp.json` pointed at an uncommitted smoke-test store; it now points at `./store`. The README named a `requirements.txt` that did not exist; it now does, pinned to the installed versions.
+
+Corrected: plans 04 and 05 and earlier status notes said the policy panel, proposed scenario and lot adjacency were blocked on files. The Housing Element, the proposed-changes packet, the Near West Side plan and the parcel outlines have been in `data/raw/city/` since Dec 9. What is missing is drafted review sheets for Tarik to check (`policies.csv`, `rules-proposed.csv`, `recommendations-near-west.csv` hold headers only) and the adjacency computation. Only transit stops and neighborhood boundaries are not on disk.
+
+Not checked: `make build` from a fresh clone (needs the raw files); `pip install -r requirements.txt` in an empty environment; the README on a machine without Node 24; Cursor or Codex as the agent.
+
+No license file is in the repository. Tarik decides which.
