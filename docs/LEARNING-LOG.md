@@ -76,3 +76,11 @@ Now believe: try the machine-readable route (the API) before assuming a site is 
 **Expected:** showing a rule with its section numbers and its page number, all taken from checked rows, could not be wrong.
 **What happened:** an independent reviewer found "s. 295-503-2, s. 295-503-1 · p. 773" on screen. Every piece was correct, but side by side they said section 295-503-2 is on page 773. It starts on 777. The page belonged to the table row, not to the sections. The same review found "Lot area not held in MPROP" on 58 lots where MPROP does hold a figure and our build had set it aside.
 **Now believe:** checked facts can still add up to a false sentence. Each number on screen needs to say what it is the number of, and "we don't have it" must be worded differently from "we chose not to use it".
+
+## 2026-12-10: Loading a second sheet of law
+
+**What we expected:** adding commercial zones would be a data change: more rows, same code.
+
+**What happened:** three places quietly assumed "all checked law lives in one sheet": the note builder, a test helper, and the independent count that the reverse-search test compares the graph against. The graph said 2,885 lots; the independent count said 2,435. The test went red, which is what it is for. A fourth assumption was in the map: every zone with rules permitted at least one housing type outright. LB3 permits none outright, and would have been drawn as "rules not loaded".
+
+**What we now believe:** a count made outside the graph is only independent if it reads the same sources the graph does. And "no rule permits this outright" is a different fact from "we have no rules", and needs its own color.

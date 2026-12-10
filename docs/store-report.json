@@ -1,8 +1,8 @@
 {
   "mprop_downloaded": "2026-12-08",
   "parcels": 159940,
-  "parcels_rules_loaded": 138013,
-  "parcels_rules_not_loaded": 21927,
+  "parcels_rules_loaded": 146009,
+  "parcels_rules_not_loaded": 13931,
   "assessed": {
     "total": 50548457023,
     "exempt": 5851732711,
@@ -96,6 +96,6 @@
       "2477 North 35th Street"
     ]
   },
-  "reverse_search_two_family_permitted_vacant_city_owned": 2435,
-  "store_bytes": 14016300
+  "reverse_search_two_family_permitted_vacant_city_owned": 2885,
+  "store_bytes": 14029188
 }

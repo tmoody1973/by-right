@@ -3,9 +3,9 @@
 import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
-import { CLASS_COLOR, NOT_LOADED_COLOR } from "@/lib/format";
+import { CLASS_COLOR, CONDITIONS_ONLY_COLOR, NOT_LOADED_COLOR } from "@/lib/format";
 
-export type Points = { classes: Record<string, 1 | 2 | 3>; rows: [string, number, number, string][] };
+export type Points = { classes: Record<string, 0 | 1 | 2 | 3>; rows: [string, number, number, string][] };
 export type Selected = { taxkey: string; lon: number; lat: number; label: string } | null;
 
 const BASEMAP = "https://tiles.openfreemap.org/styles/positron"; // keyless
@@ -35,7 +35,7 @@ export default function MapView({ points, selected, onPick }: { points: Points |
       m.addLayer({
         id: "lots", type: "circle", source: "lots",
         paint: {
-          "circle-color": ["match", ["get", "c"], 3, CLASS_COLOR[3], 2, CLASS_COLOR[2], 1, CLASS_COLOR[1], NOT_LOADED_COLOR],
+          "circle-color": ["match", ["get", "c"], 3, CLASS_COLOR[3], 2, CLASS_COLOR[2], 1, CLASS_COLOR[1], 0, CONDITIONS_ONLY_COLOR, NOT_LOADED_COLOR],
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 13, 2.5, 16, 6, 18, 10],
           "circle-opacity": 0.85,
         },
@@ -56,7 +56,7 @@ export default function MapView({ points, selected, onPick }: { points: Points |
     if (!m || !points || !ready) return;
     (m.getSource("lots") as GeoJSONSource | undefined)?.setData({
       type: "FeatureCollection",
-      features: points.rows.map(([k, x, y, d]) => ({ type: "Feature", properties: { k, c: points.classes[d] ?? 0 }, geometry: { type: "Point", coordinates: [x, y] } })),
+      features: points.rows.map(([k, x, y, d]) => ({ type: "Feature", properties: { k, c: points.classes[d] ?? -1 }, geometry: { type: "Point", coordinates: [x, y] } })),
     });
     // Recorded for the performance check: time from page start until the dots can be drawn.
     const seen = (e: { sourceId?: string; isSourceLoaded?: boolean }) => {

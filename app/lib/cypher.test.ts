@@ -58,7 +58,7 @@ test("a table question returns plain rows, and a path is unpacked into its recor
   const table = await ask(handle.runLimited, "MATCH (d:District) WHERE d.rules_loaded = true RETURN d.name AS zone ORDER BY zone");
   assert.ok(table.ok);
   assert.deepEqual(table.columns, ["zone"]);
-  assert.equal(table.rows.length, 19);
+  assert.equal(table.rows.length, 27);
   assert.deepEqual([table.nodes, table.links], [[], []]);
   const viaPath = await ask(handle.runLimited, "MATCH q = (p:Parcel {taxkey: '0000005250'})-[:IN_DISTRICT]->(d) RETURN q");
   assert.ok(viaPath.ok);

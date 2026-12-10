@@ -12,9 +12,12 @@ export const METRIC_LABEL: Record<string, string> = {
   min_lot_area_per_unit_sf: "Minimum lot area per dwelling unit",
   min_lot_width_detached_ft: "Minimum lot width, detached",
   min_lot_width_attached_ft: "Minimum lot width, attached",
+  height_min_ft: "Height, minimum",
+  height_max_ft: "Height, maximum",
 };
 export const CLASS_LABEL = { 1: "Single-family", 2: "Two-family", 3: "Multi-family" } as const;
 export const CLASS_COLOR = { 1: "#A9B1B9", 2: "#6C9FE6", 3: "#1B58B8" } as const;
+export const CONDITIONS_ONLY_COLOR = "#7A5CA8"; // zones with checked rules where no housing type is permitted outright
 export const NOT_LOADED_COLOR = "#CDB892"; // lots in zones whose rules this explainer has not loaded
 export const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
 

@@ -5,7 +5,7 @@ import LotPanel from "./LotPanel";
 import MapView, { type Points } from "./MapView";
 import Nav from "./Nav";
 import SiteFooter from "./SiteFooter";
-import { CLASS_COLOR, CLASS_LABEL, NOT_LOADED_COLOR, scenarioLabel } from "@/lib/format";
+import { CLASS_COLOR, CLASS_LABEL, CONDITIONS_ONLY_COLOR, NOT_LOADED_COLOR, scenarioLabel } from "@/lib/format";
 import type { LotHit, RulePath } from "@/lib/queries";
 
 type Meta = { scenarios: string[]; sources: Record<string, { downloaded: string; through?: string }> };
@@ -136,6 +136,10 @@ export default function Explorer() {
                 <span>{CLASS_LABEL[c]}</span>
               </div>
             ))}
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-[11px] w-[11px] rounded-full" style={{ background: CONDITIONS_ONLY_COLOR }} />
+              <span>None outright; conditions apply</span>
+            </div>
             <div className="flex items-center gap-2">
               <span aria-hidden="true" className="h-[11px] w-[11px] rounded-full" style={{ background: NOT_LOADED_COLOR }} />
               <span>Zone rules not loaded</span>

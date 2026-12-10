@@ -447,3 +447,30 @@ A second screen at `/graph`, modelled on the Relate Playground: what the graph h
 How the guard works, in order: the typed text has quotes, comments, property names and labels blanked; any write keyword left is refused; a `LIMIT 200` is added or lowered; Relate checks it with `EXPLAIN`; it runs on a separate connection with a 5 second limit. The store is also opened read-only, so the guard is the first of two locks.
 
 Not checked: keyboard-only use of the drawing beyond Tab and Enter; a screen reader; phone widths; answers with more than 40 records of one kind (the drawing shows 40 and says how many more are in the table, by code only); questions that return very wide records. `EXPLAIN` accepts `CREATE` in Relate 1.6.0, so `EXPLAIN` alone is not a write check; the keyword guard and the read-only store are.
+
+## Commercial zones loaded (Dec 10)
+
+Tarik checked the 64-row commercial sheet against Subchapter 6 and confirmed it. Those rows are now notes, and the store is rebuilt.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Zones with rules | 19 | 27 (adds NS1, NS2, LB1, LB2, LB3, RB1, RB2, CS) |
+| Lots with rules behind them | 138,013 | 146,009 |
+| Lots shown with zone code only | 21,927 | 13,931 |
+| Rule notes | 172 | 232 |
+| Section notes | 3 | 6 |
+| Vacant city-owned lots where two-family is permitted outright | 2,435 | 2,885 |
+| Store size | 14.0 MB | 14.0 MB |
+
+| Check | Result |
+| --- | --- |
+| Python tests | 106 pass |
+| App tests | 30 pass (1 new for commercial lots; written first, seen failing) |
+| Lint, type check, build | clean |
+| Browser, production build | LB2 lot (6863 N 76TH ST): rules, citations to pp. 812, 816, 824, heights and per-unit area shown. LB3 lot (2012 E NORTH AV): multi-family "limited" with the quoted street-level condition, no arithmetic line |
+
+The reverse-search test failed during the rebuild because its independent count still read only the residential sheet. It now reads both sheets, and both counts agree at 2,885.
+
+4 of the 64 checked rows hold "none" for minimum height and make no rule, as designed.
+
+Not checked: the color for "None outright; conditions apply" against color-blind vision; the 52 LB3 dots by eye on the map; phone widths. The panel's closing note still says height is "not modeled" while height limits are now listed: true of the arithmetic, loose as wording. The three commercial section summaries were written by Claude after Tarik's check and state no zoning value; he has not read them. Subchapters 7, 8 and 9 are not drafted.

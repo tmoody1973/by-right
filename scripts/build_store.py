@@ -92,9 +92,11 @@ def report(build: Path) -> dict:
     locations = pd.read_csv(build / "parcels.csv", usecols=["lat:float"])
     money = pd.read_csv(build / "parcels.csv", usecols=["assessed_total:int", "exempt_total:int", "assessment_year:int"])
     loaded = pd.read_csv(build / "law" / "District.csv").iloc[:, 0]
-    with open("data/review/rules-current.csv", newline="") as f:
-        two_family_ok = {r["district"] for r in csv.DictReader(f)
-                         if r["use"] == "Two-family dwelling" and r["status"] == "permitted" and r["checked"].strip().lower() in ("y", "yes")}
+    two_family_ok = set()
+    for sheet in ("rules-current.csv", "rules-commercial.csv"):
+        with open(f"data/review/{sheet}", newline="") as f:
+            two_family_ok |= {r["district"] for r in csv.DictReader(f)
+                              if r["use"] == "Two-family dwelling" and r["status"] == "permitted" and r["checked"].strip().lower() in ("y", "yes")}
     return {
         "mprop_downloaded": MPROP_DOWNLOADED,
         "parcels": len(p),

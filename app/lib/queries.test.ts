@@ -33,7 +33,7 @@ function csv(file: string): Record<string, string>[] {
   return body.filter((r) => r.length === head.length).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])));
 }
 
-const SHEET = csv("data/review/rules-current.csv").filter((r) => ["y", "yes"].includes(r.checked.trim().toLowerCase()));
+const SHEET = [...csv("data/review/rules-current.csv"), ...csv("data/review/rules-commercial.csv")].filter((r) => ["y", "yes"].includes(r.checked.trim().toLowerCase()));
 const KNOWN = csv("tests/fixtures/known_lots.csv");
 const REPORT = JSON.parse(readFileSync(path.join(ROOT, "docs/store-report.json"), "utf8"));
 
@@ -107,11 +107,14 @@ test("lot points cover every parcel and classes follow the checked use rules", a
     want[d] = ok("Multi-family dwelling") ? 3 : ok("Two-family dwelling") ? 2 : ok("Single-family dwelling") ? 1 : 0;
   }
   assert.deepEqual(got.classes, want);
-  assert.ok(Object.values(got.classes).every((c) => [1, 2, 3].includes(c)));
+  assert.ok(Object.values(got.classes).every((c) => [0, 1, 2, 3].includes(c)));
   // Zones whose rules are not loaded have lots on the map and no class.
-  const lb2 = got.rows.filter((r) => r[3] === "LB2");
-  assert.equal(lb2.length, REPORT.per_district.LB2);
-  assert.equal(got.classes.LB2, undefined);
+  const il1 = got.rows.filter((r) => r[3] === "IL1");
+  assert.equal(il1.length, REPORT.per_district.IL1);
+  assert.equal(got.classes.IL1, undefined);
+  // Commercial zones are loaded: multi-family is permitted outright in LB2, and not in LB3 where it is limited.
+  assert.equal(got.classes.LB2, 3);
+  assert.equal(got.classes.LB3, 0);
   // Each lot carries its own zone and position, checked against a direct lookup.
   for (const lot of KNOWN) {
     const [direct] = await run("MATCH (p:Parcel {taxkey: $k})-[:IN_DISTRICT]->(d:District) RETURN p.lon AS x, p.lat AS y, d.name AS d", { k: lot.taxkey });
@@ -204,13 +207,32 @@ test("lots that sit on the same map point are listed, so each can be reached", a
 });
 
 test("a lot in a zone whose rules are not loaded answers with the lot and says the rules are not loaded", async () => {
-  const [lot] = await run("MATCH (p:Parcel)-[:IN_DISTRICT]->(:District {name: 'LB2'}) RETURN p.taxkey AS k, p.address AS address ORDER BY k LIMIT 1");
+  const [lot] = await run("MATCH (p:Parcel)-[:IN_DISTRICT]->(:District {name: 'IL1'}) RETURN p.taxkey AS k, p.address AS address ORDER BY k LIMIT 1");
   const got = (await rulePath(run, String(lot.k), "current"))!;
-  assert.equal(got.district.name, "LB2");
+  assert.equal(got.district.name, "IL1");
   assert.equal(got.district.rulesLoaded, false);
   assert.deepEqual([got.uses, got.standards, got.sections, got.notHeld, got.unitsByArea], [[], [], [], [], null]);
   assert.equal((await rulePath(run, KNOWN[0].taxkey, "current"))!.district.rulesLoaded, true);
   assert.ok((await searchLots(run, String(lot.address))).some((h) => h.taxkey === lot.k));
+});
+
+test("a lot in a commercial zone answers from the commercial tables, with their sections", async () => {
+  const lot = async (zone: string) => String((await run(`MATCH (p:Parcel {lot_area_unreliable: false})-[:IN_DISTRICT]->(:District {name: '${zone}'}) WHERE p.lot_area_sf > 2000 RETURN p.taxkey AS k ORDER BY k LIMIT 1`))[0].k);
+  const lb2 = (await rulePath(run, await lot("LB2"), "current"))!;
+  assert.equal(lb2.district.rulesLoaded, true);
+  assert.equal(lb2.uses.find((u) => u.use === "Multi-family dwelling")!.status, "permitted");
+  assert.deepEqual(lb2.uses.find((u) => u.use === "Multi-family dwelling")!.sections, ["295-603-1"]);
+  const value = (m: string) => lb2.standards.find((s) => s.metric === m)?.value;
+  assert.deepEqual([value("min_lot_area_per_unit_sf"), value("height_min_ft"), value("height_max_ft")], [800, 18, 60]);
+  assert.deepEqual(lb2.sections.map((s) => [s.name, s.page]), [["295-603-1", 812], ["295-603-2", 816], ["295-605-2", 824]]);
+  assert.equal(lb2.unitsByArea, Math.floor(lb2.lot.lotArea! / 800));
+  // The residential lot-size rows are not in the commercial table, so they are not reported as missing.
+  assert.deepEqual(lb2.notHeld, []);
+  // LB3: dwellings are a limited use with a quoted condition, so no arithmetic is offered.
+  const lb3 = (await rulePath(run, await lot("LB3"), "current"))!;
+  const multi = lb3.uses.find((u) => u.use === "Multi-family dwelling")!;
+  assert.deepEqual([multi.status, multi.conditionSection, lb3.unitsByArea], ["limited", "295-603-2-a", null]);
+  assert.match(multi.condition!, /No dwelling unit shall be permitted in the street-level area/);
 });
 
 test("assessed value comes with its year, and a lot without one says so with null", async () => {

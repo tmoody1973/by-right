@@ -75,7 +75,7 @@ export default function LotPanel({ path, permitsThrough, forSaleRead, onPick }: 
         <Step n={2} title={`District ${district.name}`}>
           <div className="text-[14px] text-muted">
             {district.rulesLoaded
-              ? `${district.family} family of residential districts · ${scenarioLabel(path.scenario)}`
+              ? `${district.family} family of zoning districts · ${scenarioLabel(path.scenario)}`
               : `This explainer has not loaded the rules for ${district.name}. The code is shown as MPROP records it; see the city zoning code for what applies here.`}
           </div>
         </Step>

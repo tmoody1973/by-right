@@ -25,6 +25,7 @@ export type RulePath = {
 export type LotHit = { taxkey: string; address: string; district: string; lat: number; lon: number };
 
 const PER_UNIT = "min_lot_area_per_unit_sf";
+const RESIDENTIAL_STANDARDS = "295-505-2";
 export const LOT_METRICS = ["min_lot_area_attached_sf", "min_lot_area_detached_sf", PER_UNIT, "min_lot_width_attached_ft", "min_lot_width_detached_ft"];
 const SAME_POINT_LIMIT = 50;
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
@@ -39,24 +40,25 @@ export async function sources(run: Run): Promise<Record<string, { downloaded: st
   return Object.fromEntries(rows.map((r) => [str(r.name), { downloaded: str(r.downloaded), ...(r.through ? { through: str(r.through) } : {}) }]));
 }
 
-/** 1 = single-family only, 2 = two-family, 3 = multi-family: the most housing the zone permits outright. */
-export async function districtClasses(run: Run, scenario: string): Promise<Record<string, 1 | 2 | 3>> {
+/** 1 = single-family only, 2 = two-family, 3 = multi-family: the most housing the zone permits outright.
+ *  0 = the zone has checked use rules and permits none of these outright (each is limited, special or prohibited). */
+export async function districtClasses(run: Run, scenario: string): Promise<Record<string, 0 | 1 | 2 | 3>> {
   const rows = await run(
-    `MATCH (r:Rule {kind: 'use', status: 'permitted'})-[:IN_SCENARIO]->(:Scenario {name: $scenario}),
+    `MATCH (r:Rule {kind: 'use'})-[:IN_SCENARIO]->(:Scenario {name: $scenario}),
            (r)-[:FOR_DISTRICT]->(d:District), (r)-[:FOR_USE]->(u:Use)
-     RETURN d.name AS district, collect(u.name) AS uses`,
+     RETURN d.name AS district, collect(CASE WHEN r.status = 'permitted' THEN u.name END) AS uses`,
     { scenario },
   );
-  const out: Record<string, 1 | 2 | 3> = {};
+  const out: Record<string, 0 | 1 | 2 | 3> = {};
   for (const r of rows) {
     const uses = r.uses as string[];
-    const cls = uses.includes("Multi-family dwelling") ? 3 : uses.includes("Two-family dwelling") ? 2 : uses.includes("Single-family dwelling") ? 1 : null;
-    if (cls) out[str(r.district)] = cls;
+    const cls = uses.includes("Multi-family dwelling") ? 3 : uses.includes("Two-family dwelling") ? 2 : uses.includes("Single-family dwelling") ? 1 : 0;
+    out[str(r.district)] = cls;
   }
   return out;
 }
 
-export async function lotPoints(run: Run, scenario: string): Promise<{ classes: Record<string, 1 | 2 | 3>; rows: [string, number, number, string][] }> {
+export async function lotPoints(run: Run, scenario: string): Promise<{ classes: Record<string, 0 | 1 | 2 | 3>; rows: [string, number, number, string][] }> {
   const classes = await districtClasses(run, scenario);
   // Asked zone by zone (19 rows of lists): measured about twice as fast as one row per lot.
   const zones = await run(
@@ -130,7 +132,8 @@ export async function rulePath(run: Run, taxkey: string, scenario: string): Prom
            forSale: lot.sale === true ? { listed: str(lot.listed), pending: lot.pending === true } : null },
     district: { name: str(lot.district), family: str(lot.family), rulesLoaded },
     uses, standards, sections, perUnit,
-    notHeld: !rulesLoaded ? [] : LOT_METRICS.filter((m) => !standards.some((s) => s.metric === m)).sort(),
+    // Only zones whose standards come from the residential table (s. 295-505-2) have these rows to be missing.
+    notHeld: !standards.some((s) => s.sections.includes(RESIDENTIAL_STANDARDS)) ? [] : LOT_METRICS.filter((m) => !standards.some((s) => s.metric === m)).sort(),
     samePoint: { total: Number(stack?.n ?? 0), lots: stacked.map((r) => ({ taxkey: str(r.taxkey), address: str(r.address) })) },
     // Arithmetic only: lot area divided by the per-unit rule. Other rules are not modeled.
     unitsByArea: multiFamily && lotArea !== null && perUnit ? Math.floor(lotArea / perUnit) : null,
