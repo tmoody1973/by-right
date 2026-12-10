@@ -18,6 +18,8 @@ export const METRIC_LABEL: Record<string, string> = {
 export const CLASS_LABEL = { 1: "Single-family", 2: "Two-family", 3: "Multi-family" } as const;
 export const CLASS_COLOR = { 1: "#A9B1B9", 2: "#6C9FE6", 3: "#1B58B8" } as const;
 export const CONDITIONS_ONLY_COLOR = "#7A5CA8"; // zones with checked rules where no housing type is permitted outright
+export const CHANGED_COLOR = "#D9730D"; // lots a draft edit affects
+export const UNCHANGED_COLOR = "#C9CED3";
 export const NOT_LOADED_COLOR = "#CDB892"; // lots in zones whose rules this explainer has not loaded
 export const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
 

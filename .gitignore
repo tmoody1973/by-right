@@ -20,3 +20,5 @@ data/build/
 !store/wal/.relate.writer
 store.tmp/
 store.old/
+store.draft/
+store.draft.status.json

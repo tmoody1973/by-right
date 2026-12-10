@@ -3,15 +3,19 @@
 import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
-import { CLASS_COLOR, CONDITIONS_ONLY_COLOR, NOT_LOADED_COLOR } from "@/lib/format";
+import { CHANGED_COLOR, CLASS_COLOR, CONDITIONS_ONLY_COLOR, NOT_LOADED_COLOR, UNCHANGED_COLOR } from "@/lib/format";
 
 export type Points = { classes: Record<string, 0 | 1 | 2 | 3>; rows: [string, number, number, string][] };
+// What-if view: these lots are drawn in orange on top, and every other lot turns grey.
+export type Changed = { taxkey: string; lon: number; lat: number }[];
 export type Selected = { taxkey: string; lon: number; lat: number; label: string } | null;
 
 const BASEMAP = "https://tiles.openfreemap.org/styles/positron"; // keyless
 const MILWAUKEE: [number, number] = [-87.955, 43.06];
 
-export default function MapView({ points, selected, onPick }: { points: Points | null; selected: Selected; onPick: (taxkey: string) => void }) {
+const BY_CLASS = ["match", ["get", "c"], 3, CLASS_COLOR[3], 2, CLASS_COLOR[2], 1, CLASS_COLOR[1], 0, CONDITIONS_ONLY_COLOR, NOT_LOADED_COLOR];
+
+export default function MapView({ points, selected, onPick, changed }: { points: Points | null; selected: Selected; onPick: (taxkey: string) => void; changed?: Changed }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const marker = useRef<Marker | null>(null);
@@ -35,10 +39,19 @@ export default function MapView({ points, selected, onPick }: { points: Points |
       m.addLayer({
         id: "lots", type: "circle", source: "lots",
         paint: {
-          "circle-color": ["match", ["get", "c"], 3, CLASS_COLOR[3], 2, CLASS_COLOR[2], 1, CLASS_COLOR[1], 0, CONDITIONS_ONLY_COLOR, NOT_LOADED_COLOR],
+          "circle-color": BY_CLASS as never,
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 13, 2.5, 16, 6, 18, 10],
           "circle-opacity": 0.85,
         },
+      });
+      m.addSource("changed", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      m.addLayer({
+        id: "changed", type: "circle", source: "changed",
+        paint: { "circle-color": CHANGED_COLOR, "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 2.2, 13, 4, 16, 8, 18, 12], "circle-stroke-color": "#fff", "circle-stroke-width": 0.5 },
+      });
+      m.on("click", "changed", (e) => {
+        const k = e.features?.[0]?.properties?.k;
+        if (k) pick.current(String(k));
       });
       m.on("click", "lots", (e) => {
         const k = e.features?.[0]?.properties?.k;
@@ -66,6 +79,19 @@ export default function MapView({ points, selected, onPick }: { points: Points |
     };
     m.on("sourcedata", seen);
   }, [points, ready]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready || changed === undefined) return;
+    m.setPaintProperty("lots", "circle-color", UNCHANGED_COLOR);
+    (m.getSource("changed") as GeoJSONSource | undefined)?.setData({
+      type: "FeatureCollection",
+      features: changed.map((c) => ({ type: "Feature", properties: { k: c.taxkey }, geometry: { type: "Point", coordinates: [c.lon, c.lat] } })),
+    });
+    if (changed.length === 0) return;
+    const [xs, ys] = [changed.map((c) => c.lon), changed.map((c) => c.lat)];
+    m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 60, maxZoom: 15, duration: 600 });
+  }, [changed, ready]);
 
   useEffect(() => {
     const m = map.current;

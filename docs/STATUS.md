@@ -474,3 +474,28 @@ The reverse-search test failed during the rebuild because its independent count 
 4 of the 64 checked rows hold "none" for minimum height and make no rule, as designed.
 
 Not checked: the color for "None outright; conditions apply" against color-blind vision; the 52 LB3 dots by eye on the map; phone widths. The panel's closing note still says height is "not modeled" while height limits are now listed: true of the arithmetic, loose as wording. The three commercial section summaries were written by Claude after Tarik's check and state no zoning value; he has not read them. Subchapters 7, 8 and 9 are not drafted.
+
+## Milestone 4: What-if, core (Dec 10)
+
+Edit one line in a rule note, save, and the What-if screen shows which lots' unit arithmetic changes. Plan: `docs/plans/04-what-if.md`.
+
+How it runs: `npm run whatif` (the watcher) and `npm run build && npm run start:whatif` (the app reading the working copy), both from `app/`.
+
+| Check | Result |
+| --- | --- |
+| App tests | 36 pass (6 new in `app/lib/draft.test.ts`, written first and seen failing; all run on temporary copies) |
+| Python tests, lint, type check, build | 106 pass; clean |
+| Edit RM4 per-unit area 1,200 to 600 | 362 lots change; units by arithmetic 2,701 to 5,548; matches a count made separately from the lot rows |
+| Current-law rules before and after a draft write | identical |
+| Bad value saved ("zero", 0, negative, decimal) | refused with the file named; last accepted draft stays on screen |
+| Change of status | listed as a changed rule; no unit claim |
+| Reset draft | note restored byte for byte; `git status` clean for `vault/` and `store/` |
+| Save to screen, real browser | 5.3 s, measured once (write pass 2.5 to 2.8 s, then up to 2 s until the page next asks) |
+
+Rulings made against the plan:
+- Draft is written to `store.draft/`, a copy, not to `store/` (decision 013). Cost if wrong: two start commands.
+- No draft scenario in the committed store; the screen says "No draft is running" and shows the commands. Cost if wrong: the hosted copy cannot demo what-if.
+- The watcher opens and closes the store on each save. Closing is what makes the app notice. Cost: about 1 s per save.
+- Lots are grouped by zone, not neighborhood, and there is no policy panel: both blocked on files (see plan).
+
+Not checked: two saves within 150 ms on a real editor; killing the watcher mid-write; a note added or deleted (not reported by design); what an editor's own temp files in `vault/Rule/` do; phone widths; a screen reader on the live region. The watcher prints a harmless Node warning about module type on start. An edited note left unsaved-back is a modified file in `vault/`: `make vault` or Reset puts it back, and nothing stops it being committed by hand.

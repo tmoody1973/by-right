@@ -50,3 +50,10 @@
 ## Not verified when this plan was written
 
 How Relate 1.6.0 behaves when one process writes while another holds a read-only handle on the same directory store. Task 3 starts by testing exactly that; if it fails, the fallback is that the watcher writes a second store directory and the app switches to it.
+
+## Rulings during execution (Dec 10)
+
+- Task 1 dropped: the committed store carries no draft. The watcher creates it in a working copy (`store.draft/`). See decision 013.
+- Task 3's unknown is answered: a read-only handle sits beside a writer on a directory store; a handle opened before the write keeps its old view, one opened after sees the draft.
+- Task 4 needed no code: closing the writer rewrites the manifest, which the app already watches.
+- Tasks 6 and 7 remain blocked on files.

@@ -151,3 +151,47 @@ export async function searchLots(run: Run, q: string): Promise<LotHit[]> {
   else rows = await run(`MATCH (p:Parcel)-[:IN_DISTRICT]->(d:District) WHERE p.address STARTS WITH $q ${ret} ORDER BY address LIMIT 8`, { q: text });
   return rows.map((r) => ({ taxkey: str(r.taxkey), address: str(r.address), district: str(r.district), lat: Number(r.lat), lon: Number(r.lon) }));
 }
+
+export type ChangedRule = { rule: string; district: string; kind: string; metric: string | null; use: string | null; before: string; after: string;
+  unit: string | null; sections: string[]; page: number; lotsInZone: number };
+export type ChangedLot = { taxkey: string; address: string; district: string; before: number; after: number; lat: number; lon: number };
+export type Diff = { hasDraft: boolean; changed: ChangedRule[]; lots: ChangedLot[]; unitsBefore: number; unitsAfter: number };
+
+/** What differs between current law and another scenario: the rules that changed, and the lots whose whole-unit arithmetic moves. */
+export async function scenarioDiff(run: Run, other = "draft"): Promise<Diff> {
+  const [has] = await run("MATCH (s:Scenario {name: $other}) RETURN count(s) AS n", { other });
+  if (Number(has?.n ?? 0) === 0) return { hasDraft: false, changed: [], lots: [], unitsBefore: 0, unitsAfter: 0 };
+  // ponytail: rules are paired by name, so a note added or deleted in the vault is not reported; add when the demo needs it.
+  const rules = await run(
+    `MATCH (c:Rule)-[:IN_SCENARIO]->(:Scenario {name: 'current'}), (c)-[:FOR_DISTRICT]->(d:District)
+     MATCH (b:Rule) WHERE b.name = $other + ':' + c.name
+       AND (coalesce(toString(c.value), '') <> coalesce(toString(b.value), '') OR coalesce(c.status, '') <> coalesce(b.status, ''))
+     MATCH (c)-[:CITES]->(s:Section)
+     OPTIONAL MATCH (c)-[:FOR_USE]->(u:Use)
+     RETURN c.name AS rule, d.name AS district, c.kind AS kind, c.metric AS metric, u.name AS use, c.unit AS unit, c.page AS page,
+            c.value AS v0, b.value AS v1, c.status AS s0, b.status AS s1, collect(s.name) AS sections
+     ORDER BY rule`, { other });
+  const zones = [...new Set(rules.map((r) => str(r.district)))];
+  const counts = new Map((await run("MATCH (p:Parcel)-[:IN_DISTRICT]->(d:District) WHERE d.name IN $zones RETURN d.name AS d, count(p) AS n", { zones }))
+    .map((r) => [str(r.d), Number(r.n)]));
+  const changed: ChangedRule[] = rules.map((r) => ({
+    rule: str(r.rule), district: str(r.district), kind: str(r.kind), metric: r.metric ? str(r.metric) : null, use: r.use ? str(r.use) : null,
+    before: r.kind === "dimension" ? String(Number(r.v0)) : str(r.s0), after: r.kind === "dimension" ? String(Number(r.v1)) : str(r.s1),
+    unit: r.unit ? str(r.unit) : null, sections: [...(r.sections as string[])].sort(), page: Number(r.page), lotsInZone: counts.get(str(r.district)) ?? 0,
+  }));
+  // Unit counts are compared only where multi-family is a permitted use in both scenarios and the lot's area is reliable.
+  const lots: ChangedLot[] = (await run(
+    `MATCH (a:Rule {metric: $perUnit})-[:IN_SCENARIO]->(:Scenario {name: 'current'}), (a)-[:FOR_DISTRICT]->(d:District)
+     MATCH (b:Rule) WHERE b.name = $other + ':' + a.name AND b.value <> a.value
+     MATCH (m:Rule {kind: 'use', status: 'permitted'})-[:FOR_DISTRICT]->(d), (m)-[:FOR_USE]->(:Use {name: 'Multi-family dwelling'}),
+           (m)-[:IN_SCENARIO]->(:Scenario {name: 'current'})
+     MATCH (md:Rule {status: 'permitted'}) WHERE md.name = $other + ':' + m.name
+     MATCH (p:Parcel {lot_area_unreliable: false})-[:IN_DISTRICT]->(d) WHERE p.lot_area_sf IS NOT NULL
+     WITH p, d, toInteger(floor(toFloat(p.lot_area_sf) / a.value)) AS before, toInteger(floor(toFloat(p.lot_area_sf) / b.value)) AS after
+     WHERE before <> after
+     RETURN p.taxkey AS taxkey, p.address AS address, d.name AS district, before, after, p.lat AS lat, p.lon AS lon
+     ORDER BY district, address, taxkey`, { other, perUnit: PER_UNIT }))
+    .map((r) => ({ taxkey: str(r.taxkey), address: str(r.address), district: str(r.district), before: Number(r.before), after: Number(r.after),
+                   lat: Number(r.lat), lon: Number(r.lon) }));
+  return { hasDraft: true, changed, lots, unitsBefore: lots.reduce((n, l) => n + l.before, 0), unitsAfter: lots.reduce((n, l) => n + l.after, 0) };
+}
