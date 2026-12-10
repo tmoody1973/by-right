@@ -585,3 +585,16 @@ Corrected: plans 04 and 05 and earlier status notes said the policy panel, propo
 Not checked: `make build` from a fresh clone (needs the raw files); `pip install -r requirements.txt` in an empty environment; the README on a machine without Node 24; Cursor or Codex as the agent.
 
 No license file is in the repository. Tarik decides which.
+
+## Proposed scenario: sheet drafted, waiting on Tarik's check (Dec 10, night)
+
+`data/review/rules-proposed.csv` now holds 39 draft rows read from the City's "Housing Zoning Code Tune-up, Information Packet - Nov. 2026", pp. 22-23. None is checked, so none is in the vault or the store.
+
+- 11 rows: a new maximum number of housing units per building (RS1-RS6 = 1, RT1-RT3 = 2, RT4 = 4, RT5 = 8), from the table on p. 22.
+- 28 rows: the "lot area per dwelling unit, minimum" rule deleted in 20 residential and 8 commercial zones, from p. 23. Value blank; `status` reads `deleted`, a drafting convention.
+
+Two things for Tarik to rule on against the PDF:
+1. RT1. The p. 22 table says RT1-RT3 = 2 units; the p. 23 text lists "RT2-RT3 at 2 units" and does not name RT1.
+2. LB2. The packet's worked example on p. 19 says LB2 requires 1,200 sq. ft. per unit. The checked sheet and the store say 800 (s. 295-605-2, printed p. 824). One of the two is wrong, or the packet's example is loose.
+
+Not built: loading a second scenario. The vault builder handles one scenario per run and the what-if comparison assumes the per-unit rule exists on both sides; a deleted rule and a unit cap need a ruling on how "units" is computed. The packet describes the rest of its changes (new home types, heights by story, setbacks) in prose without a value per zone, so no rows were drafted for them.
