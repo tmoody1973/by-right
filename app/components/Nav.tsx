@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const VIEWS = [{ key: "lot", href: "/", label: "Lot" }, { key: "find", href: "/find", label: "Find lots" }, { key: "whatif", href: "/whatif", label: "What-if" }, { key: "graph", href: "/graph", label: "Graph" }] as const;
+const VIEWS = [{ key: "lot", href: "/", label: "Lot" }, { key: "find", href: "/find", label: "Find lots" }, { key: "whatif", href: "/whatif", label: "What-if" }, { key: "ask", href: "/ask", label: "Ask" }, { key: "graph", href: "/graph", label: "Graph" }] as const;
 
 export default function Nav({ current }: { current: (typeof VIEWS)[number]["key"] }) {
   return (

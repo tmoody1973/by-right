@@ -42,3 +42,6 @@ next-env.d.ts
 
 # copied from node_modules at build time
 /public/maplibre-gl-worker.mjs
+
+# embedding model downloaded on first question
+.cache/

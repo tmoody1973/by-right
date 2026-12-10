@@ -519,3 +519,24 @@ Found while checking: 2,475 of those 2,885 lots have no usable lot area in MPROP
 F3 parts not built, both blocked on data: distance to transit (no stops loaded) and a scenario switch (only current law is in the committed store). The screen says transit is not offered.
 
 Not checked: the production build locally (not run, so as not to rebuild under a running what-if session; CI runs it); clicking through from a result to the Lot screen in the browser (my script's selector was ambiguous; the link is a plain `/?lot=` address the Lot screen already reads); the export file's contents; searches over 30,000 matches on the map (capped, with a note); phone widths; color-blind check of blue on grey. The list and the export hold the first 200 by address, not all matches.
+
+## Ask in plain words, keyless layer (Dec 10, evening)
+
+Type a question; the app turns it into a vector on this computer (bge-small-en-v1.5 through `@huggingface/transformers` 4.3.2, no key), Relate's vector index returns the three nearest code sections, and the same statement walks to the rules that cite each section for the lot's zone. Screen at `/ask`, linked from the Lot panel.
+
+| Check | Result |
+| --- | --- |
+| App tests | 43 pass (4 new, written first and seen failing) |
+| App vectors against the vectors the build stored | similarity above 0.98 for all 6 sections, so both sides use the same model |
+| "How tall can a building be?" on an LB2 lot | s. 295-605-2 first (0.80), showing LB2 height 18 to 60 ft and 800 sf per unit |
+| Empty question, bad tax key | refused with status 400 |
+| Real browser (development copy) | three sections drawn with number, page, score and the lot's rules |
+
+Known limits:
+- Ranking is weak. Scores for four test questions all fell between 0.76 and 0.82, because only six short section summaries exist to match against. "Can I build a duplex?" ranks a design table first, not a use table. Searching the five housing-type vectors as well (index `use_embedding` exists) would likely fix that question; not built.
+- The summaries matched are short descriptions written for the review sheets, not the code's text.
+- The first question after a fresh clone downloads a 130 MB model from Hugging Face into `app/.cache/` (about 37 s here). CI downloads it on every run.
+- No map on this screen (the mockup has one). No area plan note (F7): no plan data loaded.
+- The agent panel (OpenUI plus a model with one read-only query tool) is not built: `app/.env.local` does not exist. Tarik adds the key.
+
+Not checked: production build locally (CI runs it); a first question with no network; two first questions at once during the download; phone widths; screen reader.

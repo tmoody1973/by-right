@@ -142,6 +142,7 @@ export default function LotPanel({ path, permitsThrough, forSaleRead, onPick }: 
         </button>
       </div>
       {graph && <GraphPeek path={path} />}
+      <a href={`/ask?lot=${path.lot.taxkey}`} className="text-[14px]">Ask a question about this lot</a>
     </>
   );
 }
