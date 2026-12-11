@@ -675,3 +675,7 @@ Test written first and seen failing (missing export), then passing: a saved exam
 Checked on the public address: each example returns the numbers above; an unknown or hostile scenario name falls back to the draft; reset 403; `DETACH DELETE` refused; all screens 200; memory 930 MB of 2 GB. A scripted Chrome session clicked examples 2 and 4: the headline read "One edit, 2,716 lots change" with orange lots on the map, then "One edit, to what is permitted" with the footer naming `example-rt4`. That check found the radio button lagging behind the click; fixed and redeployed.
 
 Not checked: examples 3 and 4 on the map by eye, the Export button, a phone. The unit totals are lot area divided by the per-unit figure and nothing else; the screen says so.
+
+## Submitted (Dec 10, 2026)
+
+Tarik submitted the entry on Devpost on the evening of Dec 10, 2026, ahead of the Dec 11 deadline. Live copy: https://byright.moodyco.dev. Video: https://youtu.be/nF4Du5yq-lc. The live copy has to stay up through judging.
