@@ -98,6 +98,8 @@ npm run build && npm run start:whatif    # terminal 2: the app, reading the draf
 
 Open http://localhost:3311/whatif. In any editor, open `vault/Rule/RM4-min-lot-area-per-unit-sf.md`, change `value: 1200` to `value: 600` and save. About five seconds later the map shows the 362 lots whose unit arithmetic changes. Press Reset draft to put the note back.
 
+To see the screen without running anything, the live copy has four saved examples to pick from: https://byright.moodyco.dev/whatif. They are illustrations, not proposals by the City, and cannot be changed there.
+
 ![The What-if screen after one edit: 362 lots in orange, the changed rule and its one-line diff](docs/img/what-if.png)
 
 The draft is written to a copy, `store.draft/`, which git ignores. The committed store is never changed. A number you type is an illustration, not a proposal by the City.
@@ -143,6 +145,7 @@ Three questions to try:
 | [`vault/`](vault/) | The law as markdown notes; the source the store's rules are built from. |
 | [`cookbook/sample-store/`](cookbook/sample-store/) | A 248 KB store of 2,021 lots with the whole law graph, for the recipes. |
 | `store.draft/` | Made on your computer by the what-if watcher; ignored by git. |
+| [`store.example/`](store.example/) | `store/` plus four saved what-if examples, each one illustrative edit to a rule note. The [live copy](https://byright.moodyco.dev/whatif) reads this folder so its What-if screen has something to show. Rebuilt with `cd app && npm run examples`. |
 
 **Where it came from**
 
