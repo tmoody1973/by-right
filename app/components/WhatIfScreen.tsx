@@ -8,7 +8,7 @@ import SiteFooter from "./SiteFooter";
 import { CHANGED_COLOR, METRIC_LABEL, UNCHANGED_COLOR } from "@/lib/format";
 import type { ChangedRule, Diff } from "@/lib/queries";
 
-type Answer = Diff & { watcher: { ok: boolean; message: string; at: string } | null; canReset: boolean };
+type Answer = Diff & { scenario: string; examples: { name: string; label: string }[]; watcher: { ok: boolean; message: string; at: string } | null; canReset: boolean };
 type Meta = { sources: Record<string, { downloaded: string }> };
 const POLL_MS = 2000;
 const count = (n: number) => n.toLocaleString("en-US");
@@ -30,6 +30,7 @@ export default function WhatIfScreen() {
   const [points, setPoints] = useState<Points | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [pick, setPick] = useState<string | null>(null); // a saved example, or null for the draft
 
   useEffect(() => {
     const load = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -38,7 +39,7 @@ export default function WhatIfScreen() {
     let stop = false;
     const ask = async () => {
       try {
-        const res = await fetch("/api/diff");
+        const res = await fetch(pick ? `/api/diff?scenario=${encodeURIComponent(pick)}` : "/api/diff");
         const text = await res.text();
         if (stop) return;
         setFailed(!res.ok);
@@ -53,7 +54,7 @@ export default function WhatIfScreen() {
       stop = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [pick]);
   // Parsed only when the text changes, so the map is not redrawn every two seconds.
   const answer = useMemo(() => (raw ? (JSON.parse(raw) as Answer) : null), [raw]);
 
@@ -73,6 +74,8 @@ export default function WhatIfScreen() {
 
   const lots = answer?.lots.length ?? 0;
   const edits = answer?.changed.length ?? 0;
+  const statusOnly = lots === 0 && edits > 0 && (answer?.changed.every((c) => c.kind === "use") ?? false);
+  const examples = answer?.examples ?? [];
   const button = "h-11 cursor-pointer rounded-md border border-ink px-4 text-[15px] font-semibold disabled:cursor-default disabled:opacity-50";
 
   return (
@@ -94,10 +97,21 @@ export default function WhatIfScreen() {
           <div className="flex flex-col gap-1.5">
             <div className="text-[12px] uppercase tracking-[0.04em] text-muted">What-if</div>
             <h1 className="m-0 font-head text-[26px] font-semibold leading-[1.2]">
-              {!answer ? "Reading the draft…" : !answer.hasDraft ? "No draft is running" : edits === 0 ? "No edits yet" : `${edits === 1 ? "One edit" : `${edits} edits`}, ${count(lots)} ${lots === 1 ? "lot changes" : "lots change"}`}
+              {!answer ? "Reading the draft…" : !answer.hasDraft ? "No draft is running" : edits === 0 ? "No edits yet" : statusOnly ? `${edits === 1 ? "One edit" : `${edits} edits`}, to what is permitted` : `${edits === 1 ? "One edit" : `${edits} edits`}, ${count(lots)} ${lots === 1 ? "lot changes" : "lots change"}`}
             </h1>
             <p className="m-0 text-[14px] text-muted">The draft is a working copy of the rule notes on this computer. An edit here is an illustration typed by the person at the keyboard, not a proposal by the City.</p>
           </div>
+          {examples.length > 1 && (
+            <fieldset className="m-0 flex flex-col gap-1.5 rounded-md border border-line p-3">
+              <legend className="px-1 text-[12px] uppercase tracking-[0.04em] text-muted">Saved examples</legend>
+              {examples.map((e) => (
+                <label key={e.name} className="flex cursor-pointer items-center gap-2 text-[14px]">
+                  <input type="radio" name="example" checked={e.name === answer?.scenario} onChange={() => setPick(e.name)} />
+                  <span>{e.label}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           {failed && <div role="alert" className="rounded-md border border-change px-3 py-2 text-[14px]">The draft could not be read. Check that the app is still running.</div>}
           {answer?.watcher && !answer.watcher.ok && <div role="alert" className="rounded-md border border-change px-3 py-2 text-[14px]">{answer.watcher.message} The map shows the last draft that was accepted.</div>}
           {answer && !answer.hasDraft && (
@@ -133,7 +147,7 @@ export default function WhatIfScreen() {
             </section>
           )}
           {answer?.hasDraft && !answer.canReset && (
-            <p className="m-0 rounded-md border border-line px-3 py-2 text-[14px]">This is a saved example of one edit, kept with this public copy so the effect can be seen. It cannot be changed here. To try your own edit, run the app on your own computer; the README has the two commands.</p>
+            <p className="m-0 rounded-md border border-line px-3 py-2 text-[14px]">These are saved examples, each one edit to a rule note, kept with this public copy so the effect can be seen. They cannot be changed here. To try your own edit, run the app on your own computer; the README has the two commands.</p>
           )}
           {answer?.hasDraft && (
             <div className="flex flex-wrap gap-2.5">
@@ -144,7 +158,7 @@ export default function WhatIfScreen() {
           {note && <div role="status" className="text-[14px] text-muted">{note}</div>}
         </aside>
       </main>
-      <SiteFooter scenario="draft, compared with current law" mpropDownloaded={meta?.sources.mprop?.downloaded} />
+      <SiteFooter scenario={`${answer?.scenario ?? "draft"}, compared with current law`} mpropDownloaded={meta?.sources.mprop?.downloaded} />
     </div>
   );
 }

@@ -35,6 +35,13 @@ export async function scenarios(run: Run): Promise<string[]> {
   return (await run("MATCH (s:Scenario) RETURN s.name AS name ORDER BY name")).map((r) => str(r.name));
 }
 
+/** Saved what-if examples: scenarios that carry a label. The live draft has none, so it is not listed. */
+export type SavedExample = { name: string; label: string };
+export async function savedExamples(run: Run): Promise<SavedExample[]> {
+  return (await run("MATCH (s:Scenario) WHERE s.label IS NOT NULL RETURN s.name AS name, s.label AS label ORDER BY s.label"))
+    .map((r) => ({ name: str(r.name), label: str(r.label) }));
+}
+
 export async function sources(run: Run): Promise<Record<string, { downloaded: string; through?: string }>> {
   const rows = await run("MATCH (s:Source) RETURN s.name AS name, toString(s.downloaded) AS downloaded, toString(s.through) AS through");
   return Object.fromEntries(rows.map((r) => [str(r.name), { downloaded: str(r.downloaded), ...(r.through ? { through: str(r.through) } : {}) }]));

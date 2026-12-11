@@ -39,8 +39,9 @@ function refusal(r: NoteRule): string | null {
   return null;
 }
 
-/** One pass: read every rule note, refuse the lot if any is unusable, otherwise replace the draft scenario's rules. */
-export async function draftPass(vaultPath: string, storePath: string): Promise<{ rules: number; ms: number }> {
+/** One pass: read every rule note, refuse the lot if any is unusable, otherwise replace the draft scenario's rules.
+ *  A saved example (scripts/build-examples.ts) is the same pass under its own scenario name, with a label for the picker. */
+export async function draftPass(vaultPath: string, storePath: string, scenario = DRAFT, label?: string): Promise<{ rules: number; ms: number }> {
   const started = performance.now();
   const rules = await readVaultRules(vaultPath);
   const problems = rules.map(refusal).filter((p): p is string => p !== null);
@@ -49,8 +50,9 @@ export async function draftPass(vaultPath: string, storePath: string): Promise<{
   const db = Database.open(storePath);
   const conn = db.connect();
   try {
-    await conn.queryAsync("MERGE (:Scenario {name: $draft, body: 'Scenario: draft. A working copy of the rule notes as last saved.'})", { draft: DRAFT });
-    await conn.queryAsync("MATCH (r:Rule)-[:IN_SCENARIO]->(:Scenario {name: $draft}) DETACH DELETE r", { draft: DRAFT });
+    await conn.queryAsync("MERGE (:Scenario {name: $draft, body: 'Scenario: ' + $draft + '. A working copy of the rule notes as last saved.'})", { draft: scenario });
+    if (label) await conn.queryAsync("MATCH (sc:Scenario {name: $draft}) SET sc.label = $label", { draft: scenario, label });
+    await conn.queryAsync("MATCH (r:Rule)-[:IN_SCENARIO]->(:Scenario {name: $draft}) DETACH DELETE r", { draft: scenario });
     await conn.queryAsync(
       `UNWIND $rules AS x
        MATCH (d:District {name: x.district}), (sc:Scenario {name: $draft})
@@ -64,7 +66,7 @@ export async function draftPass(vaultPath: string, storePath: string): Promise<{
        WITH r, x
        UNWIND x.sections AS section
        MATCH (s:Section {name: section})
-       CREATE (r)-[:CITES]->(s)`, { rules: rules as never, draft: DRAFT }); // rows as Relate returned them from the vault
+       CREATE (r)-[:CITES]->(s)`, { rules: rules as never, draft: scenario }); // rows as Relate returned them from the vault
   } finally {
     conn.close();
     db.close();

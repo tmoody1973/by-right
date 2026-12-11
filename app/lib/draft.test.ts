@@ -8,7 +8,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { handleFor, STORE_MARKER } from "./db.ts";
 import { draftPass, resetDraft } from "./draft.ts";
-import { scenarioDiff } from "./queries.ts";
+import { savedExamples, scenarioDiff } from "./queries.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const dir = mkdtempSync(path.join(tmpdir(), "byright-draft-"));
@@ -92,4 +92,19 @@ test("reset puts every edited note back to current law, byte for byte where the 
   assert.equal(readFileSync(NOTE, "utf8"), original);
   await draftPass(vault, store);
   assert.deepEqual((await scenarioDiff(run())).changed, []);
+});
+
+test("a saved example is kept under its own name beside the draft, listed with its label, and changes nothing else", async () => {
+  const before = await currentRules();
+  const rm1 = path.join(vault, "Rule/RM1-min-lot-area-per-unit-sf.md");
+  const was = readFileSync(rm1, "utf8");
+  writeFileSync(rm1, was.replace("value: 2400", "value: 1200"));
+  await draftPass(vault, store, "example-rm1", "RM1: 2,400 to 1,200 sf per home");
+  writeFileSync(rm1, was);
+  const got = await scenarioDiff(run(), "example-rm1");
+  assert.deepEqual(got.changed.map((c) => [c.rule, c.before, c.after]), [["RM1-min-lot-area-per-unit-sf", "2400", "1200"]]);
+  assert.ok(got.lots.length > 0 && got.lots.every((l) => l.district === "RM1"));
+  assert.deepEqual((await scenarioDiff(run())).changed, [], "the draft from the test above is still unedited");
+  assert.deepEqual(await savedExamples(run()), [{ name: "example-rm1", label: "RM1: 2,400 to 1,200 sf per home" }]);
+  assert.equal(await currentRules(), before);
 });
