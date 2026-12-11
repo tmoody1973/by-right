@@ -4,7 +4,7 @@ One empty lot, four people, one graph: Milwaukee's housing zoning law joined to 
 
 **This is an explainer, not an official zoning determination.** For a decision about a real lot, ask the City of Milwaukee's Department of Neighborhood Services.
 
-Built on [Relate](https://relatedb.ai) for the Relate by Neo4j Hackathon (December 2026). Team: Tarik Moody. Live copy, read-only: https://byright.moodyco.dev. Demo video: _link added at submission_.
+Built on [Relate](https://relatedb.ai) for the Relate by Neo4j Hackathon (December 2026). Team: Tarik Moody. Live copy, read-only: https://byright.moodyco.dev. Demo video (1 min 52 s): https://youtu.be/nF4Du5yq-lc.
 
 ![A selected lot with its rule path: parcel, zone, then each rule with its section and page](docs/img/lot-rule-path.png)
 

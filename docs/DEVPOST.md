@@ -17,7 +17,7 @@ One empty lot, four people, one graph: Milwaukee's housing zoning law joined to 
 ## Links
 
 - Repository: https://github.com/tmoody1973/by-right
-- Demo video: _add link after uploading `video/renders/by-right-demo.mp4`_
+- Demo video: https://youtu.be/nF4Du5yq-lc
 - Live demo: https://byright.moodyco.dev (read-only copy; see "Try it" below)
 
 ## Video title and description (for the YouTube upload)
@@ -195,6 +195,7 @@ relate, cypher, next.js, react, typescript, tailwindcss, maplibre, python, panda
 - [x] Live copy deployed: https://byright.moodyco.dev (checked Dec 10: lot lookup, find, ask, graph query, refused write, cookbook, four saved what-if examples)
 - [x] Demo video made: `video/renders/by-right-demo.mp4`, 1 minute 52 seconds, narrated
 - [ ] Tarik has watched and listened to it start to end
-- [ ] Video uploaded somewhere viewable without a login
-- [ ] Video link added to the README and to Devpost
+- [x] Video uploaded: https://youtu.be/nF4Du5yq-lc
+- [x] Video link added to the README and this file
+- [ ] Video link pasted into the Devpost form
 - [ ] Inspiration, Challenges, Accomplishments, What I learned: drafts are in, Tarik edits them into his own voice
