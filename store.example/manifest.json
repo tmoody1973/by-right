@@ -1,0 +1,355 @@
+{
+  "format_version": 9,
+  "next_node_id": 173372,
+  "next_rel_id": 174592,
+  "checkpoint_lsn": 151,
+  "commit_ts": 153,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-19f5837dabd1f78419d506349cd23db2.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 173372,
+      "bytes": 12086628
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-262144-24627c5b30e70b47d6b234a8c141a035.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 174592,
+      "bytes": 2054492
+    }
+  ],
+  "bytes_per_node": 62.92026887007037,
+  "bytes_per_rel": 11.773897799518345,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "import_District_name",
+      "label": "District",
+      "property": "name"
+    },
+    {
+      "name": "import_Parcel_pid",
+      "label": "Parcel",
+      "property": "pid"
+    },
+    {
+      "name": "import_Permit_record_id",
+      "label": "Permit",
+      "property": "record_id"
+    },
+    {
+      "name": "import_Rule_name",
+      "label": "Rule",
+      "property": "name"
+    },
+    {
+      "name": "import_Scenario_name",
+      "label": "Scenario",
+      "property": "name"
+    },
+    {
+      "name": "import_Section_name",
+      "label": "Section",
+      "property": "name"
+    },
+    {
+      "name": "import_Source_name",
+      "label": "Source",
+      "property": "name"
+    },
+    {
+      "name": "import_Use_name",
+      "label": "Use",
+      "property": "name"
+    },
+    {
+      "name": "parcel_location",
+      "label": "Parcel",
+      "property": "location#POINT#parcel_location"
+    },
+    {
+      "name": "parcel_taxkey",
+      "label": "Parcel",
+      "property": "taxkey"
+    },
+    {
+      "name": "section_embedding",
+      "label": "Section",
+      "property": "embedding#VECTOR#section_embedding"
+    },
+    {
+      "name": "use_embedding",
+      "label": "Use",
+      "property": "embedding#VECTOR#use_embedding"
+    }
+  ],
+  "constraints": [],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "parcel_location": {
+        "kind": "Point",
+        "relationship": false,
+        "labels": [
+          "Parcel"
+        ],
+        "properties": [
+          "location"
+        ],
+        "with_properties": []
+      },
+      "parcel_taxkey": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Parcel"
+        ],
+        "properties": [
+          "taxkey"
+        ],
+        "with_properties": []
+      },
+      "section_embedding": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "Section"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": []
+      },
+      "use_embedding": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "Use"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "parcel_location": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "spatial.cartesian-3d.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian-3d.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84-3d.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 180.0
+                },
+                {
+                  "t": "float",
+                  "v": 90.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84-3d.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -180.0
+                },
+                {
+                  "t": "float",
+                  "v": -90.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 180.0
+                },
+                {
+                  "t": "float",
+                  "v": 90.0
+                }
+              ]
+            },
+            "spatial.wgs-84.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -180.0
+                },
+                {
+                  "t": "float",
+                  "v": -90.0
+                }
+              ]
+            }
+          }
+        }
+      },
+      "parcel_taxkey": {},
+      "section_embedding": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 384
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      },
+      "use_embedding": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 384
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      }
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}

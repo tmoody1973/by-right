@@ -37,3 +37,8 @@ video/.hyperframes/
 video/assets/footage/*.mp4
 video/.transcode-cache/
 video/.thumbnails/
+# The saved what-if example shown on the live copy
+!store.example/.relate.lock
+!store.example/.relate.writer
+!store.example/wal/.relate.lock
+!store.example/wal/.relate.writer

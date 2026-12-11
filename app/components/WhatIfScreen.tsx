@@ -132,6 +132,9 @@ export default function WhatIfScreen() {
               <p className="m-0 text-[13px] text-muted">Lot area divided by the per-unit rule, rounded down, where multi-family is a permitted use and MPROP&apos;s lot area is reliable. Setbacks, height, parking and overlay zones are not modeled. Neighborhood boundaries are not loaded, so lots are grouped by zone.</p>
             </section>
           )}
+          {answer?.hasDraft && !answer.canReset && (
+            <p className="m-0 rounded-md border border-line px-3 py-2 text-[14px]">This is a saved example of one edit, kept with this public copy so the effect can be seen. It cannot be changed here. To try your own edit, run the app on your own computer; the README has the two commands.</p>
+          )}
           {answer?.hasDraft && (
             <div className="flex flex-wrap gap-2.5">
               <button type="button" className={`${button} bg-white text-ink`} disabled={edits === 0 || !answer.canReset} onClick={reset}>Reset draft</button>
