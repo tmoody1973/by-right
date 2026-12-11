@@ -46,9 +46,11 @@ The graph is the product, so it has to persist and be inspectable: the web app, 
 
 ## About the project
 
-### Inspiration **(yours)**
+### Inspiration **(draft from the project brief, for Tarik to edit)**
 
-_Why zoning, and why Milwaukee. Two or three sentences in your own words._
+Milwaukee's zoning code decides what can be built on every lot in the city, and it takes a specialist to read it. The answer for one lot depends on its district, a use table, a dimensional table and the sections those tables point to. Those live in a PDF, a map viewer and a property database that don't talk to each other.
+
+The City adopted its Housing Element in 2025, and the code changes that carry it out are in public review now. A change like that alters one value in one table, and it is hard for anyone to say how many lots it touches or where they are. Ask a general AI assistant about a Milwaukee lot and you get a plausible answer with no source; in my test it got 1 of 8 right. I wanted the answer to be something a neighbor could look up and check, with the section and page beside it.
 
 ### What it does
 

@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>By Right thumbnails</title>
+<!-- Open with ?yt (1280x720) or ?devpost (1500x1000). map.png is a crop of the app's Lot screen recording. -->
+<style>
+  @font-face { font-family: "Space Grotesk"; src: url("../assets/fonts/SpaceGrotesk.woff2"); font-weight: 300 700; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1f23; }
+  body { --w: 1280px; --mapx: -150px; font-family: "Space Grotesk", sans-serif; color: #f6f6f3; display: flex; }
+  body.devpost { --w: 1500px; --mapx: -320px; }
+  .text { width: 59%; box-sizing: border-box; padding: 0 0 0 calc(var(--w) * 0.055); display: flex; flex-direction: column; justify-content: center; }
+  .kick { font-size: calc(var(--w) * 0.0215); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #a9b1b9; }
+  .kick b { color: #6c9fe6; font-weight: 600; }
+  h1 { margin: calc(var(--w) * 0.028) 0; font-size: calc(var(--w) * 0.071); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; }
+  h1 span { display: block; white-space: nowrap; }
+  h1 .blue { color: #6c9fe6; }
+  .sub { font-size: calc(var(--w) * 0.0265); line-height: 1.3; color: #dde1e4; font-weight: 500; }
+  .note { margin-top: calc(var(--w) * 0.03); font-size: calc(var(--w) * 0.0145); color: #a9b1b9; }
+  .map { flex: 1; background: url("map.png") var(--mapx) 0 / auto 100% no-repeat; border-left: calc(var(--w) * 0.006) solid #6c9fe6; }
+</style>
+<body>
+  <div class="text">
+    <div class="kick">By Right · <b>Built on Relate</b></div>
+    <h1><span>One empty lot.</span><span>Four people.</span><span class="blue">One graph.</span></h1>
+    <div class="sub">Milwaukee's housing zoning law,<br />joined to all 159,940 lots</div>
+    <div class="note">An explainer, not an official zoning determination</div>
+  </div>
+  <div class="map"></div>
+  <script>if (location.search.includes("devpost")) document.body.classList.add("devpost");</script>
+</body>
