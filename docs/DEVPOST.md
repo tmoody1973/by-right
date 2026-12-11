@@ -79,7 +79,9 @@ No zoning value was typed by a model. Scripts read the code's tables into review
 
 ### Try it
 
-**Live site:** https://byright.moodyco.dev. It is the same app and the same `store/` folder as the repository, running read-only. Type `2120 N 40TH ST` on the Lot screen to follow the video. Find lots, Ask and Graph all work there, and the Graph screen refuses anything that would write. The What-if screen on the live copy explains how to run an edit on your own computer; the edit itself is shown in the video, because a public site that let visitors rewrite the rules would not be read-only.
+**Live site:** https://byright.moodyco.dev. It is the same app as the repository, running read-only. Type `2120 N 40TH ST` on the Lot screen to follow the video. Find lots, Ask and Graph all work there, and the Graph screen refuses anything that would write.
+
+The What-if screen on the live site shows one saved example: the RM4 edit from the video (1,200 to 600 square feet per unit), with the 362 lots it reaches marked on the map. It is an illustration, not a proposal by the City, and it cannot be changed there. To make your own edit, run the app on your computer with the two commands in the README.
 
 **Cookbook:** nine short recipes at https://byright.moodyco.dev/cookbook, in the format of Relate's own cookbook. Each one asks a single zoning question, shows the graph pattern in a sentence, gives the Cypher with a Copy button and shows the recorded result. Six run against a small sample store in the repository (`cookbook/sample-store`, 248 KB) and are re-run on every push: if a recorded result stops matching what Relate returns, the build fails. Three are marked as waiting on data and show no result. To run one yourself:
 
@@ -155,7 +157,7 @@ relate, cypher, next.js, react, typescript, tailwindcss, maplibre, python, panda
 - [x] Store is committed at `store/`
 - [x] Statement of Relate capabilities, third-party tools and AI use (README "Tools used", and above)
 - [x] MIT license
-- [x] Live copy deployed: https://byright.moodyco.dev (checked Dec 10: lot lookup, find, ask, graph query, refused write, cookbook)
+- [x] Live copy deployed: https://byright.moodyco.dev (checked Dec 10: lot lookup, find, ask, graph query, refused write, cookbook, saved what-if example with 362 lots)
 - [x] Demo video made: `video/renders/by-right-demo.mp4`, 1 minute 52 seconds, narrated
 - [ ] Tarik has watched and listened to it start to end
 - [ ] Video uploaded somewhere viewable without a login

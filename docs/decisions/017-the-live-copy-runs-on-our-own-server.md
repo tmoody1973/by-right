@@ -12,7 +12,7 @@
 
 **What we chose and why.** Option 2. Tarik asked for a deploy; Claude picked the server and the container after reading what the machine was running. The container is capped at 2 GB of memory and two processor cores, and the proxy limits each visitor to 20 requests a second, so it cannot starve its neighbours. The reset route for what-if edits is off because the vault path is not set, and the Graph screen refuses writes.
 
-**What we gave up.** The what-if edit does not work on the live copy; the screen there explains how to run it locally, and the video shows it. Updates are manual: copy the code to the server, rebuild, restart. The site shares a machine with other projects.
+**What we gave up.** Visitors cannot make their own what-if edit on the live copy. It shows one saved example instead (the RM4 edit from the video, in `store.example/`, built once from a scratch copy of the rule notes), and the screen says so. That adds a second 14 MB folder to the repository. Updates are manual: copy the code to the server, rebuild, restart. The site shares a machine with other projects.
 
 **How we'll know if this was right.** The site answers at its address through judging, the container stays under its 2 GB cap, and the other sites on the server stay up.
 

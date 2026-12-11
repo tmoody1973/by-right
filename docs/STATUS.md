@@ -648,3 +648,13 @@ Checked against the public address after start:
 Not checked: behaviour under many visitors at once, the site on a phone, whether the server's other sites slowed during the build, and whether the container survives a server reboot (restart policy is set, not tested). One log line, "Server Reference ID did not match", appeared once and looks like a stray automated request; not investigated.
 
 To update: `git archive HEAD | ssh hetzner 'rm -rf /opt/byright && mkdir /opt/byright && tar -x -C /opt/byright'`, then on the server `docker build -t byright:latest /opt/byright`, `docker rm -f byright`, and the `docker run` line from decision 017's commit message. To take it down: `ssh hetzner 'docker rm -f byright'`.
+
+### Saved what-if example on the live copy (Dec 10, 2026, later)
+
+The live What-if screen first showed "No draft is running". It now reads `store.example/`: a copy of `store/` plus a draft scenario, built by `draftPass` from a scratch copy of the vault with one value changed (RM4 minimum lot area per unit, 1,200 to 600). The committed vault still says 1,200 and `store/` is unchanged (`git status` clean on both after the build).
+
+Checked on the public address after the swap: `/api/diff` reports one changed rule, 362 lots, units 2,701 to 5,548, `canReset: false`; the screen shows "One edit, 362 lots change" and the saved-example note; reset returns 403; a `SET` on the Graph screen is refused; the lot lookup still answers under current law; all six screens return 200; memory 914 MB of 2 GB. App tests: 48 of 48 pass. Draft build took 13.3 s on the laptop.
+
+Start script on the server: `/opt/byright-run.sh` (`sh /opt/byright-run.sh prev` rolls back to the image without the example).
+
+Not checked: the map's marked lots by eye (the count comes from the data endpoint and the screen text), and the Export button.
