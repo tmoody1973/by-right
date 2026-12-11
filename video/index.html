@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f6f6f3;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f6f6f3;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- One empty lot, four people, one graph. Scene order and timings: SPEC.md. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="111.8" data-width="1920" data-height="1080">
+      <div id="hook" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="12.9" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="graph" data-composition-id="graph" data-composition-src="compositions/graph.html" data-start="12.9" data-duration="21.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+      <div id="neighbor" data-composition-id="neighbor" data-composition-src="compositions/neighbor.html" data-start="34.2" data-duration="12.9" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 3"></div>
+      <div id="builder" data-composition-id="builder" data-composition-src="compositions/builder.html" data-start="46.6" data-duration="15.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 4"></div>
+      <div id="council" data-composition-id="council" data-composition-src="compositions/council.html" data-start="61.7" data-duration="19.8" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 5"></div>
+      <div id="agent" data-composition-id="agent" data-composition-src="compositions/agent.html" data-start="81" data-duration="18" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 6"></div>
+      <div id="end" data-composition-id="end" data-composition-src="compositions/end.html" data-start="99" data-duration="12.8" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 7"></div>
+      <div id="strip" data-composition-id="strip" data-composition-src="compositions/strip.html" data-start="0" data-duration="111.8" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 20"></div>
+      <!-- vo:start -->
+      <audio id="vo-hook" class="clip" data-start="0.4" data-duration="11.67" data-track-index="6" data-volume="1" src="assets/audio/vo-hook.wav"></audio>
+      <audio id="vo-graph" class="clip" data-start="13.3" data-duration="20.48" data-track-index="6" data-volume="1" src="assets/audio/vo-graph.wav"></audio>
+      <audio id="vo-neighbor" class="clip" data-start="34.6" data-duration="11.41" data-track-index="6" data-volume="1" src="assets/audio/vo-neighbor.wav"></audio>
+      <audio id="vo-builder" class="clip" data-start="47.0" data-duration="14.15" data-track-index="6" data-volume="1" src="assets/audio/vo-builder.wav"></audio>
+      <audio id="vo-council" class="clip" data-start="62.1" data-duration="17.02" data-track-index="6" data-volume="1" src="assets/audio/vo-council.wav"></audio>
+      <audio id="vo-agent" class="clip" data-start="81.4" data-duration="16.18" data-track-index="6" data-volume="1" src="assets/audio/vo-agent.wav"></audio>
+      <audio id="vo-end" class="clip" data-start="99.4" data-duration="11.67" data-track-index="6" data-volume="1" src="assets/audio/vo-end.wav"></audio>
+      <!-- vo:end -->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

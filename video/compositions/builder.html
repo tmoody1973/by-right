@@ -1,0 +1,159 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("assets/fonts/SpaceGrotesk.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: #1b1f23;
+      font-family: Inter, sans-serif;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+    .ground {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      background: #f6f6f3;
+    }
+    .foot {
+      position: absolute;
+      left: 0;
+      top: 850px;
+      width: 1920px;
+      height: 230px;
+      background: #1b1f23;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      overflow: hidden;
+    }
+    .cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: 0 0;
+      box-shadow: 0 0 0 2px #dde1e4, 0 30px 80px rgba(27, 31, 35, 0.18);
+    }
+    .cam video,
+    .cam img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: contain;
+    }
+    .cap span {
+      position: absolute;
+      left: 192px;
+      top: 858px;
+      width: 1536px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      font: 600 46px/1.16 Inter, sans-serif;
+      letter-spacing: -0.01em;
+      color: #f6f6f3;
+    }
+    .card-in {
+      position: absolute;
+      inset: 0;
+      background: #1b1f23;
+      color: #f6f6f3;
+    }
+    .card-who {
+      position: absolute;
+      left: 192px;
+      top: 250px;
+      font: 600 38px/1 Inter, sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6c9fe6;
+    }
+    .card-q {
+      position: absolute;
+      left: 192px;
+      top: 340px;
+      width: 1536px;
+      font: 600 136px/1.04 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .card-q .w {
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="builder" data-width="1920" data-height="1080">
+    <div id="bd-bg" class="clip layer" data-start="0.5" data-duration="15.1" data-track-index="0">
+      <div class="ground"></div>
+      <div class="foot"></div>
+    </div>
+
+    <!-- The real Find screen: the same path walked from the rule back to the lots. -->
+    <div class="stage">
+      <div id="bd-cam" class="cam">
+        <img id="bd-still" class="clip" data-start="2.6" data-duration="5.4" data-track-index="1" src="assets/footage/find-start.png" alt="" />
+        <video id="bd-v1" class="clip" data-start="8" data-duration="4.6" data-media-start="0.3" data-track-index="1" muted playsinline src="assets/footage/find.mp4"></video>
+        <video id="bd-v2" class="clip" data-start="12.6" data-duration="3" data-media-start="8.2" data-track-index="1" muted playsinline src="assets/footage/find.mp4"></video>
+      </div>
+    </div>
+    <div id="bd-c1" class="clip layer cap" data-start="3.3" data-duration="2.4" data-track-index="2"><span>The same path, walked backward</span></div>
+    <div id="bd-c2" class="clip layer cap" data-start="5.9" data-duration="5.4" data-track-index="2"><span>2,885 vacant, city-owned lots permit a two-family home</span></div>
+    <div id="bd-c3" class="clip layer cap" data-start="11.9" data-duration="3.6" data-track-index="2"><span>84 of them are on the City's for-sale list</span></div>
+
+    <div id="bd-card" class="clip layer" data-start="0" data-duration="3.25" data-track-index="3">
+      <div id="bd-card-in" class="card-in">
+        <div id="bd-who" class="card-who">2 of 4 · A builder</div>
+        <div class="card-q"><span class="w">Where</span> <span class="w">else</span> <span class="w">could</span> <span class="w">a</span> <span class="w">duplex</span> <span class="w">go?</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const PH = 850;
+      const cam = (rx, ry, rw, rh) => {
+        const s = Math.min(1920 / rw, PH / rh);
+        return { scale: s, x: Math.max(1920 - 1920 * s, Math.min(0, -rx * s + (1920 - rw * s) / 2)), y: Math.max(PH - 1080 * s, Math.min(0, -ry * s + (PH - rh * s) / 2)) };
+      };
+      const move = (sel, a, b, t, d = 0.7, ease = "power2.inOut") => tl.fromTo(sel, a, { ...b, duration: d, ease, immediateRender: false }, t);
+      const caps = (ids) =>
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          const s = Number(el.dataset.start);
+          const d = Number(el.dataset.duration);
+          tl.fromTo(`#${id} span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, s);
+          tl.fromTo(`#${id} span`, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: "power2.in", immediateRender: false }, s + d - 0.2);
+        });
+      const card = (id, out) => {
+        tl.fromTo(`#${id}-card-in`, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut" }, 0);
+        tl.fromTo(`#${id}-who`, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.3);
+        tl.fromTo(`#${id}-card .w`, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.07, ease: "power2.out" }, 0.5);
+        tl.fromTo(`#${id}-card-in`, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 100%)", duration: 0.45, ease: "power3.in", immediateRender: false }, out);
+      };
+
+      const FILTERS = cam(443, 180, 1477, 654); // map dots and the three tick boxes
+      const RESULT = cam(791, 540, 1129, 500); // "84 lots match" and the zones
+
+      card("bd", 2.75);
+      tl.set("#bd-cam", FILTERS, 0);
+      move("#bd-cam", FILTERS, RESULT, 12.6);
+      caps(["bd-c1", "bd-c2", "bd-c3"]);
+      window.__timelines["builder"] = tl;
+    })();
+  </script>
+</template>

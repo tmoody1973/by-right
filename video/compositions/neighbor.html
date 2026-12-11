@@ -1,0 +1,162 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("assets/fonts/SpaceGrotesk.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: #1b1f23;
+      font-family: Inter, sans-serif;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+    .ground {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      background: #f6f6f3;
+    }
+    .foot {
+      position: absolute;
+      left: 0;
+      top: 850px;
+      width: 1920px;
+      height: 230px;
+      background: #1b1f23;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      overflow: hidden;
+    }
+    .cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: 0 0;
+      box-shadow: 0 0 0 2px #dde1e4, 0 30px 80px rgba(27, 31, 35, 0.18);
+    }
+    .cam video,
+    .cam img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: contain;
+    }
+    .cap span {
+      position: absolute;
+      left: 192px;
+      top: 858px;
+      width: 1536px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      font: 600 46px/1.16 Inter, sans-serif;
+      letter-spacing: -0.01em;
+      color: #f6f6f3;
+    }
+    .card-in {
+      position: absolute;
+      inset: 0;
+      background: #1b1f23;
+      color: #f6f6f3;
+    }
+    .card-who {
+      position: absolute;
+      left: 192px;
+      top: 250px;
+      font: 600 38px/1 Inter, sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6c9fe6;
+    }
+    .card-q {
+      position: absolute;
+      left: 192px;
+      top: 340px;
+      width: 1536px;
+      font: 600 136px/1.04 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .card-q .w {
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="neighbor" data-width="1920" data-height="1080">
+    <div id="nb-bg" class="clip layer" data-start="0.5" data-duration="12.4" data-track-index="0">
+      <div class="ground"></div>
+      <div class="foot"></div>
+    </div>
+
+    <!-- The real Lot screen: search the address, read zone, rules and the sections that say so. -->
+    <div class="stage">
+      <div id="nb-cam" class="cam">
+        <video id="nb-v1" class="clip" data-start="2.6" data-duration="1.8" data-media-start="1.9" data-track-index="1" muted playsinline src="assets/footage/lot.mp4"></video>
+        <video id="nb-v2" class="clip" data-start="4.4" data-duration="3.4" data-media-start="6.4" data-playback-rate="2" data-track-index="1" muted playsinline src="assets/footage/lot.mp4"></video>
+        <video id="nb-v3" class="clip" data-start="7.8" data-duration="1" data-media-start="15.3" data-track-index="1" muted playsinline src="assets/footage/lot.mp4"></video>
+        <video id="nb-v4" class="clip" data-start="8.8" data-duration="4.1" data-media-start="19.8" data-track-index="1" muted playsinline src="assets/footage/lot.mp4"></video>
+      </div>
+    </div>
+    <div id="nb-c1" class="clip layer cap" data-start="3" data-duration="2.2" data-track-index="2"><span>Search the address</span></div>
+    <div id="nb-c2" class="clip layer cap" data-start="5.6" data-duration="3.3" data-track-index="2"><span>Zone RT4. Vacant, city-owned, on the City's for-sale list.</span></div>
+    <div id="nb-c4" class="clip layer cap" data-start="9.1" data-duration="3.7" data-track-index="2"><span>Single-family and two-family: permitted, with section and page</span></div>
+
+    <div id="nb-card" class="clip layer" data-start="0" data-duration="3.25" data-track-index="3">
+      <div id="nb-card-in" class="card-in">
+        <div id="nb-who" class="card-who">1 of 4 · A neighbor</div>
+        <div class="card-q"><span class="w">What</span> <span class="w">could</span> <span class="w">be</span> <span class="w">built</span><br /><span class="w">next</span> <span class="w">door?</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const PH = 850;
+      const cam = (rx, ry, rw, rh) => {
+        const s = Math.min(1920 / rw, PH / rh);
+        return { scale: s, x: Math.max(1920 - 1920 * s, Math.min(0, -rx * s + (1920 - rw * s) / 2)), y: Math.max(PH - 1080 * s, Math.min(0, -ry * s + (PH - rh * s) / 2)) };
+      };
+      const move = (sel, a, b, t, d = 0.7, ease = "power2.inOut") => tl.fromTo(sel, a, { ...b, duration: d, ease, immediateRender: false }, t);
+      const caps = (ids) =>
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          const s = Number(el.dataset.start);
+          const d = Number(el.dataset.duration);
+          tl.fromTo(`#${id} span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, s);
+          tl.fromTo(`#${id} span`, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: "power2.in", immediateRender: false }, s + d - 0.2);
+        });
+      const card = (id, out) => {
+        tl.fromTo(`#${id}-card-in`, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut" }, 0);
+        tl.fromTo(`#${id}-who`, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.3);
+        tl.fromTo(`#${id}-card .w`, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.07, ease: "power2.out" }, 0.5);
+        tl.fromTo(`#${id}-card-in`, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 100%)", duration: 0.45, ease: "power3.in", immediateRender: false }, out);
+      };
+
+      const SEARCH = cam(960, 0, 960, 425); // the address box, large enough to read the typing
+      const LOT = cam(620, 140, 1300, 575); // the lot on the map, its zone and the first rules
+      const RULES = cam(1100, 320, 820, 363); // permitted uses and lot minimums, large
+
+      card("nb", 2.75);
+      tl.set("#nb-cam", SEARCH, 0);
+      move("#nb-cam", SEARCH, LOT, 5.8);
+      move("#nb-cam", LOT, RULES, 8.7);
+      caps(["nb-c1", "nb-c2", "nb-c4"]);
+      window.__timelines["neighbor"] = tl;
+    })();
+  </script>
+</template>

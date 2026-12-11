@@ -1,0 +1,248 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("assets/fonts/SpaceGrotesk.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: #1b1f23;
+      font-family: Inter, sans-serif;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+    .ground {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      background: #f6f6f3;
+    }
+    .foot {
+      position: absolute;
+      left: 0;
+      top: 850px;
+      width: 1920px;
+      height: 230px;
+      background: #1b1f23;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      overflow: hidden;
+    }
+    .cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: 0 0;
+      box-shadow: 0 0 0 2px #dde1e4, 0 30px 80px rgba(27, 31, 35, 0.18);
+    }
+    .cam video,
+    .cam img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: contain;
+    }
+    .cap span {
+      position: absolute;
+      left: 192px;
+      top: 858px;
+      width: 1536px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      font: 600 46px/1.16 Inter, sans-serif;
+      letter-spacing: -0.01em;
+      color: #f6f6f3;
+    }
+    .card-in {
+      position: absolute;
+      inset: 0;
+      background: #1b1f23;
+      color: #f6f6f3;
+    }
+    .card-who {
+      position: absolute;
+      left: 192px;
+      top: 250px;
+      font: 600 38px/1 Inter, sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6c9fe6;
+    }
+    .card-q {
+      position: absolute;
+      left: 192px;
+      top: 340px;
+      width: 1536px;
+      font: 600 136px/1.04 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .card-q .w {
+      display: inline-block;
+    }
+    .co-file {
+      position: absolute;
+      left: 192px;
+      top: 56px;
+      width: 1000px;
+      height: 738px;
+      background: #ffffff;
+      border: 2px solid #dde1e4;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .co-path {
+      height: 70px;
+      padding: 0 30px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid #eef1f4;
+      font: 500 28px/1 "JetBrains Mono", monospace;
+      color: #56606b;
+      white-space: nowrap;
+    }
+    .co-lines {
+      padding: 18px 30px;
+      font: 500 30px/46px "JetBrains Mono", monospace;
+      white-space: pre;
+    }
+    .co-lines div {
+      height: 46px;
+    }
+    .co-hit {
+      position: relative;
+    }
+    .co-old {
+      display: inline-block;
+    }
+    .co-new {
+      display: inline-block;
+      margin-left: 22px;
+      font-weight: 700;
+      color: #d9730d;
+    }
+    .co-strike {
+      position: absolute;
+      left: 126px;
+      top: 22px;
+      width: 76px;
+      height: 4px;
+      background: #d9730d;
+      transform-origin: 0 50%;
+    }
+    .co-notes {
+      position: absolute;
+      left: 1250px;
+      top: 56px;
+      width: 480px;
+    }
+    .co-note {
+      position: absolute;
+      left: 0;
+      width: 480px;
+      font: 600 34px/1.2 Inter, sans-serif;
+      color: #1b58b8;
+    }
+  </style>
+  <div id="root" data-composition-id="council" data-width="1920" data-height="1080">
+    <div id="co-bg" class="clip layer" data-start="0.5" data-duration="19.3" data-track-index="0">
+      <div class="ground"></div>
+      <div class="foot"></div>
+    </div>
+
+    <!-- The rule note exactly as it is in the repo. Only the 600 is the video's illustration. -->
+    <div id="co-note" class="clip layer" data-start="2.7" data-duration="6.5" data-track-index="1">
+      <div class="co-file">
+        <div class="co-path">vault/Rule/RM4-min-lot-area-per-unit-sf.md</div>
+        <div class="co-lines"><div>---</div><div>kind: dimension</div><div>metric: min_lot_area_per_unit_sf</div><div class="co-hit"><span class="co-old">value: 1200</span><span id="co-new" class="co-new">600</span><span id="co-strike" class="co-strike"></span></div><div>unit: sf</div><div>page: 786</div><div>FOR_DISTRICT:</div><div>  - "[[District/RM4]]"</div><div>IN_SCENARIO:</div><div>  - "[[Scenario/current]]"</div><div>CITES:</div><div>  - "[[Section/295-505-2]]"</div><div>---</div><div>min_lot_area_per_unit_sf in RM4: 1200 sf.</div></div>
+      </div>
+      <div class="co-notes">
+        <div class="co-note" style="top: 222px">← the rule's value</div>
+        <div class="co-note" style="top: 406px">← link to its zone</div>
+        <div class="co-note" style="top: 498px">← link to its scenario</div>
+        <div class="co-note" style="top: 590px">← link to the section that says so</div>
+      </div>
+    </div>
+    <div id="co-c1" class="clip layer cap" data-start="2.9" data-duration="3.5" data-track-index="2"><span>Rules are text notes. Relate reads them as a graph.</span></div>
+    <div id="co-c2" class="clip layer cap" data-start="6.6" data-duration="3.2" data-track-index="2"><span>Change one number. An illustration, not a City proposal.</span></div>
+
+    <!-- The real What-if screen, before and after the note is saved. -->
+    <div class="stage">
+      <div id="co-cam" class="cam">
+        <video id="co-v1" class="clip" data-start="9.2" data-duration="3" data-media-start="0.5" data-track-index="1" muted playsinline src="assets/footage/whatif.mp4"></video>
+        <!-- the wait for the page to show the rebuilt draft is cut here; see SPEC.md -->
+        <video id="co-v2" class="clip" data-start="12.2" data-duration="4.4" data-media-start="11.1" data-track-index="1" muted playsinline src="assets/footage/whatif.mp4"></video>
+        <video id="co-v3" class="clip" data-start="16.6" data-duration="3.2" data-media-start="18" data-track-index="1" muted playsinline src="assets/footage/whatif.mp4"></video>
+      </div>
+    </div>
+    <div id="co-c3" class="clip layer cap" data-start="10" data-duration="3.3" data-track-index="2"><span>Save. A draft copy, rebuilt in about 4 seconds.</span></div>
+    <div id="co-c4" class="clip layer cap" data-start="13.5" data-duration="3.2" data-track-index="2"><span>362 lots change. The committed graph is never written.</span></div>
+    <div id="co-c5" class="clip layer cap" data-start="16.9" data-duration="2.9" data-track-index="2"><span>Unit arithmetic on those lots: 2,701 becomes 5,548</span></div>
+
+    <div id="co-card" class="clip layer" data-start="0" data-duration="3.25" data-track-index="3">
+      <div id="co-card-in" class="card-in">
+        <div id="co-who" class="card-who">3 of 4 · A council member</div>
+        <div class="card-q"><span class="w">Which</span> <span class="w">lots</span> <span class="w">would</span> <span class="w">one</span> <span class="w">change</span> <span class="w">reach?</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const PH = 850;
+      const cam = (rx, ry, rw, rh) => {
+        const s = Math.min(1920 / rw, PH / rh);
+        return { scale: s, x: Math.max(1920 - 1920 * s, Math.min(0, -rx * s + (1920 - rw * s) / 2)), y: Math.max(PH - 1080 * s, Math.min(0, -ry * s + (PH - rh * s) / 2)) };
+      };
+      const FIT = { scale: PH / 1080, x: (1920 - (1920 * PH) / 1080) / 2, y: 0 };
+      const move = (sel, a, b, t, d = 0.7, ease = "power2.inOut") => tl.fromTo(sel, a, { ...b, duration: d, ease, immediateRender: false }, t);
+      const caps = (ids) =>
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          const s = Number(el.dataset.start);
+          const d = Number(el.dataset.duration);
+          tl.fromTo(`#${id} span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, s);
+          tl.fromTo(`#${id} span`, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: "power2.in", immediateRender: false }, s + d - 0.2);
+        });
+      const card = (id, out) => {
+        tl.fromTo(`#${id}-card-in`, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut" }, 0);
+        tl.fromTo(`#${id}-who`, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.3);
+        tl.fromTo(`#${id}-card .w`, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.07, ease: "power2.out" }, 0.5);
+        tl.fromTo(`#${id}-card-in`, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 100%)", duration: 0.45, ease: "power3.in", immediateRender: false }, out);
+      };
+
+      const CHANGE = cam(640, 140, 1280, 567); // "One edit, 362 lots change" and the changed rule
+      const EFFECT = cam(640, 500, 1280, 567); // lots affected by zone, and the unit arithmetic
+
+      card("co", 2.75);
+      // the note: its links light up one by one, then the number changes
+      tl.fromTo("#co-note .co-note", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.45, ease: "power3.out" }, 3.6);
+      tl.fromTo("#co-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.22, ease: "power2.out" }, 6.9);
+      tl.fromTo("#co-new", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, 7.1);
+
+      tl.set("#co-cam", FIT, 0);
+      // the footage frame stays hidden until the What-if screen is on
+      tl.fromTo("#co-cam", { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 9.2);
+      move("#co-cam", FIT, CHANGE, 12.9);
+      move("#co-cam", CHANGE, EFFECT, 16.9);
+      caps(["co-c1", "co-c2", "co-c3", "co-c4", "co-c5"]);
+      window.__timelines["council"] = tl;
+    })();
+  </script>
+</template>

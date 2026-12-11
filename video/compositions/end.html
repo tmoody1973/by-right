@@ -1,0 +1,172 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("assets/fonts/SpaceGrotesk.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: #1b1f23;
+      font-family: Inter, sans-serif;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+    .ground {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      background: #f6f6f3;
+    }
+    .foot {
+      position: absolute;
+      left: 0;
+      top: 850px;
+      width: 1920px;
+      height: 230px;
+      background: #1b1f23;
+    }
+    .cap span {
+      position: absolute;
+      left: 192px;
+      top: 858px;
+      width: 1536px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      font: 600 46px/1.16 Inter, sans-serif;
+      letter-spacing: -0.01em;
+      color: #f6f6f3;
+    }
+    .en-three {
+      position: absolute;
+      left: 192px;
+      top: 60px;
+      width: 1536px;
+      font: 600 88px/1.05 "Space Grotesk", sans-serif;
+      letter-spacing: -0.035em;
+      white-space: nowrap;
+    }
+    .en-three .l {
+      display: inline-block;
+      margin-right: 22px;
+    }
+    .en-three .l:last-child {
+      color: #1b58b8;
+    }
+    .en-how {
+      position: absolute;
+      left: 192px;
+      top: 206px;
+      font: 600 30px/1 Inter, sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #1b58b8;
+    }
+    .en-row {
+      position: absolute;
+      left: 192px;
+      width: 1536px;
+      height: 124px;
+      box-sizing: border-box;
+      border-top: 3px solid #dde1e4;
+      display: flex;
+      align-items: center;
+    }
+    .en-row b {
+      flex: 0 0 860px;
+      font: 600 58px/1 "Space Grotesk", sans-serif;
+      letter-spacing: -0.025em;
+    }
+    .en-row span {
+      font: 500 34px/1.2 Inter, sans-serif;
+      color: #56606b;
+    }
+    .en-mark {
+      position: absolute;
+      left: 192px;
+      top: 130px;
+      font: 600 250px/1 "Space Grotesk", sans-serif;
+      letter-spacing: -0.045em;
+      white-space: nowrap;
+    }
+    .en-mark span {
+      display: inline-block;
+    }
+    .en-what {
+      position: absolute;
+      left: 192px;
+      top: 430px;
+      width: 1536px;
+      font: 500 58px/1.15 Inter, sans-serif;
+      color: #56606b;
+    }
+    .en-where {
+      position: absolute;
+      left: 192px;
+      top: 590px;
+      display: flex;
+      gap: 60px;
+      align-items: center;
+      font: 500 44px/1 "JetBrains Mono", monospace;
+    }
+    .en-where b {
+      font: 600 44px/1 Inter, sans-serif;
+      color: #1b58b8;
+    }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+    <div id="en-bg" class="clip layer" data-start="0" data-duration="12.8" data-track-index="0">
+      <div class="ground"></div>
+      <div class="foot"></div>
+    </div>
+
+    <!-- The recap: each line is something the film showed Relate doing. -->
+    <div id="en-t1" class="clip layer" data-start="0" data-duration="8.5" data-track-index="1">
+      <div class="en-three"><span class="l">One lot.</span><span class="l">Four people.</span><span class="l">One graph.</span></div>
+      <div id="en-how" class="en-how">How By Right uses Relate</div>
+      <div class="en-row" style="top: 268px"><b>Runs inside the app</b><span>no database server to start</span></div>
+      <div class="en-row" style="top: 392px"><b>The graph is one folder</b><span>store/, 14 MB, committed to git</span></div>
+      <div class="en-row" style="top: 516px"><b>Rules are text notes</b><span>edit one and Relate rebuilds a draft copy</span></div>
+      <div class="en-row" style="top: 640px"><b>An AI agent reads it too</b><span>the same folder, read-only, over MCP</span></div>
+    </div>
+    <div id="en-c1" class="clip layer cap" data-start="0.3" data-duration="8.2" data-track-index="2"><span>The same graph answered all four</span></div>
+
+    <div id="en-t2" class="clip layer" data-start="8.5" data-duration="4.3" data-track-index="1">
+      <div class="en-mark"><span>B</span><span>y</span><span>&nbsp;</span><span>R</span><span>i</span><span>g</span><span>h</span><span>t</span></div>
+      <div id="en-what" class="en-what">Milwaukee's housing zoning law, joined to every lot</div>
+      <div id="en-where" class="en-where"><b>Built on Relate</b><span>github.com/tmoody1973/by-right</span></div>
+    </div>
+    <div id="en-c2" class="clip layer cap" data-start="8.7" data-duration="4.1" data-track-index="2"><span>Open source. The graph is in the repo, at store/</span></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      // three statements land with the voice, then the four things Relate did, one row at a time
+      [0.4, 1.5, 2.9].forEach((t, i) => tl.fromTo(`#en-t1 .l:nth-child(${i + 1})`, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, t));
+      tl.fromTo("#en-how", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 3.3);
+      tl.fromTo("#en-t1 .en-row", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.55, ease: "power3.out" }, 3.5);
+      // the name is set letter by letter, then the two lines under it
+      tl.fromTo("#en-t2 .en-mark span", { opacity: 0.25, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.09, ease: "power2.out" }, 8.5);
+      tl.fromTo("#en-what", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 9.5);
+      tl.fromTo("#en-where", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 10);
+
+      const cap = (id) => {
+        const el = document.getElementById(id);
+        const s = Number(el.dataset.start);
+        tl.fromTo(`#${id} span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, s);
+        return s + Number(el.dataset.duration);
+      };
+      const out = cap("en-c1");
+      tl.fromTo("#en-c1 span", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: "power2.in", immediateRender: false }, out - 0.2);
+      cap("en-c2"); // the last line holds to the end
+      window.__timelines["end"] = tl;
+    })();
+  </script>
+</template>

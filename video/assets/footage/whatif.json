@@ -1,0 +1,34 @@
+{
+  "clip": "whatif",
+  "seconds": 22.74,
+  "frames": 390,
+  "marks": {
+    "start": {
+      "t": 0.02,
+      "h1": "No edits yet"
+    },
+    "saved": {
+      "t": 2.22
+    },
+    "answered": {
+      "t": 11.62,
+      "h1": "One edit, 362 lots change",
+      "card": {
+        "x": 1357,
+        "y": 359,
+        "w": 527,
+        "h": 395
+      }
+    },
+    "scrolled": {
+      "t": 18.73,
+      "affected": {
+        "x": 1357,
+        "y": 730,
+        "w": 527,
+        "h": 330
+      },
+      "text": "Lots affected, by zone RM4 362 Units by lot-area arithmetic on these lots: 2,701 → 5,548. Lot area divided by the per-unit rule, rounded down, where multi-family is a permitted use and MPROP's lot area is reliable. Setbacks, height, parking and overlay zones are not modeled. Neighborhood boundaries are not loaded, so lots are grouped by zone."
+    }
+  }
+}

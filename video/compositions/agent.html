@@ -1,0 +1,278 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("assets/fonts/SpaceGrotesk.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: #1b1f23;
+      font-family: Inter, sans-serif;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+    .ground {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      background: #f6f6f3;
+    }
+    .foot {
+      position: absolute;
+      left: 0;
+      top: 850px;
+      width: 1920px;
+      height: 230px;
+      background: #1b1f23;
+    }
+    .cap span {
+      position: absolute;
+      left: 192px;
+      top: 858px;
+      width: 1536px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      font: 600 46px/1.16 Inter, sans-serif;
+      letter-spacing: -0.01em;
+      color: #f6f6f3;
+    }
+    .card-in {
+      position: absolute;
+      inset: 0;
+      background: #1b1f23;
+      color: #f6f6f3;
+    }
+    .card-who {
+      position: absolute;
+      left: 192px;
+      top: 250px;
+      font: 600 38px/1 Inter, sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6c9fe6;
+    }
+    .card-q {
+      position: absolute;
+      left: 192px;
+      top: 340px;
+      width: 1536px;
+      font: 600 136px/1.04 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .card-q .w {
+      display: inline-block;
+    }
+    .ag-cmd {
+      position: absolute;
+      left: 192px;
+      top: 56px;
+      width: 1536px;
+      height: 84px;
+      padding: 0 30px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      background: #1b1f23;
+      border-radius: 14px;
+      font: 500 34px/1 "JetBrains Mono", monospace;
+      color: #f6f6f3;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .ag-cmd i {
+      font-style: normal;
+      color: #6c9fe6;
+      margin-right: 22px;
+    }
+    .ag-lab {
+      position: absolute;
+      left: 192px;
+      font: 600 28px/1 Inter, sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #1b58b8;
+    }
+    .ag-q {
+      position: absolute;
+      left: 192px;
+      top: 204px;
+      width: 1536px;
+      font: 500 36px/1.25 Inter, sans-serif;
+    }
+    .ag-code {
+      position: absolute;
+      left: 192px;
+      top: 356px;
+      width: 1536px;
+      padding: 22px 30px;
+      box-sizing: border-box;
+      background: #1b1f23;
+      border-radius: 14px;
+      font: 500 25px/1.5 "JetBrains Mono", monospace;
+      color: #e8eaec;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .ag-code div {
+      display: block;
+    }
+    .ag-code .gap {
+      height: 14px;
+    }
+    .ag-a {
+      position: absolute;
+      left: 192px;
+      top: 664px;
+      width: 1536px;
+      font: 600 40px/1.15 "Space Grotesk", sans-serif;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .ag-a b {
+      color: #1b58b8;
+    }
+    .ag-note {
+      position: absolute;
+      left: 192px;
+      top: 734px;
+      font: 500 28px/1 Inter, sans-serif;
+      color: #56606b;
+    }
+    .ag-col {
+      position: absolute;
+      top: 270px;
+      width: 700px;
+    }
+    .ag-col span {
+      display: block;
+      font: 600 40px/1 Inter, sans-serif;
+      color: #56606b;
+    }
+    .ag-col b {
+      display: block;
+      margin-top: 18px;
+      font: 600 220px/1 "Space Grotesk", sans-serif;
+      letter-spacing: -0.04em;
+    }
+    .ag-col b small {
+      font: 500 84px/1 "Space Grotesk", sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .ag-with {
+      left: 192px;
+    }
+    .ag-with b {
+      color: #1b58b8;
+    }
+    .ag-without {
+      left: 1030px;
+    }
+    .ag-without b {
+      color: #56606b;
+    }
+    .ag-proof {
+      position: absolute;
+      left: 192px;
+      top: 180px;
+      width: 1536px;
+      font: 500 36px/1.3 Inter, sans-serif;
+      color: #56606b;
+    }
+    .ag-proof code {
+      font: 500 32px/1 "JetBrains Mono", monospace;
+      color: #1b1f23;
+    }
+  </style>
+  <div id="root" data-composition-id="agent" data-width="1920" data-height="1080">
+    <div id="ag-bg" class="clip layer" data-start="0.5" data-duration="17.5" data-track-index="0">
+      <div class="ground"></div>
+      <div class="foot"></div>
+    </div>
+
+    <!-- The command is the one in the repo's .mcp.json. -->
+    <div id="ag-run" class="clip layer" data-start="2.7" data-duration="15.3" data-track-index="1">
+      <div id="ag-cmd" class="ag-cmd"><i>$</i>relate serve --mcp stdio --database ./store --read-only</div>
+    </div>
+
+    <!-- A real run, recorded Dec 10, 2026 and kept in capture/agent-run.json: the question, two of the
+         three queries the agent wrote (wrapped, otherwise as it sent them) and its answer line. -->
+    <div id="ag-live" class="clip layer" data-start="5.2" data-duration="7.4" data-track-index="2">
+      <div id="ag-l1" class="ag-lab" style="top: 164px">Asked</div>
+      <div id="ag-q" class="ag-q">Is a two-family home allowed on the lot with Milwaukee tax key 3480615000, and which section of the zoning code says so?</div>
+      <div id="ag-l2" class="ag-lab" style="top: 316px">Queries the agent wrote (2 of 3)</div>
+      <div id="ag-code" class="ag-code">
+        <div class="ln">MATCH (p:Parcel {taxkey:'3480615000'}) OPTIONAL MATCH (p)-[:IN_DISTRICT]-&gt;(d)</div>
+        <div class="ln">RETURN p{.*, location:null} AS p, d{.*} AS d</div>
+        <div class="gap"></div>
+        <div class="ln">MATCH (r:Rule)-[:FOR_DISTRICT]-&gt;(:District {name:'RT4'})</div>
+        <div class="ln">OPTIONAL MATCH (r)-[:FOR_USE]-&gt;(u:Use) OPTIONAL MATCH (r)-[:CITES]-&gt;(s:Section)</div>
+        <div class="ln">OPTIONAL MATCH (r)-[:IN_SCENARIO]-&gt;(sc:Scenario) RETURN r{.*}, u.name, collect(s.name), sc.name</div>
+      </div>
+      <div id="ag-l3" class="ag-lab" style="top: 624px">It answered</div>
+      <div id="ag-a" class="ag-a">Yes, a two-family dwelling is permitted (RT4), under <b>s. 295-503-1</b>.</div>
+      <div id="ag-note" class="ag-note">Recorded Dec 10, 2026 · Claude Sonnet 5.5 · 4 calls to Relate · 7.5 s</div>
+    </div>
+
+    <!-- The scores are cookbook/agent-eval/results.md. -->
+    <div id="ag-score" class="clip layer" data-start="12.6" data-duration="5.4" data-track-index="2">
+      <div id="ag-proof" class="ag-proof">Eight zoning questions with known answers. Rerun it: <code>cookbook/agent-eval/run.py</code></div>
+      <div id="ag-with" class="ag-col ag-with"><span>With the graph</span><b>8 <small>of 8</small></b></div>
+      <div id="ag-without" class="ag-col ag-without"><span>Without it</span><b>1 <small>of 8</small></b></div>
+    </div>
+    <div id="ag-c1" class="clip layer cap" data-start="2.85" data-duration="2.45" data-track-index="4"><span>The same folder, served read-only</span></div>
+    <div id="ag-c2" class="clip layer cap" data-start="5.5" data-duration="5.8" data-track-index="4"><span>A recorded run: the agent's own queries, then its answer</span></div>
+    <div id="ag-c4" class="clip layer cap" data-start="11.6" data-duration="3.3" data-track-index="4"><span>Eight questions with known answers. Same model both times.</span></div>
+    <div id="ag-c5" class="clip layer cap" data-start="15.2" data-duration="2.7" data-track-index="4"><span>Without the graph: one right out of eight</span></div>
+
+    <div id="ag-card" class="clip layer" data-start="0" data-duration="3.25" data-track-index="5">
+      <div id="ag-card-in" class="card-in">
+        <div id="ag-who" class="card-who">4 of 4 · An AI agent</div>
+        <div class="card-q"><span class="w">Does</span> <span class="w">it</span> <span class="w">know</span> <span class="w">the</span> <span class="w">answer?</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const caps = (ids) =>
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          const s = Number(el.dataset.start);
+          const d = Number(el.dataset.duration);
+          tl.fromTo(`#${id} span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, s);
+          tl.fromTo(`#${id} span`, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: "power2.in", immediateRender: false }, s + d - 0.2);
+        });
+      const card = (id, out) => {
+        tl.fromTo(`#${id}-card-in`, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut" }, 0);
+        tl.fromTo(`#${id}-who`, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.3);
+        tl.fromTo(`#${id}-card .w`, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.07, ease: "power2.out" }, 0.5);
+        tl.fromTo(`#${id}-card-in`, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 100%)", duration: 0.45, ease: "power3.in", immediateRender: false }, out);
+      };
+
+      card("ag", 2.75);
+      // the command is typed out: a wipe across one fixed line
+      tl.fromTo("#ag-cmd", { clipPath: "inset(0% 96% 0% 0% round 14px)" }, { clipPath: "inset(0% 0% 0% 0% round 14px)", duration: 1.3, ease: "steps(30)" }, 2.95);
+
+      // the recorded run: question, then the queries line by line, then the answer
+      tl.fromTo("#ag-l1, #ag-q", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 5.3);
+      tl.fromTo("#ag-l2, #ag-code", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 6.1);
+      tl.fromTo("#ag-code .ln", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, stagger: 0.4, ease: "steps(28)" }, 6.3);
+      tl.fromTo("#ag-l3, #ag-a", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.9);
+      tl.fromTo("#ag-note", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 9);
+
+      tl.fromTo("#ag-proof", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 12.7);
+      tl.fromTo("#ag-with", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 13.9);
+      tl.fromTo("#ag-without", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 15.4);
+      caps(["ag-c1", "ag-c2", "ag-c4", "ag-c5"]);
+      window.__timelines["agent"] = tl;
+    })();
+  </script>
+</template>

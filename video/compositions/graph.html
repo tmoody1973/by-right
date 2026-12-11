@@ -1,0 +1,309 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("assets/fonts/SpaceGrotesk.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: #1b1f23;
+      font-family: Inter, sans-serif;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+    .ground {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      background: #f6f6f3;
+    }
+    .foot {
+      position: absolute;
+      left: 0;
+      top: 850px;
+      width: 1920px;
+      height: 230px;
+      background: #1b1f23;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      overflow: hidden;
+    }
+    .cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: 0 0;
+      box-shadow: 0 0 0 2px #dde1e4, 0 30px 80px rgba(27, 31, 35, 0.18);
+    }
+    .cam video,
+    .cam img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: contain;
+    }
+    .cap span {
+      position: absolute;
+      left: 192px;
+      top: 858px;
+      width: 1536px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      font: 600 46px/1.16 Inter, sans-serif;
+      letter-spacing: -0.01em;
+      color: #f6f6f3;
+    }
+    .gr-name {
+      position: absolute;
+      left: 192px;
+      top: 190px;
+      font: 600 190px/1 "Space Grotesk", sans-serif;
+      letter-spacing: -0.04em;
+    }
+    .gr-line {
+      position: absolute;
+      left: 192px;
+      top: 420px;
+      width: 1536px;
+      font: 500 104px/1.05 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .gr-line .w,
+    .gr-name .w {
+      display: inline-block;
+    }
+    .gr-line .accent {
+      color: #1b58b8;
+    }
+    .dia-head {
+      position: absolute;
+      left: 192px;
+      top: 84px;
+      width: 1536px;
+      font: 600 76px/1.05 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .dia-head .w {
+      display: inline-block;
+    }
+    .dia-head .accent {
+      color: #1b58b8;
+    }
+    .dia-line,
+    .dia-seg {
+      position: absolute;
+      top: 435px;
+      height: 4px;
+      transform-origin: 0 50%;
+    }
+    .dia-line {
+      left: 384px;
+      width: 1152px;
+      background: #c9cfd5;
+    }
+    .dia-seg {
+      width: 384px;
+      background: #1b58b8;
+    }
+    .dia-rel {
+      position: absolute;
+      top: 378px;
+      width: 384px;
+      text-align: center;
+      font: 600 32px/1 Inter, sans-serif;
+      color: #1b58b8;
+    }
+    .dia-node {
+      position: absolute;
+      top: 420px;
+      width: 384px;
+      text-align: center;
+    }
+    .dia-node .dot {
+      display: block;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto;
+      box-sizing: border-box;
+      border: 4px solid #c9cfd5;
+      border-radius: 50%;
+      background: #f6f6f3;
+    }
+    .dia-txt {
+      margin-top: 34px;
+    }
+    .dia-txt span {
+      display: block;
+      font: 600 28px/1 Inter, sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #56606b;
+    }
+    .dia-txt b {
+      display: block;
+      margin-top: 16px;
+      font: 600 46px/1.1 "Space Grotesk", sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .dia-txt em {
+      display: block;
+      margin-top: 14px;
+      font: 500 30px/1.2 Inter, sans-serif;
+      font-style: normal;
+      color: #56606b;
+    }
+    .gr-folder {
+      position: absolute;
+      left: 192px;
+      top: 200px;
+      width: 1536px;
+      font: 600 124px/1.04 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .gr-path {
+      position: absolute;
+      left: 192px;
+      top: 520px;
+      display: flex;
+      gap: 56px;
+      align-items: baseline;
+      font: 500 60px/1 "JetBrains Mono", monospace;
+    }
+    .gr-path b {
+      font-weight: 700;
+      color: #1b58b8;
+    }
+    .gr-path span {
+      color: #56606b;
+    }
+    .gr-stats {
+      position: absolute;
+      left: 192px;
+      top: 660px;
+      font: 500 46px/1 Inter, sans-serif;
+      color: #56606b;
+    }
+  </style>
+  <div id="root" data-composition-id="graph" data-width="1920" data-height="1080">
+    <div id="gr-bg" class="clip layer" data-start="0" data-duration="21.8" data-track-index="0">
+      <div class="ground"></div>
+      <div class="foot"></div>
+    </div>
+
+    <div id="gr-t1" class="clip layer" data-start="0" data-duration="2.9" data-track-index="1">
+      <div class="gr-name"><span class="w">By</span> <span class="w">Right</span></div>
+      <div class="gr-line">
+        <span class="w">puts</span> <span class="w">that</span> <span class="w">law</span> <span class="w">in</span> <span class="w">a</span> <span class="w accent">graph</span>
+      </div>
+    </div>
+    <div id="gr-c1" class="clip layer cap" data-start="0.2" data-duration="2.6" data-track-index="2"><span>Milwaukee's housing zoning law, joined to every lot</span></div>
+
+    <!-- What a graph is, with this lot's own values. All four are in store/: the lot's zone,
+         the rule RT4-two-family-dwelling-use, and the section and page that rule cites. -->
+    <div id="gr-dia" class="clip layer" data-start="2.9" data-duration="7.9" data-track-index="1">
+      <div class="dia-head"><span class="w">Things,</span> <span class="w">and</span> <span class="w">the</span> <span class="w accent">links</span> <span class="w">between</span> <span class="w">them</span></div>
+      <div class="dia-line"></div>
+      <div id="dia-l1" class="dia-seg" style="left: 384px"></div>
+      <div id="dia-l2" class="dia-seg" style="left: 768px"></div>
+      <div id="dia-l3" class="dia-seg" style="left: 1152px"></div>
+      <div id="dia-r1" class="dia-rel" style="left: 384px">is in</div>
+      <div id="dia-r2" class="dia-rel" style="left: 768px">has</div>
+      <div id="dia-r3" class="dia-rel" style="left: 1152px">cites</div>
+      <div id="dia-n1" class="dia-node" style="left: 192px"><i class="dot"></i><div class="dia-txt"><span>A lot</span><b>2120 N 40th St</b><em>vacant, city-owned</em></div></div>
+      <div id="dia-n2" class="dia-node" style="left: 576px"><i class="dot"></i><div class="dia-txt"><span>Its zone</span><b>RT4</b><em>a zoning district</em></div></div>
+      <div id="dia-n3" class="dia-node" style="left: 960px"><i class="dot"></i><div class="dia-txt"><span>A rule</span><b>Two-family:<br />permitted</b><em>one of the zone's rules</em></div></div>
+      <div id="dia-n4" class="dia-node" style="left: 1344px"><i class="dot"></i><div class="dia-txt"><span>The section</span><b>s. 295-503-1</b><em>printed p. 773</em></div></div>
+    </div>
+    <div id="gr-c2" class="clip layer cap" data-start="3.1" data-duration="2.2" data-track-index="2"><span>What a graph is</span></div>
+    <div id="gr-c3" class="clip layer cap" data-start="5.5" data-duration="5.2" data-track-index="2"><span>Real values for this lot, read from the graph</span></div>
+
+    <!-- The real Graph screen at normal speed: the lot's tax key is in the query, Run is pressed, the path comes back. -->
+    <div class="stage">
+      <div id="gr-cam" class="cam">
+        <video id="gr-v" class="clip" data-start="10.8" data-duration="6.4" data-media-start="4.24" data-track-index="1" muted playsinline src="assets/footage/graph.mp4"></video>
+      </div>
+    </div>
+    <div id="gr-c5" class="clip layer cap" data-start="11" data-duration="2.8" data-track-index="2"><span>Relate follows the same links</span></div>
+    <div id="gr-c7" class="clip layer cap" data-start="14.2" data-duration="2.9" data-track-index="2"><span>7 milliseconds, with no database server</span></div>
+
+    <div id="gr-t3" class="clip layer" data-start="17.2" data-duration="4.6" data-track-index="1">
+      <div class="gr-folder"><span class="w">The</span> <span class="w">whole</span> <span class="w">graph</span><br /><span class="w">is</span> <span class="w">one</span> <span class="w">folder</span></div>
+      <div class="gr-path"><b>store/</b><span id="gr-size">14 MB</span><span>committed to git</span></div>
+      <div id="gr-stats" class="gr-stats">159,940 lots · 232 rules · 52 zones</div>
+    </div>
+    <div id="gr-c8" class="clip layer cap" data-start="17.4" data-duration="4.3" data-track-index="2"><span>Clone the repo and the graph is already there</span></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const PH = 850;
+      const cam = (rx, ry, rw, rh) => {
+        const s = Math.min(1920 / rw, PH / rh);
+        return { scale: s, x: Math.max(1920 - 1920 * s, Math.min(0, -rx * s + (1920 - rw * s) / 2)), y: Math.max(PH - 1080 * s, Math.min(0, -ry * s + (PH - rh * s) / 2)) };
+      };
+      const move = (sel, a, b, t, d = 0.7, ease = "power2.inOut") => tl.fromTo(sel, a, { ...b, duration: d, ease, immediateRender: false }, t);
+      const caps = (ids) =>
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          const s = Number(el.dataset.start);
+          const d = Number(el.dataset.duration);
+          tl.fromTo(`#${id} span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, s);
+          tl.fromTo(`#${id} span`, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: "power2.in", immediateRender: false }, s + d - 0.2);
+        });
+
+      const QUERY = cam(470, 96, 904, 400); // only the question box and the Run button: the page still shows its previous example below until Run is clicked
+      const PATH = cam(453, 500, 1467, 600); // lot -> zone -> rules -> sections
+      const TIMING = cam(960, 440, 960, 425); // "13 rows ... 7.3 ms in Relate"
+
+      tl.fromTo("#gr-t1 .w", { opacity: 0.12 }, { opacity: 1, duration: 0.14, stagger: 0.09, ease: "none" }, 0.05);
+
+      // the diagram: four empty things on a line first, then this lot's values one link at a time
+      tl.fromTo("#gr-dia .dia-head .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.07, ease: "power2.out" }, 3);
+      tl.fromTo("#gr-dia .dia-line", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power2.out" }, 3.5);
+      tl.fromTo("#gr-dia .dot", { scale: 0 }, { scale: 1, duration: 0.35, stagger: 0.12, ease: "back.out(2)" }, 3.5);
+      const node = (n, t) => {
+        tl.fromTo(`#dia-n${n} .dot`, { backgroundColor: "#f6f6f3", borderColor: "#c9cfd5" }, { backgroundColor: "#1b58b8", borderColor: "#1b58b8", duration: 0.25, ease: "power2.out" }, t);
+        tl.fromTo(`#dia-n${n} .dia-txt`, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, t);
+      };
+      const link = (n, t) => {
+        tl.fromTo(`#dia-l${n}`, { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.inOut" }, t);
+        tl.fromTo(`#dia-r${n}`, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, t + 0.1);
+      };
+      node(1, 5.5);
+      link(1, 6.1);
+      node(2, 6.4);
+      link(2, 7.3);
+      node(3, 7.7);
+      link(3, 9);
+      node(4, 9.4);
+
+      tl.set("#gr-cam", QUERY, 0);
+      move("#gr-cam", QUERY, PATH, 12.3);
+      move("#gr-cam", PATH, TIMING, 14);
+
+      tl.fromTo("#gr-t3 .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.07, ease: "power2.out" }, 17.2);
+      tl.fromTo("#gr-t3 .gr-path > *", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.18, ease: "power3.out" }, 17.9);
+      tl.fromTo("#gr-stats", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 19);
+
+      caps(["gr-c1", "gr-c2", "gr-c3", "gr-c5", "gr-c7", "gr-c8"]);
+      window.__timelines["graph"] = tl;
+    })();
+  </script>
+</template>

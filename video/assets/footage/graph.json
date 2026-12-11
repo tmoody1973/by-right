@@ -1,0 +1,51 @@
+{
+  "clip": "graph",
+  "seconds": 12.07,
+  "frames": 220,
+  "marks": {
+    "start": {
+      "t": 0.05,
+      "stats": "13 rows · 15 records · 24 links · 17.8 ms in Relate",
+      "query": {
+        "x": 493,
+        "y": 185,
+        "w": 1391,
+        "h": 215
+      }
+    },
+    "typed": {
+      "t": 2.87
+    },
+    "ran": {
+      "t": 5.64
+    },
+    "answered": {
+      "t": 5.66,
+      "stats": "13 rows · 15 records · 24 links · 7.3 ms in Relate",
+      "statsBox": {
+        "x": 1454,
+        "y": 520,
+        "w": 430,
+        "h": 41
+      },
+      "lot": {
+        "x": 532,
+        "y": 687,
+        "w": 152,
+        "h": 35
+      },
+      "rule": {
+        "x": 1258,
+        "y": 651,
+        "w": 76,
+        "h": 23
+      },
+      "section": {
+        "x": 1633,
+        "y": 651,
+        "w": 95,
+        "h": 23
+      }
+    }
+  }
+}

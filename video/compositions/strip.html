@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    .strip-item {
+      position: absolute;
+      inset: 0;
+    }
+    .strip-item span {
+      position: absolute;
+      top: 990px;
+      height: 40px;
+      font: 400 28px/40px Inter, sans-serif;
+      color: #a9b1b9;
+      white-space: nowrap;
+    }
+    .strip-left span {
+      left: 96px;
+    }
+    .strip-mid span {
+      left: 860px;
+    }
+    .strip-right span {
+      right: 96px;
+    }
+  </style>
+  <!-- The app's own footer, repeated on every frame: what this is, which law, which parcel file. -->
+  <div id="root" data-composition-id="strip" data-width="1920" data-height="1080" data-no-timeline>
+    <div id="strip-what" class="clip strip-item strip-left" data-start="0" data-duration="111.8" data-track-index="0"><span>Explainer, not an official zoning determination</span></div>
+    <div id="strip-law-1" class="clip strip-item strip-mid" data-start="0" data-duration="70.9" data-track-index="1"><span>Scenario: current law</span></div>
+    <div id="strip-law-2" class="clip strip-item strip-mid" data-start="70.9" data-duration="10.6" data-track-index="1"><span>Scenario: draft vs. current law</span></div>
+    <div id="strip-law-3" class="clip strip-item strip-mid" data-start="81.5" data-duration="30.3" data-track-index="1"><span>Scenario: current law</span></div>
+    <div id="strip-data" class="clip strip-item strip-right" data-start="0" data-duration="111.8" data-track-index="2"><span>MPROP downloaded Dec 8, 2026</span></div>
+  </div>
+</template>

@@ -28,3 +28,12 @@ store.tmp/
 store.old/
 store.draft/
 store.draft.status.json
+video/capture/.frames/
+video/renders/
+video/snapshots/
+video/node_modules/
+video/.hyperframes/
+# demo video: recordings are re-made by video/capture/capture.mjs
+video/assets/footage/*.mp4
+video/.transcode-cache/
+video/.thumbnails/

@@ -1,0 +1,43 @@
+{
+  "clip": "find",
+  "seconds": 12.26,
+  "frames": 197,
+  "marks": {
+    "start": {
+      "t": 0.04,
+      "heading": "2,885 lots match",
+      "two": {
+        "x": 1357,
+        "y": 494,
+        "w": 168,
+        "h": 66
+      }
+    },
+    "ticked": {
+      "t": 3.72,
+      "box": {
+        "x": 1357,
+        "y": 737,
+        "w": 30,
+        "h": 30
+      }
+    },
+    "answered": {
+      "t": 4.15,
+      "heading": "84 lots match"
+    },
+    "scrolled": {
+      "t": 8.75,
+      "heading": {
+        "x": 1357,
+        "y": 664,
+        "w": 199,
+        "h": 45
+      },
+      "zones": [
+        "By zone: RT4 63 · RT2 11 · RT3 10",
+        "A match means the zone's use table marks this housing type permitted. Lot size, setbacks, height, parking and overlay zones are not applied. For-sale flags are from the City's Home Building Sites page."
+      ]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+ "recorded": "2026-12-10",
+ "how": "claude -p, same flags as cookbook/agent-eval/run.py: built-in tools off, personal settings and memory not loaded, started in an empty folder",
+ "question": "Is a two-family home allowed on the lot with Milwaukee tax key 3480615000, and which section of the zoning code says so?",
+ "arms": {
+  "with": {
+   "model": "claude-sonnet-5-5",
+   "tools": [
+    "mcp__by-right__get_schema",
+    "mcp__by-right__read_cypher"
+   ],
+   "mcp_servers": [
+    {
+     "name": "by-right",
+     "status": "connected"
+    }
+   ],
+   "turns": 5,
+   "seconds": 7.5,
+   "steps": [
+    {
+     "calls": "by-right \u00b7 get_schema",
+     "input": {}
+    },
+    {
+     "returned_chars": 2528,
+     "returned_start": "{\"District\":{\"type\":\"node\",\"count\":52,\"properties\":{\"body\":{\"type\":\"String\"},\"family\":{\"type\":\"String\"},\"name\":{\"type\":\"String\"},\"rules_loaded\":{\"type\":\"Boolean\"}}},\"Parcel\":{\"type\":\"node\",\"count\":159940,\"properties\":{\"address\":{\"type\":\"String\"},\"assessed_improvements\":{\"type\":\"Integer\"},\"assessed_land\":{\"type\":\"Integer\"},\"assessed_total\":{\"type\":\"Integer\"},\"assessment_year\":{\"type\":\"Integer\"},\"ci"
+    },
+    {
+     "calls": "by-right \u00b7 read_cypher",
+     "input": {
+      "statement": "MATCH (p:Parcel {taxkey:'3480615000'}) OPTIONAL MATCH (p)-[:IN_DISTRICT]->(d) RETURN p{.*, location:null} AS p, d{.*} AS d"
+     }
+    },
+    {
+     "returned_chars": 2049,
+     "returned_start": "{\"columns\":[\"p\",\"d\"],\"columnTypes\":[\"MAP\",\"MAP\"],\"rows\":[{\"p\":{\"address\":\"2120 N 40TH ST\",\"assessed_improvements\":0,\"assessed_land\":0,\"assessed_total\":0,\"assessment_year\":2026,\"city_owned\":true,\"condo\":false,\"exempt_code\":\"530\",\"exempt_total\":3800,\"for_sale\":true,\"for_sale_listed\":\"2120 North 40th Street\",\"for_sale_pending\":false,\"land_use\":\"8880\",\"lat\":43.057998,\"location\":null,\"lon\":-87.963164,\""
+    },
+    {
+     "calls": "by-right \u00b7 read_cypher",
+     "input": {
+      "statement": "MATCH (s:Section) RETURN s.name, s.title, s.page, s.body\nUNION ALL MATCH (u:Use) RETURN u.name AS `s.name`, u.section AS `s.title`, u.page AS `s.page`, u.body AS `s.body`"
+     }
+    },
+    {
+     "returned_chars": 5777,
+     "returned_start": "{\"columns\":[\"s.name\",\"s.title\",\"s.page\",\"s.body\"],\"columnTypes\":[\"STRING\",\"STRING\",\"INTEGER\",\"STRING\"],\"rows\":[{\"s.name\":\"295-503-1\",\"s.title\":\"RESIDENTIAL DISTRICTS USE TABLE\",\"s.page\":773,\"s.body\":\"Table listing each land use and whether it is a permitted, limited, special or prohibited use in each residential district. Its legend is in s. 295-503-1 on printed p. 772.\"},{\"s.name\":\"295-503-2\",\"s."
+    },
+    {
+     "calls": "by-right \u00b7 read_cypher",
+     "input": {
+      "statement": "MATCH (r:Rule)-[:FOR_DISTRICT]->(:District {name:'RT4'}) OPTIONAL MATCH (r)-[:FOR_USE]->(u:Use) OPTIONAL MATCH (r)-[:CITES]->(s:Section) OPTIONAL MATCH (r)-[:IN_SCENARIO]->(sc:Scenario) RETURN r{.*}, u.name, collect(s.name), sc.name"
+     }
+    },
+    {
+     "returned_chars": 5818,
+     "returned_start": "{\"columns\":[\"r\",\"u.name\",\"collect(s.name)\",\"sc.name\"],\"columnTypes\":[\"MAP\",\"STRING\",\"LIST\",\"STRING\"],\"rows\":[{\"r\":{\"body\":\"Two-family dwelling in RT4: permitted use.\",\"kind\":\"use\",\"name\":\"RT4-two-family-dwelling-use\",\"page\":773,\"status\":\"permitted\"},\"u.name\":\"Two-family dwelling\",\"collect(s.name)\":[\"295-503-1\"],\"sc.name\":\"current\"},{\"r\":{\"body\":\"Single-family dwelling in RT4: permitted use.\",\"kind"
+    },
+    {
+     "says": "**Yes, a two-family home is a permitted use on this lot.** The use table in **s. 295-503-1** (Residential Districts Use Table, printed p. 773) says so.\n\n- **Lot:** 2120 N 40th St, zoned RT4. The records show it as vacant, city-owned and listed for sale.\n- **Use:** A two-family dwelling is \"permitted\" in RT4, not limited or special use.\n- **Lot size:** The lot is 6,000 sq ft. RT4 requires 1,200 sq ft per dwelling unit (s. 295-505-2, p. 784), so two units need 2,400 sq ft.\n\nI didn't check lot width, setbacks, height or any overlay zone, and the building design would still have to meet those that apply. This is based on the zoning data loaded in this database, so confirm it with the city before relying on it for a purchase or permit.\n\nANSWER: Yes, a two-family dwelling is permitted (RT4), under s. 295-503-1."
+    }
+   ]
+  },
+  "without": {
+   "model": "claude-sonnet-5-5",
+   "tools": [],
+   "mcp_servers": [],
+   "turns": 1,
+   "seconds": 3.9,
+   "steps": [
+    {
+     "says": "<function_calls>\n<invoke name=\"Bash\">\n<parameter name=\"command\">curl -s -m 40 'https://milwaukeemaps.milwaukee.gov/arcgis/rest/services/property/parcels_mprop/MapServer?f=json' | head -c 1500; echo; curl -s -m 40 'https://milwaukeemaps.milwaukee.gov/arcgis/rest/services/property/parcels_mprop/MapServer/2/query?where=TAXKEY%3D%273480615000%27&outFields=*&returnGeometry=false&f=json' | head -c 5000</parameter>\n</invoke>\n<function_calls_placeholder></function_calls_placeholder>\n</parameter>\n</invoke>\n</function_calls>\n\n\n<function_calls>\n<invoke name=\"Bash\">\n<parameter name=\"command\">curl -s -m 40 -A 'research-client' 'https://data.milwaukee.gov/api/3/action/package_show?id=mprop' | head -c 3000</parameter>\n</invoke>\n</function_calls>"
+    }
+   ]
+  }
+ }
+}

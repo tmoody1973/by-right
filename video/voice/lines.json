@@ -1,0 +1,47 @@
+[
+  {
+    "id": "hook",
+    "start": 0.4,
+    "slot": 12.7,
+    "text": "This is an empty lot on North 40th Street in Milwaukee, and the City has it up for sale. Four people have a question about it. The answers are spread over three sections of the zoning code.",
+    "direction": "Take your time: about 160 words a minute, with a clear beat between sentences."
+  },
+  {
+    "id": "graph",
+    "start": 13.3,
+    "slot": 21.1,
+    "text": "By Right puts that law into a graph: things, and the links between them. This lot sits in a zone, the zone has rules, and each rule points to the section it came from. Ask about this lot's rules and it follows those links in milliseconds. All of it runs on Relate, a graph database that lives inside the app as one folder, with no server.",
+    "direction": "Take your time: about 160 words a minute, with a clear beat between sentences."
+  },
+  {
+    "id": "neighbor",
+    "start": 34.6,
+    "slot": 12.2,
+    "text": "A neighbor wants to know what could be built next door. Search the address and it comes back as zone RT4. Single-family and two-family homes are permitted, each with its section and page."
+  },
+  {
+    "id": "builder",
+    "start": 47.0,
+    "slot": 14.9,
+    "text": "A builder asks where else a duplex could go. That's the same path, walked backward. 2,885 vacant, city-owned lots permit a two-family home, and 84 of them are on the City's for-sale list."
+  },
+  {
+    "id": "council",
+    "start": 62.1,
+    "slot": 19.1,
+    "text": "A council member asks which lots one change would reach. Each rule is a text note. Change one number, as an illustration, and Relate rebuilds a draft copy in about four seconds. 362 lots change, and the real graph stays as it was."
+  },
+  {
+    "id": "agent",
+    "start": 81.4,
+    "slot": 17.8,
+    "text": "Then the AI agent. Relate serves it that same folder, read-only. It writes its own queries, runs them on the graph, and answers with the section number. On eight test questions the model got eight right with the graph, and one without."
+  },
+  {
+    "id": "end",
+    "start": 99.4,
+    "slot": 12.3,
+    "text": "One lot, four people, one graph in one folder, built on Relate. By Right is an explainer, not an official zoning determination.",
+    "edit": "A 1.6 s pause was inserted at 6.44 s of the recording (an existing silence, before the disclaimer). Untouched take: voice/takes/vo-end.raw.wav. Regenerating this line discards the edit."
+  }
+]

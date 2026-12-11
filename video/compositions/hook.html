@@ -1,0 +1,180 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("assets/fonts/SpaceGrotesk.woff2") format("woff2");
+      font-weight: 300 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: #1b1f23;
+      font-family: Inter, sans-serif;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+    }
+    .ground {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      background: #f6f6f3;
+    }
+    .foot {
+      position: absolute;
+      left: 0;
+      top: 850px;
+      width: 1920px;
+      height: 230px;
+      background: #1b1f23;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 850px;
+      overflow: hidden;
+    }
+    .cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: 0 0;
+      box-shadow: 0 0 0 2px #dde1e4, 0 30px 80px rgba(27, 31, 35, 0.18);
+    }
+    .cam video,
+    .cam img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: contain;
+    }
+    .cap span {
+      position: absolute;
+      left: 192px;
+      top: 858px;
+      width: 1536px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      font: 600 46px/1.16 Inter, sans-serif;
+      letter-spacing: -0.01em;
+      color: #f6f6f3;
+    }
+    .hook-big {
+      position: absolute;
+      left: 192px;
+      top: 210px;
+      width: 1536px;
+      font: 600 128px/1.04 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .hook-big .w {
+      display: inline-block;
+    }
+    .hook-lead {
+      position: absolute;
+      left: 192px;
+      top: 170px;
+      width: 1536px;
+      font: 500 52px/1.2 Inter, sans-serif;
+      color: #56606b;
+    }
+    .hook-pages {
+      position: absolute;
+      left: 192px;
+      top: 300px;
+      width: 1536px;
+      display: flex;
+      gap: 96px;
+      font: 600 190px/1 "Space Grotesk", sans-serif;
+      letter-spacing: -0.04em;
+    }
+    .hook-pages span {
+      display: inline-block;
+    }
+    .hook-pages i {
+      display: block;
+      margin-top: 20px;
+      font: 500 40px/1 "JetBrains Mono", monospace;
+      font-style: normal;
+      letter-spacing: 0;
+      color: #56606b;
+    }
+    .hook-pages small {
+      font: 500 60px/1 "Space Grotesk", sans-serif;
+      letter-spacing: 0;
+      color: #56606b;
+      margin-right: 14px;
+    }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hook-bg" class="clip layer" data-start="0" data-duration="12.9" data-track-index="0">
+      <div class="ground"></div>
+      <div class="foot"></div>
+    </div>
+
+    <!-- The real app: the map flies from the whole city to one lot. -->
+    <div class="stage">
+      <div id="hook-cam" class="cam">
+        <video id="hook-v" class="clip" data-start="0" data-duration="6" data-media-start="8.9" data-track-index="1" muted playsinline src="assets/footage/lot.mp4"></video>
+      </div>
+    </div>
+    <div id="hook-c1" class="clip layer cap" data-start="0.5" data-duration="2.4" data-track-index="2"><span>2120 N 40th Street, Milwaukee</span></div>
+    <div id="hook-c2" class="clip layer cap" data-start="3.1" data-duration="2.8" data-track-index="2"><span>An empty lot. The City lists it for sale.</span></div>
+
+    <div id="hook-t1" class="clip layer" data-start="6" data-duration="2.5" data-track-index="1">
+      <div class="hook-big">
+        <span class="w">Four</span> <span class="w">people</span> <span class="w">have</span> <span class="w">a</span> <span class="w">question</span> <span class="w">about</span> <span class="w">it.</span>
+      </div>
+    </div>
+    <div id="hook-c3" class="clip layer cap" data-start="6.1" data-duration="2.3" data-track-index="2"><span>Neighbor. Builder. Council member. AI agent.</span></div>
+
+    <div id="hook-t2" class="clip layer" data-start="8.5" data-duration="4.4" data-track-index="1">
+      <div id="hook-lead" class="hook-lead">The rules for it sit in three sections of the zoning code</div>
+      <div class="hook-pages">
+        <span class="p"><small>p.</small>773<i>s. 295-503-1</i></span>
+        <span class="p"><small>p.</small>777<i>s. 295-503-2</i></span>
+        <span class="p"><small>p.</small>784<i>s. 295-505-2</i></span>
+      </div>
+    </div>
+    <div id="hook-c4" class="clip layer cap" data-start="8.7" data-duration="4.1" data-track-index="2"><span>Three sections, starting on these printed pages</span></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const PH = 850;
+      const cam = (rx, ry, rw, rh) => {
+        const s = Math.min(1920 / rw, PH / rh);
+        return { scale: s, x: Math.max(1920 - 1920 * s, Math.min(0, -rx * s + (1920 - rw * s) / 2)), y: Math.max(PH - 1080 * s, Math.min(0, -ry * s + (PH - rh * s) / 2)) };
+      };
+      const caps = (ids) =>
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          const s = Number(el.dataset.start);
+          const d = Number(el.dataset.duration);
+          tl.fromTo(`#${id} span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, s);
+          tl.fromTo(`#${id} span`, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: "power2.in", immediateRender: false }, s + d - 0.2);
+        });
+
+      // Map only, centred on the lot; the legend and the side panel stay out of frame.
+      tl.set("#hook-cam", cam(440, 388, 873, 386), 0);
+      caps(["hook-c1", "hook-c2", "hook-c3", "hook-c4"]);
+
+      tl.fromTo("#hook-t1 .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.07, ease: "power2.out" }, 6);
+      tl.fromTo("#hook-lead", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 8.5);
+      tl.fromTo("#hook-t2 .p", { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.28, ease: "expo.out" }, 8.75);
+
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>
