@@ -22,7 +22,7 @@ One empty lot, four people, one graph: Milwaukee's housing zoning law joined to 
 
 ## Video title and description (for the YouTube upload)
 
-**Title** (70 characters):
+**Title** (73 characters; YouTube allows 100):
 
 ```
 By Right: Milwaukee's zoning law as a graph you can ask | Built on Relate
