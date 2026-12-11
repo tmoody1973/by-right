@@ -598,3 +598,36 @@ Two things for Tarik to rule on against the PDF:
 2. LB2. The packet's worked example on p. 19 says LB2 requires 1,200 sq. ft. per unit. The checked sheet and the store say 800 (s. 295-605-2, printed p. 824). One of the two is wrong, or the packet's example is loose.
 
 Not built: loading a second scenario. The vault builder handles one scenario per run and the what-if comparison assumes the per-unit rule exists on both sides; a deleted rule and a unit cap need a ruling on how "units" is computed. The packet describes the rest of its changes (new home types, heights by story, setbacks) in prose without a value per zone, so no rows were drafted for them.
+
+## Milestone 7, part: demo video (Dec 10, night)
+
+Plan `docs/plans/06-demo-video.md`. Decisions 015 (AI voice) and 016 (agent run shown as text). Film detail in `video/SPEC.md`, review in `video/REVIEW.md`.
+
+| Check | Result |
+| --- | --- |
+| Delivery file | `video/renders/by-right-demo.mp4`, not committed. 111.8 s, 1920x1080, 30 fps, H.264 and AAC, 19.4 MB |
+| Loudness | -16.0 LUFS integrated, measured on the delivery file |
+| `hyperframes check` | 0 errors. Kept warnings are listed in `video/REVIEW.md` |
+| `python3 voice/narrate.py --check` | "276 words, film 111.8s: ok" |
+| Words spoken | Transcribed on this computer (whisper.cpp, base.en) and compared with the script. Numbers right. "2,885" read correctly in 12 of 13 passes |
+| Frames | 43 from the composition, 12 from the delivery file, looked at |
+
+**Narration.** Seven recordings from Google's Gemini 3.8 Flash TTS, stock voice "Sulafat". AI-generated speech, disclosed in the README and the Devpost draft. The key is read only by `video/voice/narrate.py` from the git-ignored `.env.local`. What the calls cost was not checked.
+
+**Recorded agent run.** One run on Dec 10 with the command `cookbook/agent-eval/run.py` uses: Claude Sonnet 5.5, two read-only tools served by `relate serve --mcp stdio --database ./store --read-only`, 4 tool calls (`get_schema` once, `read_cypher` three times), 7.5 s. Question: is a two-family home allowed on tax key 3480615000, and which section says so. Answer: "Yes, a two-family dwelling is permitted (RT4), under s. 295-503-1." Record at `video/capture/agent-run.json`. The same question without the graph produced no answer line, so that run is not quoted anywhere.
+
+**Numbers reconciled between the video and the Devpost draft.**
+- For-sale lots where a two-family home is permitted: 90 of 93 with no other filter. With Vacant and City-owned also ticked, as in the recording: 84. Both are stated in the draft now.
+- What-if timing: the draft watcher logged "Draft updated from 232 rule notes in 4046 ms". In the recording the page showed the change 9.4 s after the save, because the page checks for a new draft on a timer. The video and the draft say "about four seconds" for the rebuild; the earlier "about five seconds later" wording is gone.
+- Store size: 14.04 million bytes, shown as 14 MB.
+
+**LB2, from the proposed-scenario note above: resolved.** The ordinance table on printed p. 824 (footer dated 7/15/2025) reads, across the commercial zones, 2,400, 1,200, 1,200, 800, 300, 1,200, 800, 1,200, and LB2 is the fourth column. The checked sheet's 800 matches the code; the packet's 1,200 example does not. That row was read by a script, not by eye: p. 16 of `data/raw/city/zoning-ch295-sub6.pdf` settles it at a glance. RT1 still needs Tarik's ruling, and only if the proposed scenario is built.
+
+**After recording.** `vault/Rule/RM4-min-lot-area-per-unit-sf.md` reads `value: 1200`. `git status` shows no change under `vault/` or `store/`. The two app servers and the draft watcher started for the recording are stopped.
+
+### Not checked
+
+- How the narration sounds. Nobody has listened to it.
+- Playback after upload, and on a phone.
+- Whether 2120 N 40th St is still on the City's for-sale list today. The app's own panel says the list was read Dec 9.
+- An earlier note about a row limit seen through the MCP server was meant for this file. Its details were not carried forward, so it is not written here.
