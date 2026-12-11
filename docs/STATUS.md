@@ -631,3 +631,20 @@ Plan `docs/plans/06-demo-video.md`. Decisions 015 (AI voice) and 016 (agent run 
 - Playback after upload, and on a phone.
 - Whether 2120 N 40th St is still on the City's for-sale list today. The app's own panel says the list was read Dec 9.
 - An earlier note about a row limit seen through the MCP server was meant for this file. Its details were not carried forward, so it is not written here.
+
+## Milestone 7, part: live copy (Dec 10, 2026)
+
+Live at https://byright.moodyco.dev. One container on the Hetzner server, behind the proxy already there, HTTPS certificate from Let's Encrypt valid to Mar 11, 2027. Recipe: `Dockerfile` at the repository root. Decision 017.
+
+Checked against the public address after start:
+
+- Lot, Find lots, What-if, Ask, Graph, Cookbook and one recipe page each returned 200 in 0.5 to 0.7 s.
+- `/api/lot?taxkey=3480615000` returned 2120 N 40TH ST, RT4, with its rules. Address search found the same lot.
+- Graph query `MATCH (p:Parcel) RETURN count(p)` returned 159,940 in 47 ms, with `LIMIT 200` added. A `CREATE` was refused.
+- `POST /api/draft/reset` returned 403. `/api/diff` reports no draft and `canReset: false`.
+- Ask answered with sections 295-505-2 and 295-503-1; the search model downloaded on the first question, and the second question took 0.4 s.
+- Memory: 769 MB at start, 948 MB after the search model loaded, under the 2 GB cap.
+
+Not checked: behaviour under many visitors at once, the site on a phone, whether the server's other sites slowed during the build, and whether the container survives a server reboot (restart policy is set, not tested). One log line, "Server Reference ID did not match", appeared once and looks like a stray automated request; not investigated.
+
+To update: `git archive HEAD | ssh hetzner 'rm -rf /opt/byright && mkdir /opt/byright && tar -x -C /opt/byright'`, then on the server `docker build -t byright:latest /opt/byright`, `docker rm -f byright`, and the `docker run` line from decision 017's commit message. To take it down: `ssh hetzner 'docker rm -f byright'`.

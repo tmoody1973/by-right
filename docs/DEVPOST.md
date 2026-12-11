@@ -18,7 +18,7 @@ One empty lot, four people, one graph: Milwaukee's housing zoning law joined to 
 
 - Repository: https://github.com/tmoody1973/by-right
 - Demo video: _add link after uploading `video/renders/by-right-demo.mp4`_
-- Live demo: _add link if deployed_
+- Live demo: https://byright.moodyco.dev (read-only copy; see "Try it" below)
 
 ## Which Relate mode does your project use?
 
@@ -32,7 +32,11 @@ store/
 
 ## Why did you choose this mode?
 
-The graph is the product, so it has to persist and be inspectable: the web app, the `relate` command line and an AI agent over MCP all open the same `store/` directory read-only at the same time, while the what-if feature is the only writer and writes to a throwaway copy. As a directory it is 14 MB of plain files committed to git, so cloning the repo is the whole install, with no server to run and nothing to load.
+Directory mode means the whole database is a folder of files on disk. There is no database program to install or keep running. By Right needs that for three reasons.
+
+1. **The graph has to last.** It holds a city's law joined to 159,940 lots, so it cannot live only in memory and vanish when the app stops.
+2. **Three things read it at once.** The website, the `relate` command line and an AI agent all open the same `store/` folder read-only. The agent connects through MCP, the standard plug that lets an AI assistant use an outside tool. Relate allows many readers beside one writer, and the only writer is the what-if feature, which writes to a throwaway copy and never to `store/`.
+3. **It is small enough to hand to anyone.** The folder is 14 MB of plain files committed to git. Cloning the repository is the whole install: no server to start and nothing to load.
 
 ## Which Relate capabilities, third-party tools and AI tools did you use?
 
@@ -65,11 +69,24 @@ It is an explainer, not an official zoning determination.
 
 ### How I built it
 
-The law lives as markdown notes, one per rule, that Relate opens directly as a graph. A build step joins those notes to the City's property file (159,940 lots) in a Relate directory store that is committed to the repository. Every answer is one path through the graph: lot → zone → rule → section. The same path walked backward finds lots; one edited rule node drives the what-if comparison.
+Think of the zoning code as a box of index cards. Each card is one rule, such as "in zone RT4, a two-family home is permitted," with the section and printed page it came from. The cards are plain text files (markdown notes) that a person can read and correct. Relate opens that folder of cards directly as a graph, a database that stores things and the links between them.
 
-The web app (Next.js) opens the store in process, read-only, with no network call. The Ask screen embeds a question on the visitor's own computer and runs a vector search and a traversal in a single Cypher statement. Agents reach the same store through Relate's MCP server.
+A build step then ties every one of the City's 159,940 lots to its zone and saves the result as a Relate directory store, committed to the repository. After that, every answer is a short walk along the links: lot → zone → rule → section of the code. Walk it forward and you learn what one lot allows. Walk it backward and you find every lot where a duplex is permitted. Change one card, compare, and you see which lots a rule change would reach.
 
-No zoning value was typed by a model. Scripts read the code's tables into review sheets, and I checked every row against the PDF before it entered the graph. Nine cookbook recipes are re-run on every push, and a recorded result that stops matching fails the build.
+Relate runs inside the website itself ("in process"), so there is no separate database server and no network call between the app and its data. On the Ask screen, a typed question is turned into a list of numbers that captures its meaning (an embedding). Relate finds the code sections closest in meaning (a vector search) and follows the links from those sections to their rules, all in one Cypher query. That happens on the machine running the app, and no outside AI service is called. AI agents reach the same folder through Relate's MCP server.
+
+No zoning value was typed by a model. Scripts read the code's tables into review sheets, and I checked every row against the PDF before it entered the graph.
+
+### Try it
+
+**Live site:** https://byright.moodyco.dev. It is the same app and the same `store/` folder as the repository, running read-only. Type `2120 N 40TH ST` on the Lot screen to follow the video. Find lots, Ask and Graph all work there, and the Graph screen refuses anything that would write. The What-if screen on the live copy explains how to run an edit on your own computer; the edit itself is shown in the video, because a public site that let visitors rewrite the rules would not be read-only.
+
+**Cookbook:** nine short recipes at https://byright.moodyco.dev/cookbook, in the format of Relate's own cookbook. Each one asks a single zoning question, shows the graph pattern in a sentence, gives the Cypher with a Copy button and shows the recorded result. Six run against a small sample store in the repository (`cookbook/sample-store`, 248 KB) and are re-run on every push: if a recorded result stops matching what Relate returns, the build fails. Three are marked as waiting on data and show no result. To run one yourself:
+
+```sh
+relate --database cookbook/sample-store --read-only    # then paste a recipe's query
+cd app && npm run verify                               # re-check every recipe
+```
 
 ### Could this work in other cities?
 
@@ -123,6 +140,7 @@ relate, cypher, next.js, react, typescript, tailwindcss, maplibre, python, panda
 - [x] Store is committed at `store/`
 - [x] Statement of Relate capabilities, third-party tools and AI use (README "Tools used", and above)
 - [x] MIT license
+- [x] Live copy deployed: https://byright.moodyco.dev (checked Dec 10: lot lookup, find, ask, graph query, refused write, cookbook)
 - [x] Demo video made: `video/renders/by-right-demo.mp4`, 1 minute 52 seconds, narrated
 - [ ] Tarik has watched and listened to it start to end
 - [ ] Video uploaded somewhere viewable without a login
