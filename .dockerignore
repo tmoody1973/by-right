@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/.next
+app/.cache
+data
+video
+docs
+.env*
+.venv
+.remember
