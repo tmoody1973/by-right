@@ -20,6 +20,41 @@ One empty lot, four people, one graph: Milwaukee's housing zoning law joined to 
 - Demo video: _add link after uploading `video/renders/by-right-demo.mp4`_
 - Live demo: https://byright.moodyco.dev (read-only copy; see "Try it" below)
 
+## Video title and description (for the YouTube upload)
+
+**Title** (70 characters):
+
+```
+By Right: Milwaukee's zoning law as a graph you can ask | Built on Relate
+```
+
+**Description:**
+
+```
+One empty lot, four people, one graph.
+
+2120 N 40th Street is an empty lot in Milwaukee that the City lists for sale. A neighbor, a small builder, a council member and an AI agent each ask a different question about it. By Right answers all four from the same graph: the city's housing zoning rules joined to all 159,940 lots, with the section and printed page of the code beside every answer.
+
+Try it: https://byright.moodyco.dev
+Code and data: https://github.com/tmoody1973/by-right
+
+Built on Relate (https://relatedb.ai) for the Relate by Neo4j Hackathon, December 2026. The whole graph is one 14 MB folder that runs inside the app, with no database server.
+
+0:00 One empty lot
+0:13 How the graph works: lot, zone, rule, section
+0:34 The neighbor: what can be built here?
+0:47 The builder: where else could a duplex go?
+1:02 The council member: what would one change reach?
+1:21 The AI agent: 8 of 8 with the graph, 1 of 8 without
+1:39 One graph, one folder
+
+By Right is an explainer, not an official zoning determination. For a decision about a real lot, ask the City of Milwaukee's Department of Neighborhood Services. The rule change shown is an illustration, not a proposal by the City.
+
+The narration is AI-generated speech (Google Gemini TTS). The screens are recordings of the running app. Map data: OpenStreetMap contributors, tiles by OpenFreeMap. Parcel data: City of Milwaukee MPROP, downloaded December 8, 2026.
+```
+
+**Thumbnail:** `video/thumbs/youtube-1280x720.png`. Set visibility to Public or Unlisted so judges can watch without signing in.
+
 ## Which Relate mode does your project use?
 
 Directory
@@ -81,7 +116,7 @@ No zoning value was typed by a model. Scripts read the code's tables into review
 
 **Live site:** https://byright.moodyco.dev. It is the same app as the repository, running read-only. Type `2120 N 40TH ST` on the Lot screen to follow the video. Find lots, Ask and Graph all work there, and the Graph screen refuses anything that would write.
 
-The What-if screen on the live site shows one saved example: the RM4 edit from the video (1,200 to 600 square feet per unit), with the 362 lots it reaches marked on the map. It is an illustration, not a proposal by the City, and it cannot be changed there. To make your own edit, run the app on your computer with the two commands in the README.
+The What-if screen on the live site has four saved examples to pick from. The first is the RM4 edit from the video (1,200 to 600 square feet per home, 362 lots). Two more set a zone's figure to the one a neighbouring zone already uses in the code: RM1 at 1,200 (2,716 lots) and LB2 at 300 (5,140 lots). The fourth changes a status instead of a number: multi-family in RT4 from limited to permitted. Each was built the real way, as one edit to a rule note, and each is an illustration, not a proposal by the City. They cannot be changed on the live site. To make your own edit, run the app on your computer with the two commands in the README.
 
 **Cookbook:** nine short recipes at https://byright.moodyco.dev/cookbook, in the format of Relate's own cookbook. Each one asks a single zoning question, shows the graph pattern in a sentence, gives the Cypher with a Copy button and shows the recorded result. Six run against a small sample store in the repository (`cookbook/sample-store`, 248 KB) and are re-run on every push: if a recorded result stops matching what Relate returns, the build fails. Three are marked as waiting on data and show no result. To run one yourself:
 
@@ -157,7 +192,7 @@ relate, cypher, next.js, react, typescript, tailwindcss, maplibre, python, panda
 - [x] Store is committed at `store/`
 - [x] Statement of Relate capabilities, third-party tools and AI use (README "Tools used", and above)
 - [x] MIT license
-- [x] Live copy deployed: https://byright.moodyco.dev (checked Dec 10: lot lookup, find, ask, graph query, refused write, cookbook, saved what-if example with 362 lots)
+- [x] Live copy deployed: https://byright.moodyco.dev (checked Dec 10: lot lookup, find, ask, graph query, refused write, cookbook, four saved what-if examples)
 - [x] Demo video made: `video/renders/by-right-demo.mp4`, 1 minute 52 seconds, narrated
 - [ ] Tarik has watched and listened to it start to end
 - [ ] Video uploaded somewhere viewable without a login

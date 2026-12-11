@@ -658,3 +658,20 @@ Checked on the public address after the swap: `/api/diff` reports one changed ru
 Start script on the server: `/opt/byright-run.sh` (`sh /opt/byright-run.sh prev` rolls back to the image without the example).
 
 Not checked: the map's marked lots by eye (the count comes from the data endpoint and the screen text), and the Export button.
+
+### Four saved what-if examples with a picker (Dec 10, 2026, late)
+
+Tarik chose "more saved examples" over a free-entry control. `npm run examples` (`app/scripts/build-examples.ts`) rebuilds `store.example/` from temporary copies of the vault, one edit per example, through `draftPass` under its own scenario name. Still 14 MB: the examples share one folder.
+
+| Example | Edit | Lots in zone | Lots whose count changes | Units, before to after |
+|---|---|---|---|---|
+| draft | RM4 per-unit area 1,200 to 600 | 608 | 362 | 2,701 to 5,548 |
+| example-rm1 | RM1 per-unit area 2,400 to 1,200 (RM2's figure) | 4,628 | 2,716 | 16,235 to 33,468 |
+| example-lb2 | LB2 per-unit area 800 to 300 (LB3's figure) | 6,129 | 5,140 | 52,088 to 143,280 |
+| example-rt4 | RT4 multi-family, limited to permitted | 32,414 | not compared | not compared |
+
+Test written first and seen failing (missing export), then passing: a saved example sits beside the draft, is listed with its label, and leaves the draft and current law alone. App tests 49 of 49.
+
+Checked on the public address: each example returns the numbers above; an unknown or hostile scenario name falls back to the draft; reset 403; `DETACH DELETE` refused; all screens 200; memory 930 MB of 2 GB. A scripted Chrome session clicked examples 2 and 4: the headline read "One edit, 2,716 lots change" with orange lots on the map, then "One edit, to what is permitted" with the footer naming `example-rt4`. That check found the radio button lagging behind the click; fixed and redeployed.
+
+Not checked: examples 3 and 4 on the map by eye, the Export button, a phone. The unit totals are lot area divided by the per-unit figure and nothing else; the screen says so.
