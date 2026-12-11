@@ -112,13 +112,28 @@ Sources:
 - Urban Institute, "Land-Use Reforms and Housing Costs," March 29, 2023: https://www.urban.org/research/publication/land-use-reforms-and-housing-costs
 - City of Milwaukee, Housing Zoning Code Tune-Up: https://engage.milwaukee.gov/housing-tune-up
 
-### Challenges I ran into **(yours)**
+### Challenges I ran into **(draft from the project's learning log, for Tarik to edit)**
 
-_Candidates you lived through, if useful: the City's site refusing scripted downloads; most vacant city-owned lots having no recorded lot area; deciding that draft edits go to a copy of the store and never the committed one._
+- **A read-only connection is a photograph, not a window.** I expected the app to see what-if edits as they were written. A read-only handle stays frozen at the moment it opened, and a fresh open costs about half a second. The fix was for draft edits to go to a copy of the store, with the app reopening it when the copy changes.
+- **Tidying the database folder broke it.** Files named `.relate.lock` looked like leftovers, so I deleted them before committing. Relate then refused to open the store. Those files are how Relate recognises a store, and they are now committed on purpose.
+- **The code does not match the tidy model I started with.** Lot area and lot width are set per zone, not per housing type, so a rule had to be allowed to exist with no housing type attached.
+- **The data has holes.** A condo unit has no lot area of its own, and lot width is not in the City's property file at all. The app shows those as "not held" instead of guessing.
 
-### Accomplishments I'm proud of **(yours)**
+### Accomplishments I'm proud of **(draft, for Tarik to edit)**
 
-### What I learned **(yours)**
+- Every answer on screen carries a section number and a printed page, and no zoning value was typed by a model. All 232 rules were checked by a person against the City's PDF.
+- The whole city, 159,940 lots, fits in a 14 MB folder that opens with no server. A question that counts every lot comes back in under a tenth of a second on the live site.
+- One graph serves four different people. The neighbor's lookup, the builder's search, the council member's what-if and the AI agent's answer all walk the same path: lot, zone, rule, section.
+- The agent test is small and honest: eight questions, 8 right with the graph attached and 1 right without it. The write-up also says what the test cannot show.
+- An independent review caught a citation that was true in every part and still misleading, and it was fixed before submission.
+
+### What I learned **(draft, for Tarik to edit)**
+
+- **"It builds" is not "it works."** Start the built app and call the real page before believing it.
+- **Checked facts can still add up to a false sentence.** A rule showed two section numbers beside one page number. Each piece was correct, but together they said a section was on page 773 when it starts on 777. Every number on screen now says what it is the number of.
+- **"We don't have it" and "we chose not to use it" need different words.** So do "no rule permits this outright" and "we have no rules for this zone." The map uses separate colors for those.
+- **Measure what the person does.** The server reported 7 milliseconds for a request that took 1.4 seconds in the browser.
+- **A graph makes an AI agent show its work.** Without the graph the model mostly said it did not know, and twice it gave a wrong number with confidence. With the graph it had a path to follow and a section to cite.
 
 ### What's next
 
@@ -145,4 +160,4 @@ relate, cypher, next.js, react, typescript, tailwindcss, maplibre, python, panda
 - [ ] Tarik has watched and listened to it start to end
 - [ ] Video uploaded somewhere viewable without a login
 - [ ] Video link added to the README and to Devpost
-- [ ] Inspiration, Challenges, Accomplishments, What I learned written
+- [ ] Inspiration, Challenges, Accomplishments, What I learned: drafts are in, Tarik edits them into his own voice
