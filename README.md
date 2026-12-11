@@ -159,3 +159,7 @@ docs/           Requirements, plans, decisions (docs/decisions), measured status
 ```
 
 `docs/decisions/` records each choice where a reasonable person could have gone the other way, with what it cost.
+
+## License
+
+Code: MIT, see [LICENSE](LICENSE). The City of Milwaukee data keeps its own terms; see "The data" above.
