@@ -84,6 +84,17 @@ Three questions to try:
 2. How many vacant, city-owned lots are in zones that permit a two-family dwelling without a hearing?
 3. Which zones set a minimum lot area per dwelling unit below 1,000 square feet, and on what page?
 
+### Does the graph change what an agent gets right?
+
+[`cookbook/agent-eval/`](cookbook/agent-eval/results.md) asks one model eight Milwaukee zoning questions twice: once with the read-only graph attached, once with nothing. Expected answers are computed from `store/` when the test runs.
+
+| | Right, of 8 |
+| --- | --- |
+| With the graph | 8 |
+| Without | 1 |
+
+Without the graph the model mostly said it did not know. Twice it answered anyway: 300 square feet per unit in RM7, with the correct section number attached (the code says 150), and 3,000 vacant city-owned lots (the property file has 3,426). One run of eight questions on one model, Dec 10, 2026; rerun it with `python cookbook/agent-eval/run.py`.
+
 ## Cookbook
 
 [`cookbook/`](cookbook/README.md) holds nine recipes in the format of Relate's own cookbook. Six run against a 248 KB sample store of 2,021 lots and are rechecked on every push: a recorded result that no longer matches fails the build. Three are marked as waiting on data and show no result.
