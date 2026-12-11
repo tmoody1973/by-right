@@ -106,7 +106,7 @@ export default function WhatIfScreen() {
               <legend className="px-1 text-[12px] uppercase tracking-[0.04em] text-muted">Saved examples</legend>
               {examples.map((e) => (
                 <label key={e.name} className="flex cursor-pointer items-center gap-2 text-[14px]">
-                  <input type="radio" name="example" checked={e.name === answer?.scenario} onChange={() => setPick(e.name)} />
+                  <input type="radio" name="example" checked={e.name === (pick ?? answer?.scenario)} onChange={() => setPick(e.name)} />
                   <span>{e.label}</span>
                 </label>
               ))}
